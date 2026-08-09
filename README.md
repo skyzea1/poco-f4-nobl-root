@@ -32,9 +32,11 @@ kernel exploit required.
 - [x] One-click PC tool (`pc-tool/`)
 - [x] Private repo + docs
 - [x] Kernel source identified (`MiCode/Xiaomi_Kernel_OpenSource` **munch-s-oss** = 4.19.157, matches)
+- [x] Firmware located (mifirm.net/download/21656, direct CDN verified)
+- [ ] **No-PC one-click APK** (the main goal now) — GhostLock 4.19 port + Root-My-Galaxy-style
+      app. Full plan: `docs/PORTING-F4.md`
 - [ ] Device test of fastboot injection (run the tool, tell us the output)
 - [ ] KernelSU `.ko` for `4.19.157-perf-g1f9b135a6fcc` (see `kernelsu/`) — needed for full module support
-- [ ] Auto-jailbreak (ksud + magica bundling once the `.ko` is built)
 
 ## Quick start
 
