@@ -51,12 +51,27 @@ for kernel `4.19.157-perf-g1f9b135a6fcc`, wrapped in a Root-My-Galaxy-style app.
 ## Status
 
 - [x] Firmware located + direct CDN URL verified (download in progress)
-- [x] Kernel source identified (munch-s-oss = 4.19.157)
-- [ ] Kernel hash `g1f9b135a6fcc` reachable in munch-s-oss
-- [ ] boot.img extracted, kernel release verified
-- [ ] vmlinux recovered, BTF check
-- [ ] Offsets table for 4.19.157
+- [x] Kernel source identified (munch-s-oss = 4.19.157; **commit g1f9b135a6fcc NOT in OSS branch** —
+      Xiaomi only released Android 12-era source; shipped kernel is newer. Source is
+      cross-reference only; the shipped Image is authoritative.)
+- [x] **boot.img extracted** from recovery ROM (user download, mifirm.net/downloadzip/27884)
+      — 134,217,728 bytes
+- [x] **Kernel Image recovered** (`extracted/kernel.Image`, 50,628,624 bytes raw ARM64)
+- [x] **Kernel release verified: `4.19.157-perf-g1f9b135a6fcc` — EXACT MATCH with device**
+      (clang 10.0.7, GNU ld 2.27, SMP PREEMPT, built Fri Apr 17 04:51:17 UTC 2026)
+- [x] **BTF check: NONE** (as expected for 4.19 vendor kernel) → manual offsets route
+- [ ] vmlinux symbol recovery (kallsyms → vmlinux-to-elf pipeline)
+- [ ] Offsets table for 4.19.157 (symbols + task_struct/rt_mutex_waiter layouts)
 - [ ] Stack-layout feasibility verdict (the gate)
 - [ ] Exploit builds (standalone + .so)
 - [ ] App fork + payload wiring
 - [ ] Device test
+
+## Key artifacts
+
+```
+f4-root-work/extracted/boot.img        # from miui_MUNCHGlobal_OS1.0.12.0.ULMMIXM_6af849fdcc_14.0_2.zip
+f4-root-work/extracted/kernel.Image    # decompressed ARM64 Image, exact device kernel
+f4-root-work/firmware/munch_global_*.tgz  # fastboot package (super-only; boot.img NOT present —
+                                          # boot lives in the recovery payload instead)
+```
