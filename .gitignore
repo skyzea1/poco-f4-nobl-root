@@ -8,3 +8,7 @@ pc-tool/payloads/*
 
 # Keep the folder itself
 !pc-tool/payloads/.gitkeep
+
+# python cache
+__pycache__/
+*.pyc
