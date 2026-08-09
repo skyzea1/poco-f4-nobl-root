@@ -1,0 +1,10 @@
+# Downloaded artifacts — not source, don't commit
+pc-tool/platform-tools/
+pc-tool/platform-tools.zip
+pc-tool/KernelSU_v3.2.5_32525-release.apk
+
+# Payload binaries are gitignored; drop ksud/magica in pc-tool/payloads/ locally
+pc-tool/payloads/*
+
+# Keep the folder itself
+!pc-tool/payloads/.gitkeep
