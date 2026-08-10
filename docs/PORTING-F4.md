@@ -60,7 +60,14 @@ for kernel `4.19.157-perf-g1f9b135a6fcc`, wrapped in a Root-My-Galaxy-style app.
 - [x] **Kernel release verified: `4.19.157-perf-g1f9b135a6fcc` — EXACT MATCH with device**
       (clang 10.0.7, GNU ld 2.27, SMP PREEMPT, built Fri Apr 17 04:51:17 UTC 2026)
 - [x] **BTF check: NONE** (as expected for 4.19 vendor kernel) → manual offsets route
-- [ ] vmlinux symbol recovery (kallsyms → vmlinux-to-elf pipeline)
+- [x] **kallsyms extraction: BLOCKED in-image.** No classic kallsyms tables found despite
+      exhaustive search (token table candidates verified, no names/markers/offsets/
+      relative_base anywhere; the one self-consistent token_table+index pair at
+      0x023d30fd/0x023d34ff is orphaned). **Shipped Image has kallsyms stripped or patched.**
+- [ ] **PIVOT: rebuild munch-s-oss (4.19.157, same base + same clang 10.0.7) to recover
+      symbols, then align the built vmlinux to the shipped Image via string references**
+      (e.g. "Kernel command line: %s\n" @ 0x023d3745) to get true shipped addresses.
+      Verify by matching function byte patterns between build and shipped Image.
 - [ ] Offsets table for 4.19.157 (symbols + task_struct/rt_mutex_waiter layouts)
 - [ ] Stack-layout feasibility verdict (the gate)
 - [ ] Exploit builds (standalone + .so)
