@@ -89,6 +89,28 @@ jobs:
           EOF
           grep -rn "TRACE_INCLUDE_PATH \.\s*$" --include=*.h . | head -5 || echo "no remaining broken paths"
 
+      - name: Downgrade blanket -Werror (newer clang warns on vendor code)
+        # Xiaomi built with clang 10.0.7; clang-14 fires new warnings in vendored
+        # code (e.g. drivers/vservices/session.c: unused-but-set-variable) and
+        # subdir Makefiles hardcode 'ccflags-y += -Werror'. For a symbol-recovery
+        # rebuild we only need the code to compile: downgrade blanket -Werror to
+        # -Wno-error (specific -Werror=... rules stay untouched).
+        run: |
+          cd src
+          python3 - <<'EOF'
+          import pathlib, re
+          pat = re.compile(r'(^|\s)-Werror(\s|$)')
+          n = 0
+          for p in list(pathlib.Path('.').rglob('Makefile')) + list(pathlib.Path('.').rglob('Kbuild')):
+              t = p.read_text(errors='replace')
+              t2 = pat.sub(lambda m: m.group(1) + '-Wno-error' + m.group(2), t)
+              if t2 != t:
+                  p.write_text(t2)
+                  n += 1
+                  print('patched', p)
+          print(f'downgraded blanket -Werror in {n} file(s)')
+          EOF
+
       - name: Build vmlinux (targeted, no Image/objcopy needed yet)
         run: |
           cd src
