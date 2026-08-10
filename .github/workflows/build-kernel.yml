@@ -43,13 +43,27 @@ jobs:
           # Version string suffix comes from git describe when building from a
           # checkout; we build from a tarball, so pin it down explicitly.
           sed -i 's/^CONFIG_LOCALVERSION_AUTO=y/# CONFIG_LOCALVERSION_AUTO is not set/' .config || true
+          # DEBUG_INFO lives in .debug_* sections stripped from the final Image;
+          # it does NOT change .text/.data layout, but its link-time memory use
+          # OOMs a 4-core/16GB runner. Drop it for the rebuild.
+          scripts/config --disable DEBUG_INFO
           make ARCH=arm64 CC=clang-14 CROSS_COMPILE=aarch64-linux-gnu- olddefconfig 2>&1 | tail -5
 
       - name: Build vmlinux + Image
         run: |
           cd src
-          make ARCH=arm64 CC=clang-14 CROSS_COMPILE=aarch64-linux-gnu- -j"$(nproc)" Image vmlinux 2>&1 | tail -20
+          set +e
+          make ARCH=arm64 CC=clang-14 CROSS_COMPILE=aarch64-linux-gnu- -j"$(nproc)" Image vmlinux > ../build.log 2>&1
+          rc=$?
+          set -e
+          if [ $rc -ne 0 ]; then
+            echo "===== BUILD FAILED (rc=$rc) — last 80 lines: ====="
+            tail -80 ../build.log
+            exit $rc
+          fi
+          tail -5 ../build.log
           ls -la vmlinux arch/arm64/boot/Image System.map
+          cp ../build.log .
 
       - name: Extract symbol tables
         run: |
@@ -70,7 +84,8 @@ jobs:
           path: |
             src/vmlinux
             src/arch/arm64/boot/Image
-            System.map
+            src/System.map
+            src/build.log
             symbols-nm.txt
             anchors.tsv
           retention-days: 30
