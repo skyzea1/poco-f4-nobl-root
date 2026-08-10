@@ -62,6 +62,33 @@ jobs:
           scripts/config --disable KALLSYMS_BASE_RELATIVE
           make ARCH=arm64 CC=clang-14 CROSS_COMPILE=aarch64-linux-gnu- olddefconfig 2>&1 | tail -5
 
+      - name: Patch broken vendor trace-header include paths
+        # Xiaomi/Qualcomm backported trace headers use
+        #   #define TRACE_INCLUDE_PATH .
+        # which define_trace.h (in include/trace/) expands to './hid-trace.h',
+        # resolved relative to include/trace/ -> file not found under clang-14
+        # (their private build flags masked the bug). Fix each occurrence to the
+        # correct relative path from include/trace/ to the header's own dir.
+        run: |
+          cd src
+          python3 - <<'EOF'
+          import os, re, pathlib
+          n = 0
+          for p in pathlib.Path('.').rglob('*.h'):
+              t = p.read_text(errors='replace')
+              if not re.search(r'^#define\s+TRACE_INCLUDE_PATH\s+\.\s*$', t, re.M):
+                  continue
+              rel = os.path.relpath(str(p.parent), 'include/trace').replace('\\', '/')
+              t2 = re.sub(r'^#define\s+TRACE_INCLUDE_PATH\s+\.\s*$',
+                          f'#define TRACE_INCLUDE_PATH {rel}', t, count=1, flags=re.M)
+              if t2 != t:
+                  p.write_text(t2)
+                  n += 1
+                  print('fixed', p, '->', rel)
+          print(f'patched {n} header(s)')
+          EOF
+          grep -rn "TRACE_INCLUDE_PATH \.\s*$" --include=*.h . | head -5 || echo "no remaining broken paths"
+
       - name: Build vmlinux (targeted, no Image/objcopy needed yet)
         run: |
           cd src
