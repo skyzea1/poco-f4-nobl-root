@@ -1,0 +1,76 @@
+name: build-kernel-symbols
+# Rebuilds munch-s-oss (4.19.157) with the SHIPPED device config to recover a
+# symbol table that Xiaomi stripped from the factory kernel.Image, then aligns
+# those symbols onto the shipped Image via shared string literals.
+#
+# Why cloud: the MiCode repo is enormous and the arm64 build is heavy — GitHub
+# runners fetch from GitHub at datacenter speed and build in ~15-30 min.
+#
+# Trigger: manual (Actions tab -> Run workflow) or on changes to tools/firmware.
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'tools/**'
+      - 'firmware/**'
+
+jobs:
+  build:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 360
+    steps:
+      - name: Checkout repo (private)
+        uses: actions/checkout@v4
+
+      - name: Install cross toolchain
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq gcc-aarch64-linux-gnu binutils-aarch64-linux-gnu cpio kmod
+          clang-14 --version | head -1
+
+      - name: Fetch munch-s-oss source (branch snapshot tarball)
+        run: |
+          curl -fL -o munch.tar.gz \
+            https://github.com/MiCode/Xiaomi_Kernel_OpenSource/archive/refs/heads/munch-s-oss.tar.gz
+          mkdir -p src
+          tar -xzf munch.tar.gz -C src --strip-components=1
+          du -sh src | tail -1
+
+      - name: Configure with SHIPPED device config
+        run: |
+          cd src
+          cp ../firmware/kernel.config .config
+          # Version string suffix comes from git describe when building from a
+          # checkout; we build from a tarball, so pin it down explicitly.
+          sed -i 's/^CONFIG_LOCALVERSION_AUTO=y/# CONFIG_LOCALVERSION_AUTO is not set/' .config || true
+          make ARCH=arm64 CC=clang-14 CROSS_COMPILE=aarch64-linux-gnu- olddefconfig 2>&1 | tail -5
+
+      - name: Build vmlinux + Image
+        run: |
+          cd src
+          make ARCH=arm64 CC=clang-14 CROSS_COMPILE=aarch64-linux-gnu- -j"$(nproc)" Image vmlinux 2>&1 | tail -20
+          ls -la vmlinux arch/arm64/boot/Image System.map
+
+      - name: Extract symbol tables
+        run: |
+          cd src
+          nm -n vmlinux > ../symbols-nm.txt
+          cp System.map ../System.map
+          wc -l ../symbols-nm.txt ../System.map
+
+      - name: Align symbols to shipped Image
+        run: |
+          python3 tools/align_vmlinux.py src/vmlinux firmware/kernel.Image
+          cp anchors.tsv .
+
+      - name: Upload artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: kernel-symbols
+          path: |
+            src/vmlinux
+            src/arch/arm64/boot/Image
+            System.map
+            symbols-nm.txt
+            anchors.tsv
+          retention-days: 30
