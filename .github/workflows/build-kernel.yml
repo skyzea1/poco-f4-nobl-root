@@ -16,7 +16,10 @@ on:
 
 jobs:
   build:
-    runs-on: ubuntu-22.04-16core
+    # Standard runner: fast queue. Kallsyms generation (the OOM source) is
+    # disabled — symbol addresses come from nm/System.map of the unstripped
+    # vmlinux, which exists regardless of CONFIG_KALLSYMS.
+    runs-on: ubuntu-22.04
     timeout-minutes: 360
     steps:
       - name: Checkout repo (private)
@@ -50,13 +53,20 @@ jobs:
           # it does NOT change .text/.data layout, but its link-time memory use
           # OOMs a 4-core/16GB runner. Drop it for the rebuild.
           scripts/config --disable DEBUG_INFO
+          # KALLSYMS forces 3 full vmlinux relinks to build the runtime symbol
+          # table (the OOM source at the final LD step). We only need symbol
+          # ADDRESSES, which nm/System.map of the unstripped vmlinux provide
+          # with KALLSYMS off. The shipped image's kallsyms is stripped anyway.
+          scripts/config --disable KALLSYMS
+          scripts/config --disable KALLSYMS_ALL
+          scripts/config --disable KALLSYMS_BASE_RELATIVE
           make ARCH=arm64 CC=clang-14 CROSS_COMPILE=aarch64-linux-gnu- olddefconfig 2>&1 | tail -5
 
-      - name: Build vmlinux + Image
+      - name: Build vmlinux (targeted, no Image/objcopy needed yet)
         run: |
           cd src
           set +e
-          make ARCH=arm64 CC=clang-14 CROSS_COMPILE=aarch64-linux-gnu- -j"$(nproc)" Image vmlinux > ../build.log 2>&1
+          make ARCH=arm64 CC=clang-14 CROSS_COMPILE=aarch64-linux-gnu- -j"$(nproc)" vmlinux > ../build.log 2>&1
           rc=$?
           set -e
           if [ $rc -ne 0 ]; then
@@ -68,7 +78,7 @@ jobs:
             exit $rc
           fi
           tail -5 ../build.log
-          ls -la vmlinux arch/arm64/boot/Image System.map
+          ls -la vmlinux System.map
           cp ../build.log .
 
       - name: Extract symbol tables
@@ -89,7 +99,6 @@ jobs:
           name: kernel-symbols
           path: |
             src/vmlinux
-            src/arch/arm64/boot/Image
             src/System.map
             src/build.log
             symbols-nm.txt
