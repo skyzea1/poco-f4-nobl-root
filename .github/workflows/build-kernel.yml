@@ -16,10 +16,11 @@ on:
 
 jobs:
   build:
-    # Standard runner: fast queue. Kallsyms generation (the OOM source) is
-    # disabled — symbol addresses come from nm/System.map of the unstripped
-    # vmlinux, which exists regardless of CONFIG_KALLSYMS.
-    runs-on: ubuntu-22.04
+    # 8-core runner (32GB RAM): the standard runner's 7.8Gi ceiling OOMs the
+    # vmlinux.o relocatable link (3 failed runs at the exact same LD step with
+    # zero error output = OOM). 8-core keeps the same GNU-ld layout as the
+    # shipped kernel and its queue is short.
+    runs-on: ubuntu-22.04-8core
     timeout-minutes: 360
     steps:
       - name: Checkout repo (private)
@@ -75,6 +76,12 @@ jobs:
             echo "--- resources:"
             free -h | head -2
             df -h . | tail -1
+            echo "--- cgroup memory (OOM evidence):"
+            cat /sys/fs/cgroup/memory.current 2>/dev/null || true
+            cat /sys/fs/cgroup/memory.max 2>/dev/null || true
+            echo "--- was the LD step reached? checking for vmlinux.o:"
+            ls -la vmlinux* 2>/dev/null || echo "no vmlinux artifacts — died before/during link"
+            grep -c "LD      vmlinux" ../build.log || true
             exit $rc
           fi
           tail -5 ../build.log
