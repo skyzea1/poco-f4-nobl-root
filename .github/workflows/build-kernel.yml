@@ -16,7 +16,7 @@ on:
 
 jobs:
   build:
-    runs-on: ubuntu-22.04
+    runs-on: ubuntu-22.04-16core
     timeout-minutes: 360
     steps:
       - name: Checkout repo (private)
@@ -34,7 +34,10 @@ jobs:
             https://github.com/MiCode/Xiaomi_Kernel_OpenSource/archive/refs/heads/munch-s-oss.tar.gz
           mkdir -p src
           tar -xzf munch.tar.gz -C src --strip-components=1
+          rm -f munch.tar.gz
           du -sh src | tail -1
+          echo "--- free space after fetch:"
+          df -h . | tail -1
 
       - name: Configure with SHIPPED device config
         run: |
@@ -59,6 +62,9 @@ jobs:
           if [ $rc -ne 0 ]; then
             echo "===== BUILD FAILED (rc=$rc) — last 80 lines: ====="
             tail -80 ../build.log
+            echo "--- resources:"
+            free -h | head -2
+            df -h . | tail -1
             exit $rc
           fi
           tail -5 ../build.log
