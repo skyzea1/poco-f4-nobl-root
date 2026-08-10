@@ -111,6 +111,28 @@ jobs:
           print(f'downgraded blanket -Werror in {n} file(s)')
           EOF
 
+      - name: Fix GSI genksyms packed return type
+        # The vendor GSI source puts __packed on the return type of
+        # __gsi_update_mhi_channel_scratch(). That breaks genksyms; the later
+        # R_AARCH64_ABS32 / "dangerous relocation" messages are only symptoms.
+        # The packed attribute belongs on the struct/union definition, not the
+        # function return type. This is the documented fix for this exact GSI
+        # linker failure.
+        run: |
+          cd src
+          python3 - <<'EOF'
+          from pathlib import Path
+          p = Path('drivers/platform/msm/gsi/gsi.c')
+          t = p.read_text()
+          old = 'static union __packed gsi_channel_scratch __gsi_update_mhi_channel_scratch('
+          new = 'static union gsi_channel_scratch __gsi_update_mhi_channel_scratch('
+          if old not in t:
+              raise SystemExit('expected GSI packed return type not found')
+          p.write_text(t.replace(old, new, 1))
+          print('fixed', p, ': removed __packed from __gsi_update_mhi_channel_scratch return type')
+          EOF
+          grep -n -A2 '__gsi_update_mhi_channel_scratch' drivers/platform/msm/gsi/gsi.c
+
       - name: Build vmlinux (targeted, no Image/objcopy needed yet)
         run: |
           cd src
