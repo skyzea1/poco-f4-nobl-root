@@ -16,11 +16,10 @@ on:
 
 jobs:
   build:
-    # 8-core runner (32GB RAM): the standard runner's 7.8Gi ceiling OOMs the
-    # vmlinux.o relocatable link (3 failed runs at the exact same LD step with
-    # zero error output = OOM). 8-core keeps the same GNU-ld layout as the
-    # shipped kernel and its queue is short.
-    runs-on: ubuntu-22.04-8core
+    # Standard runner (instant queue). The vmlinux.o relocatable link dies on
+    # the 7.8Gi standard runner when run alongside -j2 clangs; retry the same
+    # make serially (-j1) so the link runs alone and succeeds.
+    runs-on: ubuntu-22.04
     timeout-minutes: 360
     steps:
       - name: Checkout repo (private)
@@ -67,8 +66,16 @@ jobs:
         run: |
           cd src
           set +e
-          make ARCH=arm64 CC=clang-14 CROSS_COMPILE=aarch64-linux-gnu- -j"$(nproc)" vmlinux > ../build.log 2>&1
+          # Pass 1: parallel. The LD step sometimes OOMs alongside -j2 clangs.
+          make ARCH=arm64 CC=clang-14 CROSS_COMPILE=aarch64-linux-gnu- -j2 vmlinux > ../build.log 2>&1
           rc=$?
+          if [ $rc -ne 0 ]; then
+            echo "== pass 1 failed (rc=$rc) — retrying serially so the link runs alone =="
+            # Pass 2: serial. Already-built objects are cached, so this only
+            # redoes what failed; the big relocatable link gets the whole machine.
+            make ARCH=arm64 CC=clang-14 CROSS_COMPILE=aarch64-linux-gnu- -j1 vmlinux >> ../build.log 2>&1
+            rc=$?
+          fi
           set -e
           if [ $rc -ne 0 ]; then
             echo "===== BUILD FAILED (rc=$rc) — last 80 lines: ====="
