@@ -56,29 +56,70 @@ for kernel `4.19.157-perf-g1f9b135a6fcc`, wrapped in a Root-My-Galaxy-style app.
       cross-reference only; the shipped Image is authoritative.)
 - [x] **boot.img extracted** from recovery ROM (user download, mifirm.net/downloadzip/27884)
       — 134,217,728 bytes
-- [x] **Kernel Image recovered** (`extracted/kernel.Image`, 50,628,624 bytes raw ARM64)
-- [x] **Kernel release verified: `4.19.157-perf-g1f9b135a6fcc` — EXACT MATCH with device**
-      (clang 10.0.7, GNU ld 2.27, SMP PREEMPT, built Fri Apr 17 04:51:17 UTC 2026)
-- [x] **BTF check: NONE** (as expected for 4.19 vendor kernel) → manual offsets route
-- [x] **kallsyms extraction: BLOCKED in-image.** No classic kallsyms tables found despite
-      exhaustive search (token table candidates verified, no names/markers/offsets/
-      relative_base anywhere; the one self-consistent token_table+index pair at
-      0x023d30fd/0x023d34ff is orphaned). **Shipped Image has kallsyms stripped or patched.**
-- [ ] **PIVOT: rebuild munch-s-oss (4.19.157, same base + same clang 10.0.7) to recover
-      symbols, then align the built vmlinux to the shipped Image via string references**
-      (e.g. "Kernel command line: %s\n" @ 0x023d3745) to get true shipped addresses.
-      Verify by matching function byte patterns between build and shipped Image.
-- [ ] Offsets table for 4.19.157 (symbols + task_struct/rt_mutex_waiter layouts)
-- [ ] Stack-layout feasibility verdict (the gate)
-- [ ] Exploit builds (standalone + .so)
-- [ ] App fork + payload wiring
-- [ ] Device test
+- [x] **boot.img v3 header re-parsed: kernel correctly carved from file offset 4096**
+      (`kernel_size=0x3048810`). The original `kernel.Image` was a 3-byte-shifted slice
+      (`boot.img[3:]`) — replaced in `firmware/kernel.Image` with the correct carve.
+- [x] **kallsyms RECOVERED from the shipped Image** (2026-08-16): the earlier "stripped"
+      conclusion was an artifact of analyzing the 3-byte-shifted slice.
+      `vmlinux-to-elf firmware/kernel.Image` finds `kallsyms_offsets` @ 0x02180600 and
+      reconstructs 135k symbols (`_text=0xffffff8008080000`). Cross-check: recovered
+      `init_task` (0xffffff800ae1c1c0) == independent "swapper" landmark — EXACT match.
+- [x] **Symbol-recovery rebuild DONE anyway** (`tools/build_kernel.sh`, Actions+Codespace,
+      clang-14, 125k symbols): provides struct layouts + source cross-reference.
+      (`make mrproper` deletes vendor `*.i` firmware includes — the script re-fetches
+      `drivers/input/touchscreen/*/include/` if you ever mrproper.)
+- [x] **Struct offsets extracted** (`tools/offsets_probe/`): task_struct
+      (prio 0xac, real_cred 0x7e0, cred 0x7e8, comm 0x7f0, pi_lock 0x8b4, pi_waiters 0x8c0,
+      pi_top_task 0x8d0, pi_blocked_on 0x8d8, size 0xf00), rt_mutex_waiter
+      (tree 0x0, pi_tree 0x18, task 0x30, lock 0x38, prio 0x40, deadline 0x48, size 0x50),
+      selinux_state.enforcing +1, cred (uid 0x4, euid 0x14, caps 0x30/0x38).
+- [x] **Stack-layout feasibility verdict: INFEASIBLE on this shipped kernel** (see below).
+- [x] KernelSU `.ko` built instead (see README) — the practical root path for this device.
+- [ ] ~~Exploit builds~~ / ~~App fork~~ — **blocked by the verdict below**; no-PC APK is
+      not achievable on this firmware via GhostLock. Revisit only if a different firmware
+      (older SPL with a different kernel build) is flashed.
+- [ ] Device test of the fastboot-injection chain (PC tool) + on-device kernelsu.ko load
+
+## Feasibility verdict — full arithmetic (shipped OS1.0.12.0.ULMMIXM kernel)
+
+All frames from the shipped Image disassembly (symbols from recovered kallsyms):
+
+```
+pselect6 path:  __arm64_sys_pselect6 @0xffffff80082e15a8  sub sp,#0xa0
+                core_sys_select        @0xffffff80082e0950  sub sp,#0x1c0; stack_fds @ sp+0x50
+futex path:     __arm64_sys_futex      @0xffffff800819a200  sub sp,#0x70
+                do_futex               @0xffffff8008196858  stp -0x60; sub sp,#0x1c0
+                  (FUTEX_WAIT_REQUEUE_PI handler inlined; waiter = x29-0xc8
+                   via `sub x0,x29,#0xc8` before `bl rt_mutex_init_waiter` @+0x1120)
+```
+
+With both syscalls entered at the same SP0 (same thread, same dispatch depth):
+
+```
+waiter_abs  = SP0 - 0x70 - 0x60 - 0xc8           = SP0 - 0x198
+stack_fds   = SP0 - 0xa0 - 0x1c0 + 0x50          = SP0 - 0x210
+waiter_word = (0x210 - 0x198)/8                  = 15
+```
+
+GhostLock needs `waiter_word + 11 ≤ last_user_controlled_word` (11 = fake-waiter
+lock field, 0x58/8). NFDS sweep (stack route requires 6·n·8 < 0x180 → n ≤ 7):
+
+| n | controlled words | need ≤ | verdict |
+|---|---|---|---|
+| 5 (NFDS=320) | 0–14 | 14 | ✗ (15 > 14) |
+| 7 (max stack) | 0–20 | 20 | ✗ (15+11=26 > 20) |
+| 8+ | heap path — no stack_fds | — | ✗ |
+
+**No NFDS works. The freed rt_mutex_waiter lands at word 15, with its lock field
+at word 26 — at or beyond the edge of the kernel-zeroed region for every stack-
+allocatable size. Same class of infeasibility as OPPO Find X9 Ultra / realme
+RMX5070 (PGO-era compiler layout differences), just more extreme.**
 
 ## Key artifacts
 
 ```
 f4-root-work/extracted/boot.img        # from miui_MUNCHGlobal_OS1.0.12.0.ULMMIXM_6af849fdcc_14.0_2.zip
-f4-root-work/extracted/kernel.Image    # decompressed ARM64 Image, exact device kernel
-f4-root-work/firmware/munch_global_*.tgz  # fastboot package (super-only; boot.img NOT present —
-                                          # boot lives in the recovery payload instead)
+f4-root-work/extracted/kernel_blob.bin # correctly carved kernel (boot.img[4096:+kernel_size])
+firmware/kernel.Image                  # same carve, committed (md5 e4cdc1cb2a88e63515fef2676ef03fc4)
+shipped.elf                            # vmlinux-to-elf reconstruction w/ 135k symbols (Codespace)
 ```

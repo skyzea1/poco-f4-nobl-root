@@ -40,9 +40,15 @@ kernel exploit required.
       selinux_state/cred layouts for this exact config
 - [x] **KernelSU `.ko` BUILT** (`kernelsu/kernelsu.ko`, vermagic exact match) —
       on-device load test pending (phone not connected). See `kernelsu/README.md`
-- [ ] **No-PC one-click APK** (the main goal now) — GhostLock 4.19 port + Root-My-Galaxy-style
-      app. Full plan: `docs/PORTING-F4.md`
-- [ ] Device test of fastboot injection (run the tool, tell us the output)
+- [x] **Shipped-kernel kallsyms RECOVERED** (the "stripped kallsyms" result was an artifact
+      of a 3-byte-shifted kernel extraction; corrected carve + `vmlinux-to-elf` = 135k symbols)
+- [x] **GhostLock feasibility verdict: INFEASIBLE on this firmware** — freed waiter lands at
+      pselect word 15 (needs ≤ word limit of 3); no NFDS works (see `docs/PORTING-F4.md`).
+      Same infeasibility class as documented OPPO/realme PGO-layout devices.
+- [ ] ~~**No-PC one-click APK**~~ — **blocked by the verdict**: no kernel exploit path exists
+      on OS1.0.12.0.ULMMIXM. Revisit only on a different firmware build. The no-PC goal
+      remains open via other userspace paths (none currently known for locked BL + this SPL).
+- [ ] Device test of fastboot injection (run the tool, tell us the output) + kernelsu.ko load
 
 ## Quick start
 
