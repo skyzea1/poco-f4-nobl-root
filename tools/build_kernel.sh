@@ -217,6 +217,7 @@ cat > drivers/gpu/drm/drm_stubs.c <<'EOF'
  */
 #include <linux/kernel.h>
 EOF
+grep -q 'drm_stubs.o' drivers/gpu/drm/Makefile || echo 'obj-y += drm_stubs.o' >> drivers/gpu/drm/Makefile
 
 build_once () {
   make $MAKEARGS -j2 vmlinux > "$OUT/build.log" 2>&1
