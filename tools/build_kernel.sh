@@ -40,11 +40,12 @@ export ARCH=arm64
 export CROSS_COMPILE=aarch64-linux-gnu-
 
 # Toolchain self-install (idempotent; no-op where already present).
-if ! command -v clang-14 >/dev/null || ! command -v aarch64-linux-gnu-ld >/dev/null; then
+if ! command -v clang-14 >/dev/null || ! command -v aarch64-linux-gnu-ld >/dev/null \
+   || ! command -v flex >/dev/null || ! command -v bison >/dev/null; then
   echo "==> installing toolchain (clang-14, aarch64 cross, deps)"
   sudo apt-get update -qq
   sudo apt-get install -y -qq clang-14 gcc-aarch64-linux-gnu binutils-aarch64-linux-gnu \
-    cpio kmod bc libssl-dev python-is-python3
+    cpio kmod bc libssl-dev python-is-python3 flex bison
 fi
 
 # CC must be passed on the make COMMAND LINE: the Xiaomi Makefile hardcodes
