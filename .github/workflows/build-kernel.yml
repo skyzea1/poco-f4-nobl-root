@@ -3,10 +3,10 @@ name: build-kernel-symbols
 # symbol table that Xiaomi stripped from the factory kernel.Image, then aligns
 # those symbols onto the shipped Image via shared string literals.
 #
-# Why cloud: the MiCode repo is enormous and the arm64 build is heavy — GitHub
-# runners fetch from GitHub at datacenter speed and build in ~15-30 min.
-#
-# Trigger: manual (Actions tab -> Run workflow) or on changes to tools/firmware.
+# All build logic (source fetch, patches, stub loop, link retry, symbol
+# extraction, alignment) lives in tools/build_kernel.sh — this workflow just
+# installs the toolchain and runs it, so Codespace/Actions/local runs can never
+# drift apart.
 on:
   workflow_dispatch:
   push:
@@ -16,9 +16,6 @@ on:
 
 jobs:
   build:
-    # Standard runner (instant queue). The vmlinux.o relocatable link dies on
-    # the 7.8Gi standard runner when run alongside -j2 clangs; retry the same
-    # make serially (-j1) so the link runs alone and succeeds.
     runs-on: ubuntu-22.04
     timeout-minutes: 360
     steps:
@@ -28,164 +25,20 @@ jobs:
       - name: Install cross toolchain
         run: |
           sudo apt-get update -qq
-          sudo apt-get install -y -qq gcc-aarch64-linux-gnu binutils-aarch64-linux-gnu cpio kmod
-          clang-14 --version | head -1
+          sudo apt-get install -y -qq gcc-aarch64-linux-gnu binutils-aarch64-linux-gnu \
+            cpio kmod bc libssl-dev python-is-python3
 
-      - name: Fetch munch-s-oss source (branch snapshot tarball)
-        run: |
-          curl -fL -o munch.tar.gz \
-            https://github.com/MiCode/Xiaomi_Kernel_OpenSource/archive/refs/heads/munch-s-oss.tar.gz
-          mkdir -p src
-          tar -xzf munch.tar.gz -C src --strip-components=1
-          rm -f munch.tar.gz
-          du -sh src | tail -1
-          echo "--- free space after fetch:"
-          df -h . | tail -1
-
-      - name: Configure with SHIPPED device config
-        run: |
-          cd src
-          cp ../firmware/kernel.config .config
-          # Version string suffix comes from git describe when building from a
-          # checkout; we build from a tarball, so pin it down explicitly.
-          sed -i 's/^CONFIG_LOCALVERSION_AUTO=y/# CONFIG_LOCALVERSION_AUTO is not set/' .config || true
-          # DEBUG_INFO lives in .debug_* sections stripped from the final Image;
-          # it does NOT change .text/.data layout, but its link-time memory use
-          # OOMs a 4-core/16GB runner. Drop it for the rebuild.
-          scripts/config --disable DEBUG_INFO
-          # KALLSYMS forces 3 full vmlinux relinks to build the runtime symbol
-          # table (the OOM source at the final LD step). We only need symbol
-          # ADDRESSES, which nm/System.map of the unstripped vmlinux provide
-          # with KALLSYMS off. The shipped image's kallsyms is stripped anyway.
-          scripts/config --disable KALLSYMS
-          scripts/config --disable KALLSYMS_ALL
-          scripts/config --disable KALLSYMS_BASE_RELATIVE
-          make ARCH=arm64 CC=clang-14 CROSS_COMPILE=aarch64-linux-gnu- olddefconfig 2>&1 | tail -5
-
-      - name: Patch broken vendor trace-header include paths
-        # Xiaomi/Qualcomm backported trace headers use
-        #   #define TRACE_INCLUDE_PATH .
-        # which define_trace.h (in include/trace/) expands to './hid-trace.h',
-        # resolved relative to include/trace/ -> file not found under clang-14
-        # (their private build flags masked the bug). Fix each occurrence to the
-        # correct relative path from include/trace/ to the header's own dir.
-        run: |
-          cd src
-          python3 - <<'EOF'
-          import os, re, pathlib
-          n = 0
-          for p in pathlib.Path('.').rglob('*.h'):
-              t = p.read_text(errors='replace')
-              if not re.search(r'^#define\s+TRACE_INCLUDE_PATH\s+\.\s*$', t, re.M):
-                  continue
-              rel = os.path.relpath(str(p.parent), 'include/trace').replace('\\', '/')
-              t2 = re.sub(r'^#define\s+TRACE_INCLUDE_PATH\s+\.\s*$',
-                          f'#define TRACE_INCLUDE_PATH {rel}', t, count=1, flags=re.M)
-              if t2 != t:
-                  p.write_text(t2)
-                  n += 1
-                  print('fixed', p, '->', rel)
-          print(f'patched {n} header(s)')
-          EOF
-          grep -rn "TRACE_INCLUDE_PATH \.\s*$" --include=*.h . | head -5 || echo "no remaining broken paths"
-
-      - name: Downgrade blanket -Werror (newer clang warns on vendor code)
-        # Xiaomi built with clang 10.0.7; clang-14 fires new warnings in vendored
-        # code (e.g. drivers/vservices/session.c: unused-but-set-variable) and
-        # subdir Makefiles hardcode 'ccflags-y += -Werror'. For a symbol-recovery
-        # rebuild we only need the code to compile: downgrade blanket -Werror to
-        # -Wno-error (specific -Werror=... rules stay untouched).
-        run: |
-          cd src
-          python3 - <<'EOF'
-          import pathlib, re
-          pat = re.compile(r'(^|\s)-Werror(\s|$)')
-          n = 0
-          for p in list(pathlib.Path('.').rglob('Makefile')) + list(pathlib.Path('.').rglob('Kbuild')):
-              t = p.read_text(errors='replace')
-              t2 = pat.sub(lambda m: m.group(1) + '-Wno-error' + m.group(2), t)
-              if t2 != t:
-                  p.write_text(t2)
-                  n += 1
-                  print('patched', p)
-          print(f'downgraded blanket -Werror in {n} file(s)')
-          EOF
-
-      - name: Fix GSI genksyms packed return type
-        # The vendor GSI source puts __packed on the return type of
-        # __gsi_update_mhi_channel_scratch(). That breaks genksyms; the later
-        # R_AARCH64_ABS32 / "dangerous relocation" messages are only symptoms.
-        # The packed attribute belongs on the struct/union definition, not the
-        # function return type. This is the documented fix for this exact GSI
-        # linker failure.
-        run: |
-          cd src
-          python3 - <<'EOF'
-          from pathlib import Path
-          p = Path('drivers/platform/msm/gsi/gsi.c')
-          t = p.read_text()
-          old = 'static union __packed gsi_channel_scratch __gsi_update_mhi_channel_scratch('
-          new = 'static union gsi_channel_scratch __gsi_update_mhi_channel_scratch('
-          if old not in t:
-              raise SystemExit('expected GSI packed return type not found')
-          p.write_text(t.replace(old, new, 1))
-          print('fixed', p, ': removed __packed from __gsi_update_mhi_channel_scratch return type')
-          EOF
-          grep -n -A2 '__gsi_update_mhi_channel_scratch' drivers/platform/msm/gsi/gsi.c
-
-      - name: Build vmlinux (targeted, no Image/objcopy needed yet)
-        run: |
-          cd src
-          set +e
-          # Pass 1: parallel. The LD step sometimes OOMs alongside -j2 clangs.
-          make ARCH=arm64 CC=clang-14 CROSS_COMPILE=aarch64-linux-gnu- -j2 vmlinux > ../build.log 2>&1
-          rc=$?
-          if [ $rc -ne 0 ]; then
-            echo "== pass 1 failed (rc=$rc) — retrying serially so the link runs alone =="
-            # Pass 2: serial. Already-built objects are cached, so this only
-            # redoes what failed; the big relocatable link gets the whole machine.
-            make ARCH=arm64 CC=clang-14 CROSS_COMPILE=aarch64-linux-gnu- -j1 vmlinux >> ../build.log 2>&1
-            rc=$?
-          fi
-          set -e
-          if [ $rc -ne 0 ]; then
-            echo "===== BUILD FAILED (rc=$rc) — last 80 lines: ====="
-            tail -80 ../build.log
-            echo "--- resources:"
-            free -h | head -2
-            df -h . | tail -1
-            echo "--- cgroup memory (OOM evidence):"
-            cat /sys/fs/cgroup/memory.current 2>/dev/null || true
-            cat /sys/fs/cgroup/memory.max 2>/dev/null || true
-            echo "--- was the LD step reached? checking for vmlinux.o:"
-            ls -la vmlinux* 2>/dev/null || echo "no vmlinux artifacts — died before/during link"
-            grep -c "LD      vmlinux" ../build.log || true
-            exit $rc
-          fi
-          tail -5 ../build.log
-          ls -la vmlinux System.map
-          cp ../build.log .
-
-      - name: Extract symbol tables
-        run: |
-          cd src
-          nm -n vmlinux > ../symbols-nm.txt
-          cp System.map ../System.map
-          wc -l ../symbols-nm.txt ../System.map
-
-      - name: Align symbols to shipped Image
-        run: |
-          python3 tools/align_vmlinux.py src/vmlinux firmware/kernel.Image
-          cp anchors.tsv .
+      - name: Build vmlinux + symbols (tools/build_kernel.sh)
+        env:
+          WORK: ${{ github.workspace }}/f4build
+        run: bash tools/build_kernel.sh
 
       - name: Upload artifacts
+        if: always()
         uses: actions/upload-artifact@v4
         with:
           name: kernel-symbols
           path: |
-            src/vmlinux
-            src/System.map
-            src/build.log
-            symbols-nm.txt
-            anchors.tsv
+            ${{ github.workspace }}/f4build/out/
           retention-days: 30
+          if-no-files-found: warn
