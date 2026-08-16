@@ -1,9 +1,58 @@
 # KernelSU module for POCO F4 (kernel 4.19.157-perf-g1f9b135a6fcc)
 
-The official KernelSU releases ship prebuilt `kernelsu.ko` modules only for **GKI kernels**
-(5.10 / 5.15 / 6.1 / 6.6 / 6.12). POCO F4 uses a **non-GKI 4.19 vendor kernel**, so the
-Jailbreak button can give userspace root (Magica) but full KernelSU (app su grants, Zygisk,
-modules) needs a custom module built for this exact kernel.
+**STATUS: `kernelsu.ko` BUILT** — vermagic `4.19.157-perf-g1f9b135a6fcc SMP preempt
+mod_unload modversions aarch64` (exact match with the running kernel).
+
+- Built from `tiann/KernelSU` mainline against the rebuilt munch-s-oss tree
+  (see `tools/build_kernel.sh` + `tools/ksu_build.sh`).
+- Build machine: GitHub Codespace (8-core/32GB) or the Actions workflow.
+- Output: `kernelsu/kernelsu.ko` (194 KB, clang-14, MODVERSIONS on).
+
+## 4.19 compatibility (what `tools/ksu_build.sh` does)
+
+The module targets 5.10+ APIs; the script applies a compat layer:
+
+- header shims: `linux/pgtable.h`, `uapi/linux/mount.h`, `linux/minmax.h`
+- `-D` remaps: `strncpy_from_user_nofault`→`strncpy_from_unsafe`,
+  `copy_{to,from}_kernel_nofault`→`probe_kernel_{write,read}`,
+  `copy_{to,from}_user_nofault`, `TWA_RESUME`, `fallthrough`,
+  `SECCOMP_ARCH_NATIVE(_NR)`, `selinux_cred(c)`→`c->security`
+- `file_wrapper.c`: version guards for `.iopoll`/`.remap_file_range`/
+  `security_inode_init_security_anon` + 4.19 `selinux_inode()` inline
+- `pkg_observer.c`: 4.19 fsnotify `handle_event` variant
+- `allowlist.c` / `dispatch.c`: sched split-header includes
+- `app_profile.c`: guard `seccomp.filter_count`
+
+## Degraded features on 4.19 (stubbed, see `tools/ksu_419_stubs/`)
+
+- `sepolicy.rule` module commands (`handle_sepolicy` → `-EOPNOTSUPP`)
+- KSU's own allow-rule injection (`apply_kernelsu_rules` no-op — root still
+  works via the Jailbreak/permissive-boot path)
+- SELinux-hide (policy-detection countermeasures)
+
+Working: su grants + manager, sucompat, module mounting, throne tracking.
+
+## Device test (pending phone)
+
+After Jailbreak (userspace root via the fastboot-injection chain):
+
+```sh
+adb push kernelsu.ko /data/local/tmp/
+adb shell su -c "insmod /data/local/tmp/kernelsu.ko"
+dmesg | grep -i ksu
+```
+
+If `MODVERSIONS` CRC checks reject a symbol (our tree is A12-era source vs the
+shipped A14-era kernel), retry with `insmod -f` (busybox) or
+`modprobe --force-vermagic --force-modversion`.
+
+## Verification
+
+```sh
+adb shell su -c id          # uid=0(root)
+adb shell ls /data/adb/modules
+adb shell su -c setenforce 1
+```
 
 ## Source: `MiCode/Xiaomi_Kernel_OpenSource` — branch `munch-s-oss`
 

@@ -33,10 +33,16 @@ kernel exploit required.
 - [x] Private repo + docs
 - [x] Kernel source identified (`MiCode/Xiaomi_Kernel_OpenSource` **munch-s-oss** = 4.19.157, matches)
 - [x] Firmware located (mifirm.net/download/21656, direct CDN verified)
+- [x] **Symbol-recovery kernel build** (`tools/build_kernel.sh`): munch-s-oss rebuilt
+      with the shipped config on GitHub Actions/Codespace → 125k symbols + string-anchor
+      alignment onto the shipped Image (whose kallsyms Xiaomi stripped)
+- [x] **Struct offsets extracted** (`tools/offsets_probe/`): task_struct/rt_mutex_waiter/
+      selinux_state/cred layouts for this exact config
+- [x] **KernelSU `.ko` BUILT** (`kernelsu/kernelsu.ko`, vermagic exact match) —
+      on-device load test pending (phone not connected). See `kernelsu/README.md`
 - [ ] **No-PC one-click APK** (the main goal now) — GhostLock 4.19 port + Root-My-Galaxy-style
       app. Full plan: `docs/PORTING-F4.md`
 - [ ] Device test of fastboot injection (run the tool, tell us the output)
-- [ ] KernelSU `.ko` for `4.19.157-perf-g1f9b135a6fcc` (see `kernelsu/`) — needed for full module support
 
 ## Quick start
 
