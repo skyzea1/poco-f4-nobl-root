@@ -40,5 +40,6 @@ jobs:
           name: kernel-symbols
           path: |
             ${{ github.workspace }}/f4build/out/
+            ${{ github.workspace }}/f4build/src/vmlinux
           retention-days: 30
           if-no-files-found: warn
