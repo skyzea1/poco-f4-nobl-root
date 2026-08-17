@@ -146,6 +146,25 @@
 #define FAKE_WAITER_PRIO_OFF WAITER_PRIO_OFF
 #define FAKE_WAITER_DEADLINE_OFF WAITER_DEADLINE_OFF
 
+/* file_operations field offsets (arm64 4.19, from Wtrwx offset.h:216-228) */
+#define FOPS_OWNER_OFF 0x00
+#define FOPS_LLSEEK_OFF 0x08
+#define FOPS_READ_OFF 0x10
+#define FOPS_WRITE_OFF 0x18
+#define FOPS_READ_ITER_OFF 0x20
+#define FOPS_WRITE_ITER_OFF 0x28
+#define FOPS_IOCTL_OFF 0x48
+#define FOPS_COMPAT_IOCTL_OFF 0x50
+#define FOPS_MMAP_OFF 0x58
+#define FOPS_OPEN_OFF 0x68
+#define FOPS_RELEASE_OFF 0x78
+#define FOPS_SPLICE_READ_OFF 0xb8
+#define FOPS_SHOW_FDINFO_OFF 0xd8
+
+/* configfs aliases (ghostlock util.c expects CONFIGFS_* names) */
+#define CONFIGFS_READ_ITER_OFF CONFIGFS_READ_FILE_OFF
+#define CONFIGFS_BIN_WRITE_ITER_OFF CONFIGFS_WRITE_FILE_OFF
+
 /* Layout: Wtrwx uses 0x1350/0x2220 etc for fake page carve */
 #define LOCK_OFF 0x1350
 #define W0_OFF 0x2220
