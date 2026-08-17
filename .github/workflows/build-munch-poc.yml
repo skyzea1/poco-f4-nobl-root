@@ -37,6 +37,19 @@ jobs:
           file ghostlock/build/munch/bin/preload.so
           sha256sum ghostlock/build/munch/bin/preload.so || true
 
+      - name: Build munch PIE (ghostlock executable)
+        env:
+          ANDROID_NDK_HOME: ${{ steps.setup-ndk.outputs.ndk-path }}
+          ANDROID_NDK_ROOT: ${{ steps.setup-ndk.outputs.ndk-path }}
+        run: |
+          make -C ghostlock munch API=31 PROJECT=munch EXTRA_CFLAGS="-DBUILD_FINGERPRINT=\"POCO/munch_global/munch:14/UKQ1.240116.001/V816.0.12.0.ULMMIXM:user/release-keys\""
+          ls -lh ghostlock/build/munch/bin/munch*
+          file ghostlock/build/munch/bin/munch* | tee /tmp/munch-pie-file.txt
+          grep -qi "pie" /tmp/munch-pie-file.txt
+          sha256sum ghostlock/build/munch/bin/munch* || true
+          readelf -h ghostlock/build/munch/bin/munch | grep -E "Type|Machine" || true
+          echo "munch PIE build OK"
+
       - name: Verify arm64-v8a ELF + chromium
         run: |
           SO="ghostlock/build/munch/bin/preload.so"
@@ -46,10 +59,26 @@ jobs:
           readelf -d "$SO" | head -n 40 || true
           echo "preload.so OK"
 
+      - name: Verify munch PIE arm64 ELF PIE
+        run: |
+          file ghostlock/build/munch/bin/munch* | tee /tmp/munch-pie-verify.txt
+          grep -qi aarch64 /tmp/munch-pie-verify.txt
+          grep -qi "pie" /tmp/munch-pie-verify.txt
+          readelf -h ghostlock/build/munch/bin/munch | grep -q "Type:.*DYN" && echo "ELF Type DYN (PIE) OK" || (echo "ERROR: not PIE DYN"; readelf -h ghostlock/build/munch/bin/munch; exit 1)
+          echo "munch PIE verify OK"
+
       - name: Upload munch POC artifact
         uses: actions/upload-artifact@v4
         with:
           name: munch-preload-so
           path: ghostlock/build/**/preload.so
+          retention-days: 30
+          if-no-files-found: error
+
+      - name: Upload munch PIE artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: munch-pie
+          path: ghostlock/build/munch/bin/munch*
           retention-days: 30
           if-no-files-found: error

@@ -1,5 +1,8 @@
 # Porting GhostLock (CVE-2026-43499) to POCO F4 — plan & status
 
+> ⚠️ **Safety (applies to this doc's future binaries): RAM-only — panic = reboot, not brick.**
+> The locked bootloader rejects unsigned partition writes. A failed kernel write / bad oracle base **cannot brick** the device — worst case is a panic → reboot (`references/on-device-exploit-failure-run6.md` run #4: a 38 GiB false-positive base panicked **minutes later** during an unrelated download on a no-KDP 4.19 kernel). **Back up data**, reboot cleanly between runs. **Leak-only first** (`KS_LEAK_ONLY=1`, stops after `mm_struct` leak, before any oracle/page prep; child must `write()` base to the result pipe before `_exit()` or parent reads EOF → `status 255` harness bug — Lesson A, fix `9f6cd76`) and **RAM-bound the leak** (`APP_MAX_DIRECT_RAM_OFFSET` / `APP_IS_PLAUSIBLE_MM_BASE` — `is_direct_ptr()` alone passes 38 GiB false positives — Lesson B). **Temp-root:** lost on **cold boot**, survives **soft reboot** (`setprop ctl.restart zygote`); modules in `/data/adb/modules` persist. **Stale-tag trap:** `release.yml` creates `v<versionName>` **before** building — a failed run leaves it and poisons re-runs; delete via `gh api -X DELETE …/git/refs/tags/vX.Y.Z`. **Future APK signing:** ephemeral runners mint fresh debug keystores → "package conflicts"; fix = **one** PKCS12 keystore (store pw == key pw) in `RELEASE_KEYSTORE_*` secrets + `signingConfigs.release` + `assembleRelease` (`lintVitalRelease` / `ExtraTranslation` trap), verify with `scripts/apk_v2_cert.py` pair `0x7109871a`, **one uninstall** on first hop then direct updates (see `ghostlock/README.md`). **No phone test in this patch — docs only.** Current munch SLIDE anchors (`0x31a3e70` etc) are **T878U placeholders** (`tools/munch_port/offset.h:159-163` `#warning`); derive real munch values via `firmware/kernel.Image` kallsyms + `llvm-objdump` in Codespace per `docs/SLIDE-DERIVATION-PLAN.md` (≤10 workers). Validate via `docs/STAGED-ADB-TEST-KIT.md` S0 (no-write) → S1 (leak-only) → S2 (`SLIDE` placeholder note below) → S3 last.
+
 Goal: full **no-PC, one-click APK** root for POCO F4 (munch_global) on a locked bootloader,
 same UX as Root-My-Galaxy on Samsung. That requires the GhostLock kernel exploit compiled
 for kernel `4.19.157-perf-g1f9b135a6fcc`, wrapped in a Root-My-Galaxy-style app.
@@ -73,12 +76,11 @@ for kernel `4.19.157-perf-g1f9b135a6fcc`, wrapped in a Root-My-Galaxy-style app.
       pi_top_task 0x8d0, pi_blocked_on 0x8d8, size 0xf00), rt_mutex_waiter
       (tree 0x0, pi_tree 0x18, task 0x30, lock 0x38, prio 0x40, deadline 0x48, size 0x50),
       selinux_state.enforcing +1, cred (uid 0x4, euid 0x14, caps 0x30/0x38).
-- [x] **Stack-layout feasibility verdict: INFEASIBLE on this shipped kernel** (see below).
-- [x] KernelSU `.ko` built instead (see README) — the practical root path for this device.
-- [ ] ~~Exploit builds~~ / ~~App fork~~ — **blocked by the verdict below**; no-PC APK is
-      not achievable on this firmware via GhostLock. Revisit only if a different firmware
-      (older SPL with a different kernel build) is flashed.
-- [ ] Device test of the fastboot-injection chain (PC tool) + on-device kernelsu.ko load
+- [x] **Stack-layout word: 15 (pselect6 res-race vehicle — see Feasibility verdict)** — `waiter_word=15`, `task@21/lock@22/prio@23 = res_out[1/2/3]` via `PSELECT_WAITER_WORD_SHIFT=15` (`tools/munch_port/offset.h:39-41`, `ghostlock/src/slide.c:8-10,31-95`). Direct `in/out/ex` is infeasible at 15; res-race makes the NFDS table moot pending on-device S0 dry.
+- [x] KernelSU `.ko` built instead (see README) — the practical root path for this device (GhostLock S0/S1 remain measurable).
+- [x] **PoC builds GREEN** — `build-munch-poc.yml` `5edeab7` / run `32007329457` produced `munch-preload.so` 76KB arm64 (`ghostlock/build/munch/bin/preload.so`, `PROJECT=munch API=31 NDK r29 linux-x86_64`).
+- [ ] **SLIDE anchors (nfulnl_logger / boot_id)** — T878U placeholders `0x31a3e70` still pending real munch derivation via `firmware/kernel.Image` kallsyms + `llvm-objdump` in Codespace (see `docs/SLIDE-DERIVATION-PLAN.md` — cloud-only, ≤10 parallel workers). No local heavy build. **⚠️ SLIDE placeholder note (staged kit):** `ghostlock/src/targets/munch/target.h:133-138` (`SLIDE_NFULNL_LOGGER_OFF 0x31a3e70` …) and `tools/munch_port/offset.h:159-163` are **not munch values** — they are carried T878U placeholders that produce plausible alias math only; any S2/S3 run with them is a **no-write / leak-only placeholder check**, not a real KASLR derivation. Real values must be derived per `docs/SLIDE-DERIVATION-PLAN.md` and `ghostlock/README.md` before a full-route attempt; `docs/STAGED-ADB-TEST-KIT.md` S1 validates them on-device as `slide-kaslr-ok`.
+- [ ] Device test of the fastboot-injection chain (PC tool) + on-device kernelsu.ko load + staged S0 dry → S1 slide → S2 ks-probe → S3 full per `docs/STAGED-ADB-TEST-KIT.md`.
 
 ## Feasibility verdict — full arithmetic (shipped OS1.0.12.0.ULMMIXM kernel)
 
@@ -110,10 +112,25 @@ lock field, 0x58/8). NFDS sweep (stack route requires 6·n·8 < 0x180 → n ≤ 
 | 7 (max stack) | 0–20 | 20 | ✗ (15+11=26 > 20) |
 | 8+ | heap path — no stack_fds | — | ✗ |
 
-**No NFDS works. The freed rt_mutex_waiter lands at word 15, with its lock field
-at word 26 — at or beyond the edge of the kernel-zeroed region for every stack-
-allocatable size. Same class of infeasibility as OPPO Find X9 Ultra / realme
-RMX5070 (PGO-era compiler layout differences), just more extreme.**
+**No NFDS works — for the classic `in/out/ex` direct-overwrite vehicle.**
+The freed `rt_mutex_waiter` lands at word 15, lock at word 26 — beyond the
+`in/out/ex` zeroed region (`0..14` at NFDS=320) for every stack-allocatable
+size. Same class as OPPO Find X9 Ultra / realme RMX5070 (PGO layout), more
+extreme — *for that vehicle*.
+
+> **Reconciliation 2026-08-17 — res-race makes the table moot.** The munch port
+> does **not** use direct `in/out/ex` overwrite. It uses the **res-race**
+> vehicle (`tools/munch_port/offset.h:28-41`, `PATCH_LIST.md §1`): with
+> `PSELECT_WAITER_WORD_SHIFT=15`, `words_per_set=(320+63)/64=5`,
+> `global = 15..24` → `task@21=res_out[1]`, `lock@22=res_out[2]`,
+> `prio@23=res_out[3]` painted via the all-OUT-ready timerfd `res_out[1/2/3]`
+> shadow (not the zeroed `in/out/ex` words). `pselect_fake_waiter_user_reachable()`
+> is *intentionally* false at 15 — res-race bypasses that guard. Feasibility now
+> hinges on **res_out shadow overlap + consumer `sched_setattr` timing**, not on
+> `waiter_word+11 ≤ 14`. Verdict reverts to **feasible-conditional** pending
+> on-device S0 dry measurement (`docs/STAGED-ADB-TEST-KIT.md` S0:
+> `dry-ok waiter_word=15 overlap=21,22,23/res_out`). See `ghostlock/src/slide.c:31-95`
+> (`slide_pselect_*` global-word helpers) and `ghostlock/src/common.h:130-149`.
 
 ## Key artifacts
 

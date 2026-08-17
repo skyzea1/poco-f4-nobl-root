@@ -5,6 +5,7 @@
 > so every step is fail-closed on fingerprint mismatch and the full write is last.
 > Existing root path (`pc-tool/run.bat` → fastboot injection → KernelSU Jailbreak) stays intact; see `pc-tool/README.md`.
 > Feasibility arithmetic remains `docs/PORTING-F4.md` (waiter_word=15, res_out vehicle). This kit **measures** reality on-device.
+> **⚠️ SLIDE placeholder note:** `ghostlock/src/targets/munch/target.h:133-138` `SLIDE_NFULNL_LOGGER_OFF 0x31a3e70` etc are **T878U placeholders, NOT munch values** (`tools/munch_port/offset.h:159-163` `#warning`). Any run with current placeholders is **leak-only / no-write validation only** (S0–S2). Do not treat S1 `slide-kaslr-ok` with placeholders as a real KASLR base — derive real anchors per `docs/SLIDE-DERIVATION-PLAN.md` (Codespace, ≤10 workers) and `ghostlock/README.md` before S3. S3 is **last, destructive, may panic** — RAM-only (reboot, not brick), back up data, reboot cleanly between runs; see `ghostlock/README.md` leak-only + RAM-bound gates (`APP_MAX_DIRECT_RAM_OFFSET` / `APP_IS_PLAUSIBLE_MM_BASE`, child `write()` before `_exit()`).
 
 ## 0. Payloads layout (extends `pc-tool/README.md §Payloads`)
 
