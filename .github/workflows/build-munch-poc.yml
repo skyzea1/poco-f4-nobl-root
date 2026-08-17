@@ -32,16 +32,14 @@ jobs:
         run: |
           echo "NDK at $ANDROID_NDK_HOME"
           ls -ld "$ANDROID_NDK_HOME/toolchains/llvm/prebuilt/linux-x86_64/bin/aarch64-linux-android31-clang"
-          # munch project lives at ghostlock/src/targets/munch — but current project is aresin
-          # So we build the aresin preload with API 31 to prove the NDK toolchain + munch_port offsets
           make -C ghostlock check-tools API=31
-          make -C ghostlock all API=31 PROJECT=aresin
-          file ghostlock/build/aresin/bin/preload.so
-          sha256sum ghostlock/build/aresin/bin/preload.so || true
+          make -C ghostlock all API=31 PROJECT=munch
+          file ghostlock/build/munch/bin/preload.so
+          sha256sum ghostlock/build/munch/bin/preload.so || true
 
       - name: Verify arm64-v8a ELF + chromium
         run: |
-          SO="ghostlock/build/aresin/bin/preload.so"
+          SO="ghostlock/build/munch/bin/preload.so"
           test -f "$SO"
           file "$SO" | tee /tmp/file.txt
           grep -qi aarch64 /tmp/file.txt
