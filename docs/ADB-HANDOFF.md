@@ -12,7 +12,7 @@
 Every PIE (`pc-tool/payloads/munch-{dry,slide,ks-probe,full}`) is compiled with (Codespace `.android-ndk-r29`, `API=31`, `aarch64-linux-android31-clang` — see `ghostlock/Makefile: API ?=31`):
 
 ```
-FP="POCO/munch_global/munch:14/UKQ1.240116.001/V816.0.12.0.ULMMIXM:user/release-keys"
+FP="POCO/munch_global/munch:14/UKQ1.231207.002/V816.0.12.0.ULMMIXM:user/release-keys"
 make -C ghostlock PROJECT=munch API=31 EXTRA_CFLAGS="-DBUILD_FINGERPRINT=\"\\\"$FP\\\"\"" preload
 # or direct: aarch64-linux-android31-clang -fPIE -pie -O2 -Isrc -Ighostlock/src -include ghostlock/src/targets/munch/target.h -DBUILD_FINGERPRINT="\"$FP\"" ghostlock/src/standalone.c ghostlock/src/main.c ghostlock/src/slide.c ghostlock/src/fops.c ghostlock/src/pipe.c ghostlock/src/root.c ghostlock/src/util.c -o /tmp/munch-dry -pthread
 ```
@@ -29,7 +29,7 @@ if (strcmp(getprop_fingerprint, BUILD_FINGERPRINT) != 0) {
 - **Marker:** `fingerprint-mismatch.*aborting no-write` + host `exit 2` — **zero kernel writes/reads** beyond startup `log_startup_context()`.
 - **Host must capture first:** `adb shell getprop ro.build.fingerprint | tr -d '\r'` — if mismatch, **rebuild PIEs** with your device's fingerprint (do NOT bypass with `setenforce`/`--force`).
 
-Expected on every log top: `startup context` + `build config label=munch_22021211RG_ULMMIXM fingerprint=POCO/munch_global/munch:14/UKQ1.240116.001/V816.0.12.0.ULMMIXM:user/release-keys`
+Expected on every log top: `startup context` + `build config label=munch_22021211RG_ULMMIXM fingerprint=POCO/munch_global/munch:14/UKQ1.231207.002/V816.0.12.0.ULMMIXM:user/release-keys`
 
 ---
 
@@ -37,7 +37,7 @@ Expected on every log top: `startup context` + `build config label=munch_2202121
 
 ```sh
 # host preflight — record & compare to baked BUILD_FINGERPRINT
-adb shell getprop ro.build.fingerprint | tr -d '\r'          # must == POCO/munch_global/munch:14/UKQ1.240116.001/V816.0.12.0.ULMMIXM:user/release-keys
+adb shell getprop ro.build.fingerprint | tr -d '\r'          # must == POCO/munch_global/munch:14/UKQ1.231207.002/V816.0.12.0.ULMMIXM:user/release-keys
 adb shell getprop ro.product.model | tr -d '\r'              # expect 22021211RG
 adb shell getprop ro.build.version.incremental | tr -d '\r'  # expect V816.0.12.0.ULMMIXM
 adb shell uname -r | tr -d '\r'                              # expect 4.19.157-perf-g1f9b135a6fcc
@@ -47,7 +47,7 @@ adb shell cat /proc/sys/kernel/random/boot_id | tr -d '\r'  # sanity: readable f
 # optional bundle verify (no device needed):
 sha256sum -c pc-tool/payloads/SHA256SUMS && echo "SHA256 OK"
 for f in pc-tool/payloads/munch-*; do file "$f" | grep -q "aarch64.*pie executable" && echo "$f aarch64 PIE OK" || echo "$f BAD"; done
-strings pc-tool/payloads/munch-dry | grep -F "POCO/munch_global/munch:14/UKQ1.240116.001/V816.0.12.0.ULMMIXM:user/release-keys" && echo "fingerprint baked OK" || echo "REBAKE NEEDED"
+strings pc-tool/payloads/munch-dry | grep -F "POCO/munch_global/munch:14/UKQ1.231207.002/V816.0.12.0.ULMMIXM:user/release-keys" && echo "fingerprint baked OK" || echo "REBAKE NEEDED"
 ```
 
 Stop if preflight fingerprint ≠ baked FP. Rebuild per `docs/STAGED-ADB-TEST-KIT.md §1` / `docs/NEXT-STAGE-PLAN.md T6+` then re-preflight.
@@ -79,7 +79,7 @@ grep -q "dry-ok.*waiter_word=15" munch-dry.log && grep -q "overlap-ok.*words=21,
 
 **Docs log line** (append to `docs/PORTING-F4.md` after run):
 ```
-- [ ] S0 dry (YYYY-MM-DD): fingerprint=POCO/munch_global/munch:14/UKQ1.240116.001/V816.0.12.0.ULMMIXM:user/release-keys munch-dry dry-ok waiter_word=15 overlap=21,22,23/res_out NFDS=320 shift=15 log=munch-dry.log
+- [ ] S0 dry (YYYY-MM-DD): fingerprint=POCO/munch_global/munch:14/UKQ1.231207.002/V816.0.12.0.ULMMIXM:user/release-keys munch-dry dry-ok waiter_word=15 overlap=21,22,23/res_out NFDS=320 shift=15 log=munch-dry.log
 ```
 On fail: `dry-fail reason=<overlap-miss|fingerprint-mismatch|timeout> waiter_word=15 ...`
 
@@ -112,7 +112,7 @@ adb shell "grep -m1 munch /proc/kallsyms | tr -d '\r'" | tee -a munch-slide.log 
 
 **Docs log line:**
 ```
-- [ ] S1 slide (YYYY-MM-DD): fingerprint=POCO/munch_global/munch:14/UKQ1.240116.001/V816.0.12.0.ULMMIXM:user/release-keys munch-slide slide-kaslr-ok base=0xffffff8008xxxxxx slide=0x00xxxxxx boot_id=0x... log=munch-slide.log
+- [ ] S1 slide (YYYY-MM-DD): fingerprint=POCO/munch_global/munch:14/UKQ1.231207.002/V816.0.12.0.ULMMIXM:user/release-keys munch-slide slide-kaslr-ok base=0xffffff8008xxxxxx slide=0x00xxxxxx boot_id=0x... log=munch-slide.log
 ```
 On fail: `slide-fail reason=<fingerprint-mismatch|boot_id-denied|bad-pointer|timeout(20)> attempts=20`
 
@@ -149,7 +149,7 @@ grep -E "kmalloc.*2k|slab_cache|slot_hit|page_type|gate_ok" munch-ks-probe.log |
 
 **Docs log line:**
 ```
-- [ ] S2 ks-probe (YYYY-MM-DD): fingerprint=POCO/munch_global/munch:14/UKQ1.240116.001/V816.0.12.0.ULMMIXM:user/release-keys munch-ks-probe ks-probe-ok kmalloc_cgroup_2k=0xffffff... kmalloc_normal_2k=0xffffff... gate_ok=1 page_idx=0..7 slot_hit=<n>/52 vmemmap=0xffffffbffc... log=munch-ks-probe.log
+- [ ] S2 ks-probe (YYYY-MM-DD): fingerprint=POCO/munch_global/munch:14/UKQ1.231207.002/V816.0.12.0.ULMMIXM:user/release-keys munch-ks-probe ks-probe-ok kmalloc_cgroup_2k=0xffffff... kmalloc_normal_2k=0xffffff... gate_ok=1 page_idx=0..7 slot_hit=<n>/52 vmemmap=0xffffffbffc... log=munch-ks-probe.log
 ```
 On fail: `ks-probe-fail reason=<fingerprint-mismatch|kmalloc-zero|gate-miss|read-error> slot_hit=-1 ...` — if `kmalloc_caches` reads zeros, `KMALLOC_CACHES_OFF` is wrong for this fingerprint, stop.
 
@@ -188,11 +188,11 @@ adb shell su -c setenforce 1 2>&1 | tee -a root-check.log || true
 
 **Docs log line:**
 ```
-- [ ] S3 full (YYYY-MM-DD): fingerprint=POCO/munch_global/munch:14/UKQ1.240116.001/V816.0.12.0.ULMMIXM:user/release-keys munch-full <pipe-physrw-summary|fops-before|physrw_read_ok=0/1 physrw_write_ok=0/1 cfi_step=<n> cfi_errno=<e> kaslr_base=0x... pipe_attempts=<n>> log=munch-full.log dmesg=dmesg-munch-full.log
+- [ ] S3 full (YYYY-MM-DD): fingerprint=POCO/munch_global/munch:14/UKQ1.231207.002/V816.0.12.0.ULMMIXM:user/release-keys munch-full <pipe-physrw-summary|fops-before|physrw_read_ok=0/1 physrw_write_ok=0/1 cfi_step=<n> cfi_errno=<e> kaslr_base=0x... pipe_attempts=<n>> log=munch-full.log dmesg=dmesg-munch-full.log
 ```
 On success:
 ```
-- [x] S3 full (YYYY-MM-DD): fingerprint=POCO/munch_global/munch:14/UKQ1.240116.001/V816.0.12.0.ULMMIXM:user/release-keys munch-full PASS uid 0->0 cred_sid ... selinux 1->0 kaslr_base=0x... log=munch-full.log
+- [x] S3 full (YYYY-MM-DD): fingerprint=POCO/munch_global/munch:14/UKQ1.231207.002/V816.0.12.0.ULMMIXM:user/release-keys munch-full PASS uid 0->0 cred_sid ... selinux 1->0 kaslr_base=0x... log=munch-full.log
 ```
 
 ---
@@ -206,8 +206,8 @@ On success:
 # staged-munch.sh — run from repo root on host, stop on first non-PASS
 set -e
 FP=$(adb shell getprop ro.build.fingerprint | tr -d '\r')
-echo "fingerprint=$FP baked=POCO/munch_global/munch:14/UKQ1.240116.001/V816.0.12.0.ULMMIXM:user/release-keys"
-if [ "$FP" != "POCO/munch_global/munch:14/UKQ1.240116.001/V816.0.12.0.ULMMIXM:user/release-keys" ]; then
+echo "fingerprint=$FP baked=POCO/munch_global/munch:14/UKQ1.231207.002/V816.0.12.0.ULMMIXM:user/release-keys"
+if [ "$FP" != "POCO/munch_global/munch:14/UKQ1.231207.002/V816.0.12.0.ULMMIXM:user/release-keys" ]; then
   echo "FINGERPRINT MISMATCH — rebuild PIEs with FP=\"$FP\" per docs/STAGED-ADB-TEST-KIT.md §1, then re-preflight"
   exit 2
 fi
@@ -256,7 +256,7 @@ done
 Bundled pc-tool/payloads/munch-{dry,slide,ks-probe,full} — aarch64 PIE, SHA256:
   $(sha256sum pc-tool/payloads/munch-* 2>&1)
 File: $(file pc-tool/payloads/munch-* 2>&1)
-Fingerprint baked: POCO/munch_global/munch:14/UKQ1.240116.001/V816.0.12.0.ULMMIXM:user/release-keys (strings verified: $(strings pc-tool/payloads/munch-dry | grep -F "POCO/munch_global/munch:14/UKQ1.240116.001/V816.0.12.0.ULMMIXM:user/release-keys" | head -1))
+Fingerprint baked: POCO/munch_global/munch:14/UKQ1.231207.002/V816.0.12.0.ULMMIXM:user/release-keys (strings verified: $(strings pc-tool/payloads/munch-dry | grep -F "POCO/munch_global/munch:14/UKQ1.231207.002/V816.0.12.0.ULMMIXM:user/release-keys" | head -1))
 SLIDE anchors: N=0x<derived_nfulnl> L=0x<derived_loggers01> B=0x<derived_bootid_data> S=0x<derived_sysctl_bootid> (log: logs/slide-derive/01-off-fast.log + target_extract.log attached; init_task landmark 0xffffff800ae1c1c0, _text 0xffffff8008080000)
 No device writes done.
 Reply YES S0 to push dry only, or FP=<your adb shell getprop ro.build.fingerprint> to rebake first. S3 full will ask a second YES after S0–S2 PASS.
@@ -271,7 +271,7 @@ Bundled pc-tool/payloads/munch-{dry,slide,ks-probe,full} — aarch64 PIE, SHA256
   e5f6...  pc-tool/payloads/munch-ks-probe
   789a...  pc-tool/payloads/munch-full
 File: pc-tool/payloads/munch-dry: ELF 64-bit LSB pie executable, ARM aarch64, ...
-Fingerprint baked: POCO/munch_global/munch:14/UKQ1.240116.001/V816.0.12.0.ULMMIXM:user/release-keys (strings verified)
+Fingerprint baked: POCO/munch_global/munch:14/UKQ1.231207.002/V816.0.12.0.ULMMIXM:user/release-keys (strings verified)
 SLIDE anchors: N=0x02a1b3c0 L=0x02a1b2e8 B=0x02f0a118 S=0x0331c4d0 (log attached)
 No device writes done.
 Reply YES S0 to push dry only, or FP=<your getprop> to rebake first. S3 full will ask a second YES.
@@ -284,7 +284,7 @@ Reply YES S0 to push dry only, or FP=<your getprop> to rebake first. S3 full wil
 Append under `## Status` or new `## Staged test kit results`:
 
 ```md
-- [ ] S0 dry — fingerprint POCO/munch_global/munch:14/UKQ1.240116.001/V816.0.12.0.ULMMIXM:user/release-keys munch-dry dry-ok waiter_word=15 overlap=21,22,23/NFDS=320 log=munch-dry.log (YYYY-MM-DD, tester)
+- [ ] S0 dry — fingerprint POCO/munch_global/munch:14/UKQ1.231207.002/V816.0.12.0.ULMMIXM:user/release-keys munch-dry dry-ok waiter_word=15 overlap=21,22,23/NFDS=320 log=munch-dry.log (YYYY-MM-DD, tester)
 - [ ] S1 slide — fingerprint ... munch-slide slide-kaslr-ok base=0xffffff8008080000 slide=0x... boot_id=... (YYYY-MM-DD)
 - [ ] S2 ks-probe — fingerprint ... munch-ks-probe ks-probe-ok cgroup_2k=0x... normal_2k=0x... gate_ok=1 slot=... (YYYY-MM-DD)
 - [ ] S3 full — fingerprint ... munch-full PASS|FAIL physrw_read_ok=1 write_ok=1 cfi_step=0 kaslr_base=0x... (YYYY-MM-DD)

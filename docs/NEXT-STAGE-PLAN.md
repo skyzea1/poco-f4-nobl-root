@@ -133,7 +133,7 @@ sha256sum ghostlock/build/munch/bin/preload.so
 
 # 2 — Build 4 PIEs (single binary with argv dispatch is also valid; spec allows per-stage -D or flag dispatch).
 # Pick ONE real fingerprint first (do not guess) — in Codespace without phone, use placeholder then rebuild later:
-FP="POCO/munch_global/munch:14/UKQ1.240116.001/V816.0.12.0.ULMMIXM:user/release-keys"  # replace with `adb shell getprop ro.build.fingerprint` before phone test
+FP="POCO/munch_global/munch:14/UKQ1.231207.002/V816.0.12.0.ULMMIXM:user/release-keys"  # replace with `adb shell getprop ro.build.fingerprint` before phone test
 
 # EITHER manual clang per STAGED-ADB-TEST-KIT.md §1 (works without Makefile change):
 NDK=.android-ndk-r29/toolchains/llvm/prebuilt/linux-x86_64/bin

@@ -33,9 +33,9 @@ pc-tool/
 NDK=/opt/android-ndk-r29  # or $ANDROID_NDK_ROOT/.android-ndk-r29; API 31 (matches ghostlock/Makefile API ?=31, NDK r29 linux-x86_64)
 # 1) capture expected fingerprint from YOUR device first (do not guess)
 adb shell getprop ro.build.fingerprint | tr -d '\r'
-# e.g. POCO/munch_global/munch:14/UKQ1.240116.001/V816.0.12.0.ULMMIXM:user/release-keys
+# e.g. POCO/munch_global/munch:14/UKQ1.231207.002/V816.0.12.0.ULMMIXM:user/release-keys
 # 2) build each stage with baked fingerprint (fail-closed at runtime)
-FP="POCO/munch_global/munch:14/UKQ1.240116.001/V816.0.12.0.ULMMIXM:user/release-keys"  # replace with your adb output
+FP="POCO/munch_global/munch:14/UKQ1.231207.002/V816.0.12.0.ULMMIXM:user/release-keys"  # replace with your adb output
 make -C ghostlock PROJECT=munch API=31 EXTRA_CFLAGS="-DBUILD_FINGERPRINT=\"\\\"$FP\\\"\"" preload
 # outputs: ghostlock/build/munch/bin/preload.so + embedded su_daemon
 # stage exes are the same core with different --mode flags; strip & copy:
@@ -57,7 +57,7 @@ modinfo kernelsu/kernelsu.ko | grep vermagic  # 4.19.157-perf-g1f9b135a6fcc SMP 
 ## 2. Host preflight (run before any stage)
 
 ```sh
-adb shell getprop ro.build.fingerprint | tr -d '\r'           # record & compare to BUILD_FINGERPRINT (must == POCO/munch_global/munch:14/UKQ1.240116.001/V816.0.12.0.ULMMIXM:user/release-keys)
+adb shell getprop ro.build.fingerprint | tr -d '\r'           # record & compare to BUILD_FINGERPRINT (must == POCO/munch_global/munch:14/UKQ1.231207.002/V816.0.12.0.ULMMIXM:user/release-keys)
 adb shell getprop ro.product.model | tr -d '\r'               # expect 22021211RG
 adb shell getprop ro.build.version.incremental | tr -d '\r'   # expect V816.0.12.0.ULMMIXM
 adb shell uname -r | tr -d '\r'                               # expect 4.19.157-perf-g1f9b135a6fcc
@@ -138,8 +138,8 @@ If fingerprint ≠ baked `BUILD_FINGERPRINT`, **every stage must abort with no k
 # staged-munch.sh — run from host (bash), stop on first non-PASS
 set -e
 FP=$(adb shell getprop ro.build.fingerprint | tr -d '\r')
-echo "fingerprint=$FP baked=POCO/munch_global/munch:14/UKQ1.240116.001/V816.0.12.0.ULMMIXM:user/release-keys"
-if [ "$FP" != "POCO/munch_global/munch:14/UKQ1.240116.001/V816.0.12.0.ULMMIXM:user/release-keys" ]; then
+echo "fingerprint=$FP baked=POCO/munch_global/munch:14/UKQ1.231207.002/V816.0.12.0.ULMMIXM:user/release-keys"
+if [ "$FP" != "POCO/munch_global/munch:14/UKQ1.231207.002/V816.0.12.0.ULMMIXM:user/release-keys" ]; then
   echo "FINGERPRINT MISMATCH — rebuild PIEs with FP=\"$FP\" per docs/STAGED-ADB-TEST-KIT.md §1, then re-preflight"
   exit 2
 fi
