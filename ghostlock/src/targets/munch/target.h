@@ -118,6 +118,13 @@
  * INIT_TASK / SELINUX_ENFORCING / SECURITY_HOOK_HEADS / KMALLOC_CACHES /
  * ANON_PIPE_BUF_OPS are defined above as computed addresses. */
 
+/* Legacy compat shims expected by ghostlock src/*.c (aresin-style offsets.h) */
+#define COPY_SPLICE_READ_OFF 0x0ULL
+#define RIGHT_OFF 0x4440
+#define LEFT_OFF 0x5550
+#define PIPE_BUFFER_SLOTS 32
+#define PIPE_BUFFER_SIZE 0x28
+
 /* SLIDE anchors — from firmware/kernel.Image kallsyms (T878U offset.h:98-103
  * reused as alias source; munch derivation will refine via
  * target_extract.py + llvm-objdump in Codespace. T878U values kept as
@@ -196,6 +203,14 @@
 #define FAKE_WAITER_LOCK_OFF WAITER_LOCK_OFF
 #define FAKE_WAITER_PRIO_OFF WAITER_PRIO_OFF
 #define FAKE_WAITER_DEADLINE_OFF WAITER_DEADLINE_OFF
+
+/* Legacy aresin shims — different layout, only 2 extras needed after above */
+#define FAKE_WAITER_TREE_PRIO_OFF 0x18
+#define FAKE_WAITER_TREE_DEADLINE_OFF 0x20
+#define FAKE_WAITER_PI_TREE_PRIO_OFF 0x40
+#define FAKE_WAITER_PI_TREE_DEADLINE_OFF 0x48
+#define FAKE_WAITER_WAKE_STATE_OFF 0x60
+#define FAKE_WAITER_WW_CTX_OFF 0x68
 
 /* file_operations field offsets (arm64 4.19, from Wtrwx offset.h:216-228) */
 #define FOPS_OWNER_OFF 0x00
