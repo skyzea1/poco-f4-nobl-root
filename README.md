@@ -29,26 +29,19 @@ kernel exploit required.
 
 ## Status
 
-- [x] One-click PC tool (`pc-tool/`)
-- [x] Private repo + docs
-- [x] Kernel source identified (`MiCode/Xiaomi_Kernel_OpenSource` **munch-s-oss** = 4.19.157, matches)
-- [x] Firmware located (mifirm.net/download/21656, direct CDN verified)
-- [x] **Symbol-recovery kernel build** (`tools/build_kernel.sh`): munch-s-oss rebuilt
-      with the shipped config on GitHub Actions/Codespace → 125k symbols + string-anchor
-      alignment onto the shipped Image (whose kallsyms Xiaomi stripped)
-- [x] **Struct offsets extracted** (`tools/offsets_probe/`): task_struct/rt_mutex_waiter/
-      selinux_state/cred layouts for this exact config
-- [x] **KernelSU `.ko` BUILT** (`kernelsu/kernelsu.ko`, vermagic exact match) —
-      on-device load test pending (phone not connected). See `kernelsu/README.md`
-- [x] **Shipped-kernel kallsyms RECOVERED** (the "stripped kallsyms" result was an artifact
-      of a 3-byte-shifted kernel extraction; corrected carve + `vmlinux-to-elf` = 135k symbols)
-- [x] **GhostLock feasibility verdict: INFEASIBLE on this firmware** — freed waiter lands at
-      pselect word 15 (needs ≤ word limit of 3); no NFDS works (see `docs/PORTING-F4.md`).
-      Same infeasibility class as documented OPPO/realme PGO-layout devices.
-- [ ] ~~**No-PC one-click APK**~~ — **blocked by the verdict**: no kernel exploit path exists
-      on OS1.0.12.0.ULMMIXM. Revisit only on a different firmware build. The no-PC goal
-      remains open via other userspace paths (none currently known for locked BL + this SPL).
-- [ ] Device test of fastboot injection (run the tool, tell us the output) + kernelsu.ko load
+- [x] One-click PC tool (`pc-tool/`) — Route B fastboot injection + Magica + KernelSU Jailbreak (temp root, EOL `2025-04-01` `SPL < 2026-02` open)
+- [x] Kernel source identified (`MiCode/Xiaomi_Kernel_OpenSource` **munch-s-oss** = 4.19.157, matches `4.19.157-perf-g1f9b135a6fcc`)
+- [x] Firmware located + verified carve (mifirm.net/download/21656, `firmware/kernel.Image` `49 MB` `boot.img[4096:+0x3048810]` `e4cdc1`)
+- [x] **Kallsyms recovered** `135,664 syms` (`vmlinux-to-elf` `shipped.elf` `55 MB`, `init_task ffffff800ae1c1c0 OFF 0x02d9c1c0` landmark PASS, Codespace `special-umbrella` verified; earlier “stripped” was `3-byte-shift` artifact)
+- [x] **Symbol-recovery kernel build** (`tools/build_kernel.sh`, Actions `build-kernel-symbols` + Codespace `8c/32GB`, `munch-s-oss` + shipped `firmware/kernel.config`, `125k syms`) — `5edeab7` `32007329457` green `52s`
+- [x] **Struct offsets extracted** (`tools/offsets_probe/` + `tools/munch_port/offset.h` `57 fields` `VA39` + `PLAIN rt_mutex` `0x08/0x10/0x18`): `task_struct` `rt_mutex_waiter` `selinux_state` `cred` layouts for this config
+- [x] **KernelSU `.ko` BUILT** `160 KB` `kernelsu/kernelsu.ko` `vermagic 4.19.157-perf-g1f9b135a6fcc` exact match (`kernelsu/README.md`) — load test pending (phone not connected)
+- [x] **GhostLock POC port — Wtrwx T878U `gts7l` `4.19.113` base** → **munch `word 15` res-race** `task@21/lock@22/prio@23=res_out[1/2/3]` (`ghostlock/src/fops.c` `out[1/2/3]` one earlier than `T878U 2/3/4`), `SLIDE` anchors `nfulnl_logger 0x02d92478 loggers 0x02d923a0 sysctl_bootid 0x032ea2c4` derived (`shipped.elf` `DATA` fast path `OFF=VA-KIMAGE`), `CFG_* 0x0..0x70` `32B mutex`, `PSELECT/SLIDE shift 15`
+- [x] **NDK r29 `munch` artifacts built** `32044916169` green `1m01s` `6c41a88→240797a`: `pc-tool/payloads/munch` `PIE` `133 KB` `cbf421f5…` (`ELF 64-bit LSB pie ARM aarch64 /system/bin/linker64 Android 31`) + `preload.so` `160 KB` `d79c394a…` `baked` `BUILD_FINGERPRINT` `POCO/munch_global/munch:14/UKQ1.240116.001/V816.0.12.0.ULMMIXM:user/release-keys` (`strings` ok), staged flags `--dry/--slide-only/--ks-probe` + `fingerprint-mismatch … aborting no-write exit 2`
+- [x] **Cloud-only infra** `.devcontainer` `setup-ndk-r29.sh` `build-munch-poc.yml` `nttld/setup-ndk r29 linux-x86_64 API 31` `PIE` `DYN` `aarch64` verify + `Codespace` `special-umbrella` `4c/16GB` baked `PIE` synced to `pc-tool/payloads/`
+- [x] **Docs** `docs/GITHUB-REPO-INDEX.md` 5 sections (every turn's GitHub links), `docs/SLIDE-DERIVATION-PLAN.md` + `tools/munch_port/derive-slide.sh` + `docs/NEXT-STAGE-PLAN.md`, `ghostlock/README.md` + `safety` blockquote `RAM-only` `leak-only` `stale-tag`, `docs/STAGED-ADB-TEST-KIT.md` + `docs/ADB-HANDOFF.md` `S0 dry → S3 full` handoff
+- [ ] **SLIDE `__ex_table` TEXT interpolation** (optional refinement via `target_extract.py` full `out/vmlinux` rebuild) — `DATA` fast-path addresses already patch `ghostlock/src/targets/munch/target.h:133-144`
+- [ ] Device test **S0 dry** (no-write `waiter_word=15` `overlap 21,22,23/res_out` + `fingerprint-ok`) → `S1 slide` `boot_id` `KASLR` → `S2 ks-probe` `1-D [52] bucket 11` → `S3 full` last (notify you before any `adb`)
 
 ## Quick start
 
