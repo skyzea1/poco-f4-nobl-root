@@ -1,0 +1,148 @@
+// MUNCH (POCO F4) PORT of Wtrwx/smt878u-ionstack-poc — offset.h
+// Kernel: 4.19.157-perf-g1f9b135a6fcc (HyperOS V816.0.12.0.ULMMIXM, A14)
+// Sources: kallsyms recovered from shipped boot.img (135k symbols, init_task
+//          landmark-verified) + offsetof probe built against munch-s-oss with
+//          the shipped .config (tools/offsets_probe), + shipped disassembly
+//          frame arithmetic.
+#ifndef OFFSET_H
+#define OFFSET_H
+
+#define BUILD_VARIANT_LABEL "munch_22021211RG_ULMMIXM"
+// Set at runtime by host tool from getprop ro.build.fingerprint
+#ifndef BUILD_FINGERPRINT
+#define BUILD_FINGERPRINT "unknown"
+#endif
+
+/* POCO F4 munch / 4.19.157 / VA_BITS=39 */
+#define KIMAGE_TEXT_BASE 0xffffff8008080000ULL
+#define P0_PAGE_OFFSET 0xffffff8000000000ULL
+#define P0_PHYS_OFFSET 0x80000000ULL
+#define P0_KERNEL_PHYS_LOAD 0x80080000ULL   /* DRAM 0x80000000 + text_offset 0x80000; verify on-device */
+#define KERNELSNITCH_IDENTITY_START 0xffffff8000000000ULL
+#define KERNELSNITCH_IDENTITY_END 0xffffff9000000000ULL
+#define DIRECT_MAP_BASE 0xffffff8000000000ULL
+#define DIRECT_MAP_END 0xffffff9000000000ULL
+#define VMEMMAP_START 0xffffffbffc000000ULL /* VA39: PAGE_OFFSET - struct-page area; verify */
+
+/*
+ * MEASURED geometry (shipped disasm):
+ *   futex waiter (inlined requeue_pi in do_futex) = SP0 - 0x198
+ *   pselect6: wrapper 0xa0 + core_sys_select 0x1c0, stack_fds @ sp+0x50
+ *             -> fds base SP0-0x210 -> waiter base word 15
+ *   select:   wrapper 0x80 -> fds base SP0-0x1F0 -> waiter base word 11
+ * Vehicle: pselect6 res-race (paint res_out[1/2/3] via all-OUT-ready bits)
+ *   task  @ word 15+6 = 21 = res_out[1]
+ *   lock  @ word 15+7 = 22 = res_out[2]
+ *   prio  @ word 15+8 = 23 = res_out[3]
+ * (Samsung T878U: base 16 -> res_out[2/3/4]; ours is one word earlier.)
+ */
+#define PSELECT_ROUTE_NFDS 320
+#define PSELECT_WAITER_WORD_SHIFT 15
+#define SLIDE_PSELECT_WORD_SHIFT 15
+
+/* Symbols (image offsets relative to _text == 0). */
+#define ASHMEM_MISC_FOPS_OFF 0x2edca18ULL     /* ashmem_misc */
+#define ASHMEM_FOPS_OFF 0x20b3288ULL
+#define ASHMEM_LLSEEK_OFF 0xc4f1d8ULL
+#define ASHMEM_READ_ITER_OFF 0xc4f278ULL
+#define ASHMEM_IOCTL_OFF 0xc4f330ULL
+#define ASHMEM_COMPAT_IOCTL_OFF 0x0ULL        /* NOT PRESENT in munch kallsyms */
+#define HAVE_ASHMEM_COMPAT_IOCTL 0
+#define ASHMEM_MMAP_OFF 0xc4fcb0ULL
+#define ASHMEM_OPEN_OFF 0xc4fe28ULL
+#define ASHMEM_RELEASE_OFF 0xc4fea0ULL
+#define ASHMEM_SHOW_FDINFO_OFF 0xc4ffb8ULL
+#define CONFIGFS_READ_FILE_OFF 0x2f5cd8ULL
+#define CONFIGFS_WRITE_FILE_OFF 0x2f5e38ULL
+#define NOOP_LLSEEK_OFF 0x242e00ULL
+#define NO_LLSEEK_OFF 0x242e08ULL
+#define INIT_TASK_OFF 0x2d9c1c0ULL            /* landmark-verified */
+#define ROOT_TASK_GROUP_OFF 0x304fd80ULL
+#define SELINUX_BLOB_SIZES_OFF 0x0ULL
+#define HAVE_SELINUX_BLOB_SIZES 0
+#define SELINUX_ENFORCING_OFF 0x3b12000ULL    /* selinux_state (bss), enforcing@+1 */
+#define SECURITY_HOOK_HEADS_OFF 0x2684bb8ULL
+#define KMALLOC_CACHES_OFF 0x26846b8ULL
+#define ANON_PIPE_BUF_OPS_OFF 0x18ea940ULL
+#define MODPROBE_PATH_OFF 0x2dac410ULL
+#define FAIR_SCHED_CLASS_OFF 0x1589da0ULL
+
+/* task_struct (probe, shipped config) */
+#define TASK_PID_OFF 0x638
+#define TASK_TGID_OFF 0x63c
+#define TASK_STACK_OFF 0x60
+#define TASK_REAL_PARENT_OFF 0x648
+#define TASK_ATOMIC_FLAGS_OFF 0x608
+#define TASK_REAL_CRED_OFF 0x7e0
+#define TASK_CRED_OFF 0x7e8
+#define TASK_COMM_OFF 0x7f0
+#define TASK_TASKS_OFF 0x538
+#define TASK_PI_LOCK_OFF 0x8b4
+#define TASK_PI_WAITERS_OFF 0x8c0
+#define TASK_PI_TOP_TASK_OFF 0x8d0
+#define TASK_PI_BLOCKED_ON_OFF 0x8d8
+#define TASK_THREAD_INFO_FLAGS_OFF 0x00
+#define TASK_SECCOMP_OFF 0x890
+#define TASK_SECCOMP_FILTER_OFF 0x898
+#define TASK_SCHED_CLASS_OFF 0xc0
+#define TASK_POLICY_OFF 0x4c0
+
+/* fake task fields */
+#define FAKE_TASK_USAGE_OFF 0x68
+#define FAKE_TASK_CPU_OFF 0x84
+#define FAKE_TASK_PRIO_OFF 0xac
+#define FAKE_TASK_STATIC_PRIO_OFF 0xb0
+#define FAKE_TASK_NORMAL_PRIO_OFF 0xb4
+#define FAKE_TASK_RT_PRIORITY_OFF 0xb8
+#define FAKE_TASK_SCHED_CLASS_OFF 0xc0
+#define FAKE_TASK_POLICY_OFF 0x4c0
+#define FAKE_TASK_DL_RUNTIME_OFF 0x3f0
+#define FAKE_TASK_DL_FLAGS_OFF 0x428
+#define FAKE_TASK_TASK_GROUP_OFF 0x3c8
+#define FAKE_TASK_PI_LOCK_OFF 0x8b4
+#define FAKE_TASK_PI_WAITERS_OFF 0x8c0
+#define FAKE_TASK_PI_TOP_TASK_OFF 0x8d0
+#define FAKE_TASK_PI_BLOCKED_ON_OFF 0x8d8
+
+/* rt_mutex (PLAIN layout — NOT Samsung's extended one!) */
+#define RTMUTEX_WAIT_LOCK_OFF 0x00
+#define RTMUTEX_WAITERS_ROOT_OFF 0x08
+#define RTMUTEX_WAITERS_LEFTMOST_OFF 0x10
+#define RTMUTEX_OWNER_OFF 0x18
+
+/* rt_mutex_waiter (identical to Samsung) */
+#define WAITER_LOCAL_OFF 0x80
+#define WAITER_TREE_ENTRY_OFF 0x00
+#define WAITER_PI_TREE_ENTRY_OFF 0x18
+#define WAITER_TASK_OFF 0x30
+#define WAITER_LOCK_OFF 0x38
+#define WAITER_PRIO_OFF 0x40
+#define WAITER_DEADLINE_OFF 0x48
+#define FAKE_WAITER_SIZE 0x50
+
+/* mm/page/pipe/cred */
+#define MM_OWNER_OFF 0x328
+#define MM_STRUCT_SZ 0x380
+#define STRUCT_PAGE_SIZE 0x40
+#define STRUCT_PAGE_COMPOUND_HEAD_OFF 0x08
+#define PIPE_BUFFER_SIZE 0x28
+#define CRED_UID_OFF 4
+#define CRED_SECUREBITS_OFF 0x24
+#define CRED_CAPS_OFF 0x30
+#define CRED_SECURITY_OFF 0x78
+#define CRED_SIZE 0xa8
+
+#define SECCOMP_MODE_OFF 0x00
+#define SECCOMP_FILTER_OFF 0x08
+#define TIF_SECCOMP_BIT 11              /* verify: 4.19 arm64 TIF_SECCOMP */
+#define PFA_NO_NEW_PRIVS_BIT 0
+
+/* configfs_buffer — DERIVE from munch fs/configfs/file.c before use:
+   CFG_PAGE_OFF / CFG_NEEDS_READ_FILL_OFF / CFG_BIN_BUFFER_OFF etc. */
+#warning "configfs_buffer offsets TODO (derive from munch fs/configfs/file.c)"
+
+/* SLIDE anchors — TODO: derive equivalents from munch kallsyms/strings
+   (nfulnl_logger @ 0x2xx…, boot_id data, sysctl bootid table) */
+#warning "SLIDE_* anchors TODO"
+
+#endif
