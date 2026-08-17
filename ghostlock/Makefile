@@ -1,5 +1,5 @@
 API ?= 31
-PROJECT ?= aresin
+PROJECT ?= munch
 OUTDIR ?= build/$(PROJECT)/bin
 EMBEDDIR ?= build/embed
 
