@@ -118,7 +118,7 @@
  * INIT_TASK / SELINUX_ENFORCING / SECURITY_HOOK_HEADS / KMALLOC_CACHES /
  * ANON_PIPE_BUF_OPS are defined above as computed addresses. */
 
-/* Legacy compat shims expected by ghostlock src/*.c (aresin-style offsets.h) */
+/* Legacy compat shims expected by ghostlock src - aresin-style offsets.h */
 #define COPY_SPLICE_READ_OFF 0x0ULL
 #define RIGHT_OFF 0x4440
 #define LEFT_OFF 0x5550
