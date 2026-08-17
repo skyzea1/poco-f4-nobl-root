@@ -1,4 +1,4 @@
-API ?= 28
+API ?= 31
 PROJECT ?= aresin
 OUTDIR ?= build/$(PROJECT)/bin
 EMBEDDIR ?= build/embed
@@ -28,10 +28,20 @@ PRELOAD_SRCS := $(CORE_SRCS) src/preload.c src/su_blob.S src/wallpaper_blob.S
 
 .DEFAULT_GOAL := all
 
-# Android NDK path (using local NDK 25)
-NDK_ROOT := /d/Android/ndk/25.1.8937393
-NDK_TOOLCHAIN := $(NDK_ROOT)/toolchains/llvm/prebuilt/windows-x86_64
+# Android NDK — cloud-portable (Codespace linux-x86_64 + local windows)
+# Override via env ANDROID_NDK_HOME / ANDROID_NDK_ROOT
+HOST_OS := $(shell uname -s)
+NDK_HOST_TAG ?= $(if $(filter Darwin,$(HOST_OS)),darwin-x86_64,linux-x86_64)
+ifeq ($(HOST_OS),)
+NDK_HOST_TAG := windows-x86_64
+endif
+DEFAULT_NDK_ROOTS := $(HOME)/.android-ndk-r29 $(HOME)/android-ndk-r29 $(HOME)/.android-ndk ./.android-ndk-r29
+NDK_ROOT ?= $(or $(ANDROID_NDK_HOME),$(ANDROID_NDK_ROOT),$(lastword $(sort $(wildcard $(DEFAULT_NDK_ROOTS)))),/d/Android/ndk/25.1.8937393)
+NDK_TOOLCHAIN := $(NDK_ROOT)/toolchains/llvm/prebuilt/$(NDK_HOST_TAG)
 NDK_CC := $(NDK_TOOLCHAIN)/bin/aarch64-linux-android$(API)-clang
+ifeq ($(wildcard $(NDK_CC)),)
+NDK_CC := $(NDK_TOOLCHAIN)/bin/aarch64-linux-android$(API)-clang.cmd
+endif
 
 # Use NDK compiler
 TARGET_CC := $(NDK_CC)
@@ -66,6 +76,14 @@ $(PRELOAD): $(PRELOAD_SRCS) $(EMBED_SU) $(TARGET_HEADER) src/offset.h src/common
 	  $(PRELOAD_SRCS) \
 	  -shared -o $@ -pthread
 	sha256sum $@
+	@echo "[check] preload.so arch:"
+	@file $@ | grep -qi aarch64 || (echo "ERROR: preload.so is not aarch64" && file $@ && exit 1)
+	@readelf -d $@ 2>/dev/null | grep -q NEEDED || echo "note: no NEEDED entries"
+
+check-tools:
+	@test -x "$(NDK_CC)" || test -x "$(NDK_CC).cmd" || { echo "NDK r29 not found: $(NDK_CC) — set ANDROID_NDK_HOME (see .devcontainer/setup-ndk-r29.sh)" >&2; exit 1; }
+	@echo "NDK OK: $(NDK_CC)"
+	@$(NDK_CC) --version 2>&1 | head -1
 
 info:
 	@echo "PROJECT=$(PROJECT)"

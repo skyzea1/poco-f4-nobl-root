@@ -137,12 +137,27 @@
 #define TIF_SECCOMP_BIT 11              /* verify: 4.19 arm64 TIF_SECCOMP */
 #define PFA_NO_NEW_PRIVS_BIT 0
 
-/* configfs_buffer — DERIVE from munch fs/configfs/file.c before use:
-   CFG_PAGE_OFF / CFG_NEEDS_READ_FILL_OFF / CFG_BIN_BUFFER_OFF etc. */
-#warning "configfs_buffer offsets TODO (derive from munch fs/configfs/file.c)"
+/* configfs_buffer — munch 4.19.157 HEAD:fs/configfs/file.c:45-63
+ * mutex 32B per HEAD:include/linux/mutex.h:53-66 + qspinlock 4B (qspinlock_types.h:31)
+ *   + osq 4B (osq_lock.h:15) + list_head 16 (types.h:189) with CONFIG_MUTEX_SPIN_ON_OWNER=y */
+#define CFG_COUNT_OFF           0   // 0x0  configfs_buffer.count
+#define CFG_POS_OFF             8   // 0x8  pos (loff_t)
+#define CFG_PAGE_OFF            16  // 0x10 page
+#define CFG_OPS_OFF             24  // 0x18 ops
+#define CFG_MUTEX_OFF           32  // 0x20 mutex (size 32)
+#define CFG_NEEDS_READ_FILL_OFF 64  // 0x40 needs_read_fill
+#define CFG_READ_IN_PROGRESS_OFF 68 // 0x44 read_in_progress (bool)
+#define CFG_WRITE_IN_PROGRESS_OFF 69 // 0x45 write_in_progress (bool)
+#define CFG_BIN_BUFFER_OFF      72  // 0x48 bin_buffer (pad 2 after bools)
+#define CFG_BIN_BUFFER_SIZE_OFF 80  // 0x50 bin_buffer_size
+#define CFG_CB_MAX_SIZE_OFF     84  // 0x54 cb_max_size
+#define CFG_ITEM_OFF            88  // 0x58 item
+#define CFG_OWNER_OFF           96  // 0x60 owner
+#define CFG_ATTR_OFF            104 // 0x68 union attr/bin_attr
+#define CFG_BUFFER_SIZE         112 // 0x70 sizeof(configfs_buffer)
 
 /* SLIDE anchors — TODO: derive equivalents from munch kallsyms/strings
    (nfulnl_logger @ 0x2xx…, boot_id data, sysctl bootid table) */
-#warning "SLIDE_* anchors TODO"
+#warning "SLIDE_* anchors TODO (nfulnl_logger/boot_id — extract via firmware/kernel.Image kallsyms + llvm-objdump; then replace with SLIDE_*_OFF defines)"
 
 #endif

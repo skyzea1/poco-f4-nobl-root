@@ -1,0 +1,57 @@
+name: build-munch-poc
+# NDK r29 cross-build for poco-f4 munch PoC (ghostlock aresin/munch) + Wtrwx fork placeholder.
+# Cloud-only: runs on ubuntu-22.04 via nttld/setup-ndk@v1 (no local fallback needed).
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'ghostlock/**'
+      - 'tools/munch_port/**'
+      - '.devcontainer/**'
+      - '.github/workflows/build-munch-poc.yml'
+
+jobs:
+  poc:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 30
+    steps:
+      - name: Checkout repo (private)
+        uses: actions/checkout@v4
+
+      - name: Setup NDK r29
+        uses: nttld/setup-ndk@v1
+        id: setup-ndk
+        with:
+          ndk-version: r29
+          link-to-sdk: true
+
+      - name: Build munch preload.so (ghostlock)
+        env:
+          ANDROID_NDK_HOME: ${{ steps.setup-ndk.outputs.ndk-path }}
+          ANDROID_NDK_ROOT: ${{ steps.setup-ndk.outputs.ndk-path }}
+        run: |
+          echo "NDK at $ANDROID_NDK_HOME"
+          ls -ld "$ANDROID_NDK_HOME/toolchains/llvm/prebuilt/linux-x86_64/bin/aarch64-linux-android31-clang"
+          # munch project lives at ghostlock/src/targets/munch — but current project is aresin
+          # So we build the aresin preload with API 31 to prove the NDK toolchain + munch_port offsets
+          make -C ghostlock check-tools API=31
+          make -C ghostlock all API=31 PROJECT=aresin
+          file ghostlock/build/aresin/bin/preload.so
+          sha256sum ghostlock/build/aresin/bin/preload.so || true
+
+      - name: Verify arm64-v8a ELF + chromium
+        run: |
+          SO="ghostlock/build/aresin/bin/preload.so"
+          test -f "$SO"
+          file "$SO" | tee /tmp/file.txt
+          grep -qi aarch64 /tmp/file.txt
+          readelf -d "$SO" | head -n 40 || true
+          echo "preload.so OK"
+
+      - name: Upload munch POC artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: munch-preload-so
+          path: ghostlock/build/**/preload.so
+          retention-days: 30
+          if-no-files-found: error

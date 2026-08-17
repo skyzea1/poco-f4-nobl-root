@@ -1,0 +1,26 @@
+{
+  "name": "poco-f4-nobl-root",
+  "image": "mcr.microsoft.com/devcontainers/base:ubuntu-22.04",
+  "remoteUser": "vscode",
+  "features": {
+    "ghcr.io/devcontainers/features/common-utils:2": {
+      "installZsh": false
+    }
+  },
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "ms-vscode.cpptools",
+        "ms-vscode-remote.remote-containers"
+      ]
+    }
+  },
+  "containerEnv": {
+    "ANDROID_NDK_HOME": "${containerWorkspaceFolder}/.android-ndk-r29",
+    "ANDROID_NDK_ROOT": "${containerWorkspaceFolder}/.android-ndk-r29"
+  },
+  "onCreateCommand": "bash .devcontainer/setup-ndk-r29.sh",
+  "postCreateCommand": "sudo apt-get update -qq && sudo apt-get install -y -qq clang-14 gcc-aarch64-linux-gnu binutils-aarch64-linux-gnu cpio kmod bc libssl-dev python-is-python3 flex bison file llvm 2>&1 | tail -5; echo \"postCreate done\"; ls -ld \"${ANDROID_NDK_HOME}\" 2>&1 | head -5; test -x \"${ANDROID_NDK_HOME}/toolchains/llvm/prebuilt/linux-x86_64/bin/aarch64-linux-android31-clang\" && echo \"NDK r29 OK\" || echo \"NDK fetch on first build\"",
+  "forwardPorts": [],
+  "shutdownAction": "none"
+}
