@@ -29,18 +29,19 @@ pc-tool/
 ## 1. Build (Codespace — produces all 4 PIEs)
 
 ```sh
-# in Codespace, from repo root
-NDK=/opt/android-ndk-r25  # or $ANDROID_NDK_ROOT; API 28 (matches ghostlock/Makefile)
+# in Codespace, from repo root (.android-ndk-r29 via .devcontainer/setup-ndk-r29.sh; API 31 matches ghostlock/Makefile API ?=31)
+NDK=/opt/android-ndk-r29  # or $ANDROID_NDK_ROOT/.android-ndk-r29; API 31 (matches ghostlock/Makefile API ?=31, NDK r29 linux-x86_64)
 # 1) capture expected fingerprint from YOUR device first (do not guess)
-adb shell getprop ro.build.fingerprint
+adb shell getprop ro.build.fingerprint | tr -d '\r'
 # e.g. POCO/munch_global/munch:14/UKQ1.240116.001/V816.0.12.0.ULMMIXM:user/release-keys
 # 2) build each stage with baked fingerprint (fail-closed at runtime)
 FP="POCO/munch_global/munch:14/UKQ1.240116.001/V816.0.12.0.ULMMIXM:user/release-keys"  # replace with your adb output
-make -C ghostlock PROJECT=munch API=28 EXTRA_CFLAGS="-DBUILD_FINGERPRINT=\"$FP\"" preload
+make -C ghostlock PROJECT=munch API=31 EXTRA_CFLAGS="-DBUILD_FINGERPRINT=\"\\\"$FP\\\"\"" preload
 # outputs: ghostlock/build/munch/bin/preload.so + embedded su_daemon
 # stage exes are the same core with different --mode flags; strip & copy:
-aarch64-linux-android28-clang -fPIE -pie -O2 -Isrc -include src/targets/munch/target.h \
-  -DBUILD_FINGERPRINT="\"$FP\"" src/standalone.c src/main.c src/slide.c src/fops.c src/pipe.c src/root.c src/util.c -o /tmp/munch-dry
+# (also builds ghostlock/build/munch/bin/munch PIE via `make -C ghostlock munch API=31 EXTRA_CFLAGS="-DBUILD_FINGERPRINT=\"\\\"$FP\\\"\""` — see ghostlock/Makefile: API ?=31; workflow build-munch-poc.yml uses the literal form EXTRA_CFLAGS="-DBUILD_FINGERPRINT=\"POCO/...\"")
+aarch64-linux-android31-clang -fPIE -pie -O2 -Isrc -Ighostlock/src -include ghostlock/src/targets/munch/target.h \
+  -DBUILD_FINGERPRINT="\"$FP\"" ghostlock/src/standalone.c ghostlock/src/main.c ghostlock/src/slide.c ghostlock/src/fops.c ghostlock/src/pipe.c ghostlock/src/root.c ghostlock/src/util.c -o /tmp/munch-dry -pthread
 # repeat with -DSTAGE_DRY / STAGE_SLIDE etc. or single binary with argv[1] dispatch; then:
 cp /tmp/munch-dry pc-tool/payloads/munch-dry
 cp /tmp/munch-slide pc-tool/payloads/munch-slide  # same build, --slide-only
@@ -56,12 +57,16 @@ modinfo kernelsu/kernelsu.ko | grep vermagic  # 4.19.157-perf-g1f9b135a6fcc SMP 
 ## 2. Host preflight (run before any stage)
 
 ```sh
-adb shell getprop ro.build.fingerprint           # record & compare to BUILD_FINGERPRINT
-adb shell getprop ro.product.model               # expect 22021211RG
-adb shell getprop ro.build.version.incremental   # V816.0.12.0.ULMMIXM
-adb shell uname -r                               # 4.19.157-perf-g1f9b135a6fcc
-adb shell getenforce; adb shell cat /proc/self/attr/current
-adb shell ls -l /data/local/tmp
+adb shell getprop ro.build.fingerprint | tr -d '\r'           # record & compare to BUILD_FINGERPRINT (must == POCO/munch_global/munch:14/UKQ1.240116.001/V816.0.12.0.ULMMIXM:user/release-keys)
+adb shell getprop ro.product.model | tr -d '\r'               # expect 22021211RG
+adb shell getprop ro.build.version.incremental | tr -d '\r'   # expect V816.0.12.0.ULMMIXM
+adb shell uname -r | tr -d '\r'                               # expect 4.19.157-perf-g1f9b135a6fcc
+adb shell getenforce | tr -d '\r'; adb shell cat /proc/self/attr/current | tr -d '\r'
+adb shell ls -l /data/local/tmp | tr -d '\r'
+adb shell cat /proc/sys/kernel/random/boot_id | tr -d '\r'   # sanity: readable for S1 (ce1e9825-...)
+# optional bundle verify (no device needed):
+# sha256sum -c pc-tool/payloads/SHA256SUMS && echo "SHA256 OK"
+# for f in pc-tool/payloads/munch-*; do file "$f" | grep -q "aarch64.*pie executable" && echo "$f aarch64 PIE OK" || echo "$f BAD"; done
 ```
 
 If fingerprint ≠ baked `BUILD_FINGERPRINT`, **every stage must abort with no kernel write** (see fail-closed below). Do not bypass with `setenforce` or `--force`.
@@ -129,11 +134,15 @@ If fingerprint ≠ baked `BUILD_FINGERPRINT`, **every stage must abort with no k
 ## 4. Orchestration template (copy-paste)
 
 ```sh
-#!/system/bin/sh
+#!/usr/bin/env bash
 # staged-munch.sh — run from host (bash), stop on first non-PASS
 set -e
 FP=$(adb shell getprop ro.build.fingerprint | tr -d '\r')
-echo "fingerprint=$FP"
+echo "fingerprint=$FP baked=POCO/munch_global/munch:14/UKQ1.240116.001/V816.0.12.0.ULMMIXM:user/release-keys"
+if [ "$FP" != "POCO/munch_global/munch:14/UKQ1.240116.001/V816.0.12.0.ULMMIXM:user/release-keys" ]; then
+  echo "FINGERPRINT MISMATCH — rebuild PIEs with FP=\"$FP\" per docs/STAGED-ADB-TEST-KIT.md §1, then re-preflight"
+  exit 2
+fi
 for stage in dry slide ks-probe full; do
   bin="pc-tool/payloads/munch-$stage"
   remote="/data/local/tmp/munch-$stage"
@@ -150,7 +159,7 @@ for stage in dry slide ks-probe full; do
   fi
   adb shell "$remote $flag" 2>&1 | tee "$log"
   case "$stage" in
-    dry) grep -q "dry-ok" "$log" && grep -q "fingerprint-mismatch" "$log" && echo FAIL-CLOSED && exit 2
+    dry) grep -q "fingerprint-mismatch" "$log" && echo "FAIL-CLOSED exit 2 — rebake FP" && exit 2
          grep -q "dry-ok" "$log" || { echo "S0 dry FAIL — see $log"; exit 1; } ;;
     slide) grep -q "slide-kaslr-ok" "$log" || { echo "S1 slide FAIL — see $log"; exit 1; } ;;
     ks-probe) grep -q "ks-probe-ok" "$log" || { echo "S2 ks-probe FAIL — see $log"; exit 1; } ;;

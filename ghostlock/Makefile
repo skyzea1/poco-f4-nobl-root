@@ -37,8 +37,8 @@ NDK_HOST_TAG ?= $(if $(filter Darwin,$(HOST_OS)),darwin-x86_64,linux-x86_64)
 ifeq ($(HOST_OS),)
 NDK_HOST_TAG := windows-x86_64
 endif
-DEFAULT_NDK_ROOTS := $(HOME)/.android-ndk-r29 $(HOME)/android-ndk-r29 $(HOME)/.android-ndk ./.android-ndk-r29
-NDK_ROOT ?= $(or $(ANDROID_NDK_HOME),$(ANDROID_NDK_ROOT),$(lastword $(sort $(wildcard $(DEFAULT_NDK_ROOTS)))),/d/Android/ndk/25.1.8937393)
+DEFAULT_NDK_ROOTS := $(HOME)/.android-ndk-r29 $(HOME)/android-ndk-r29 ./.android-ndk-r29
+NDK_ROOT ?= $(or $(ANDROID_NDK_HOME),$(ANDROID_NDK_ROOT),$(lastword $(sort $(wildcard $(DEFAULT_NDK_ROOTS)))))
 NDK_TOOLCHAIN := $(NDK_ROOT)/toolchains/llvm/prebuilt/$(NDK_HOST_TAG)
 NDK_CC := $(NDK_TOOLCHAIN)/bin/aarch64-linux-android$(API)-clang
 ifeq ($(wildcard $(NDK_CC)),)

@@ -1,5 +1,8 @@
-/* Standalone entry point for ghostlock exploit */
-extern int run_exploit(int initial, char *const argv[]);
+/* Standalone entry point for ghostlock exploit -- staged flags forwarded */
+#include "common.h"
+
+extern int run_exploit(int argc, char **argv);
+
 int main(int argc, char *argv[]) {
-    return run_exploit(1, argv);
+    return run_exploit(argc, argv);
 }
