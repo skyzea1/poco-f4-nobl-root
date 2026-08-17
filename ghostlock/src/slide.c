@@ -168,6 +168,23 @@ void slide_pselect_stack_copy(void) {
     return;
   }
 
+  // MUNCH res-race: out is a file-backed page so madvise DONTNEED can stall it.
+  // Keep SLIDE shift 15 (words 21/22/23 -> res_out[1/2/3]) like fops.c out[1/2/3].
+  size_t page_size = 4096;
+  const char *stall_path = "/data/local/tmp/ionstack_out.page";
+  int stall_fd = open(stall_path, O_RDWR | O_CREAT | O_CLOEXEC, 0600);
+  void *out_page = MAP_FAILED;
+  if (stall_fd >= 0) {
+    if (ftruncate(stall_fd, (off_t)page_size) == 0) {
+      out_page = mmap(NULL, page_size, PROT_READ | PROT_WRITE, MAP_SHARED, stall_fd, 0);
+    }
+    if (out_page == MAP_FAILED) {
+      pr_warning("slide stall mmap failed errno=%d fallback stack out\n", errno);
+      close(stall_fd);
+      stall_fd = -1;
+    }
+  }
+
   int pipefd[2] = {-1, -1};
   SYSCHK(pipe(pipefd));
   int block_fd = (int)syscall(SYS_timerfd_create, CLOCK_MONOTONIC, 0);
@@ -188,10 +205,18 @@ void slide_pselect_stack_copy(void) {
   }
 
   fd_set in;
-  fd_set out;
+  fd_set stack_out;
   fd_set ex;
-  prepare_slide_pselect_fdsets(&in, &out, &ex);
-  open_slide_selected_fds(&in, &out, &ex, high_read);
+  fd_set *out = out_page != MAP_FAILED ? (fd_set *)out_page : &stack_out;
+  if (out_page != MAP_FAILED) {
+    memset(out_page, 0, page_size);
+    FD_ZERO(&stack_out);
+  }
+  prepare_slide_pselect_fdsets(&in, out, &ex);
+  open_slide_selected_fds(&in, out, &ex, high_read);
+  if (out_page != MAP_FAILED) {
+    (void)msync(out_page, page_size, MS_SYNC);
+  }
 
   atomic_store(&slide_consume_stop, 0);
   atomic_store(&slide_consume_go, 0);
@@ -222,6 +247,10 @@ void slide_pselect_stack_copy(void) {
           atomic_load(&slide_consume_last_sched_ret),
           atomic_load(&slide_consume_last_sched_errno));
 
+  if (out_page != MAP_FAILED) {
+    munmap(out_page, page_size);
+    close(stall_fd);
+  }
   close(high_read);
   if (block_fd != pipefd[0]) {
     close(block_fd);
