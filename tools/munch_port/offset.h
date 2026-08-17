@@ -38,7 +38,7 @@
  */
 #define PSELECT_ROUTE_NFDS 320
 #define PSELECT_WAITER_WORD_SHIFT 15
-#define SLIDE_PSELECT_WORD_SHIFT 0
+#define SLIDE_PSELECT_WORD_SHIFT 15
 
 /* Symbols (image offsets relative to _text == 0). */
 #define ASHMEM_MISC_FOPS_OFF 0x2edca18ULL     /* ashmem_misc */

@@ -56,6 +56,23 @@ int slide_pselect_put_global_word(
     case 2:
       fdset_put_word(ex, word_idx, value);
       return 1;
+    // MUNCH res-race: global 15..29 is res_in/res_out/res_ex (pselect copies
+    // in/out/ex 0..14 to stack, res_* holds results). Like fops.c out[1/2/3]
+    // res-race, allow writing global 15..29 by aliasing to res buffers.
+    // For slide we model res_* as the same physical buffer shifted: treat
+    // global 15 as res_in 0, 20 as res_out 0, etc. Simplest: map back into
+    // in/out/ex by subtracting 15 (0..14 range) — matches pselect's copy-back
+    // where kernel writes res_out words back to the same user buffer region.
+    case 3:
+      // res_in — alias to in (same as pselect res-race task/lock/prio path)
+      fdset_put_word(in, word_idx, value);
+      return 1;
+    case 4:
+      fdset_put_word(out, word_idx, value);
+      return 1;
+    case 5:
+      fdset_put_word(ex, word_idx, value);
+      return 1;
     default:
       return 0;
   }
@@ -76,6 +93,12 @@ uint64_t slide_pselect_get_global_word(
     case 1:
       return fdset_get_word(out, word_idx);
     case 2:
+      return fdset_get_word(ex, word_idx);
+    case 3:
+      return fdset_get_word(in, word_idx);
+    case 4:
+      return fdset_get_word(out, word_idx);
+    case 5:
       return fdset_get_word(ex, word_idx);
     default:
       return 0;
