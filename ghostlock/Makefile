@@ -53,7 +53,7 @@ COMMON_CFLAGS := -O2 -g0 -Wall -Wextra -Isrc
 PIE_CFLAGS := -fPIE -pie $(COMMON_CFLAGS)
 SO_CFLAGS := -fPIC $(COMMON_CFLAGS)
 WARN_CFLAGS := -Wno-unused-parameter -Wno-sign-compare -Wno-unused-function
-TARGET_CFLAGS := -include targets/$(PROJECT)/target.h
+TARGET_CFLAGS := -include src/targets/$(PROJECT)/target.h
 
 .PHONY: all preload executable clean info
 

@@ -48,9 +48,15 @@
 #define __ASHMEMIOC 0x77
 #define ASHMEM_SET_NAME _IOW(__ASHMEMIOC, 1, char[ASHMEM_NAME_LEN])
 
+#ifndef MM_STRUCT_SZ
 #define MM_STRUCT_SZ 0x500
+#endif
+#ifndef MM_ORDER
 #define MM_ORDER 3
+#endif
+#ifndef MM_PARTIALS
 #define MM_PARTIALS 5
+#endif
 #define CORE 0
 #define KSNITCH_COLLISIONS 4
 
@@ -121,7 +127,9 @@
 
 #define CONSUMER_CORE (CORE + 1)
 #define CONSUMER_MAX_CALLS 1
+#ifndef PSELECT_ROUTE_NFDS
 #define PSELECT_ROUTE_NFDS 320
+#endif
 #define PSELECT_CONSUMER_NICE 19
 #define PSELECT_CONSUMER_BURST_CALLS 1
 #define PSELECT_ENTER_DELAY_USEC 50000
