@@ -132,7 +132,7 @@
 #endif
 #define PSELECT_CONSUMER_NICE 19
 #define PSELECT_CONSUMER_BURST_CALLS 1
-#define PSELECT_ENTER_DELAY_USEC 50000
+#define PSELECT_ENTER_DELAY_USEC 0  // Wtrwx common.h:148 0; slide fops path uses 0, not 50ms
 #define PSELECT_TIMEOUT_SEC 5
 #ifndef ROUTE_WAIT_SECONDS
 #define ROUTE_WAIT_SECONDS 8
