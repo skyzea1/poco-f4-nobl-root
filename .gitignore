@@ -12,3 +12,14 @@ pc-tool/payloads/*
 # python cache
 __pycache__/
 *.pyc
+
+# S1 harness local logs — do not commit
+*.log
+*.log.prev
+boot_id_pre.txt
+pstore-s1-*/
+ghostlock/build/
+ghostlock/src/slide.c.safe-retry.patch
+pc-tool/s1-safe-retry.sh
+s1-run.log
+probe-run.log
