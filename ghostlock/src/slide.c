@@ -12,7 +12,7 @@
 #define SLIDE_PSELECT_WORD_SHIFT 15
 #endif
 #define SLIDE_WAIT_SECONDS 1
-#define SLIDE_WAIT_NSEC 200000
+#define SLIDE_WAIT_NSEC 20000000
 
 // SAFE-RETRY: allow host to vary delay without rebuild
 static int slide_effective_delay(void) {
