@@ -386,6 +386,7 @@ void *slide_consumer_thread(void *arg __attribute__((unused))) {
 void *slide_waiter_thread(void *arg __attribute__((unused))) {
   int tid = (int)SYSCHK(syscall(SYS_gettid));
   atomic_store(&slide_waiter_tid, tid);
+  pr_info("slide waiter tid=%d locking chain futex\n", tid);
 
   if (futex_op(&slide_f_pi_chain, FUTEX_LOCK_PI, 0, NULL, NULL, 0) != 0) {
     pr_error("slide waiter lock chain errno=%d\n", errno);
@@ -393,6 +394,7 @@ void *slide_waiter_thread(void *arg __attribute__((unused))) {
   }
 
   atomic_store(&slide_waiter_ready, 1);
+  pr_info("slide waiter tid=%d ready\n", tid);
   while (!atomic_load(&slide_owner_started)) {
     usleep(1000);
   }
@@ -402,9 +404,16 @@ void *slide_waiter_thread(void *arg __attribute__((unused))) {
   timeout.tv_sec += SLIDE_WAIT_SECONDS;
 
   atomic_store(&slide_waiter_waiting, 1);
-  futex_op(&slide_f_wait, FUTEX_WAIT_REQUEUE_PI, 0, &timeout,
+  pr_info("slide waiter tid=%d entering WAIT_REQUEUE_PI\n", tid);
+  errno = 0;
+  long wait_ret = futex_op(&slide_f_wait, FUTEX_WAIT_REQUEUE_PI, 0, &timeout,
            &slide_f_pi_target, 0);
-  futex_op(&slide_f_pi_chain, FUTEX_UNLOCK_PI, 0, NULL, NULL, 0);
+  pr_info("slide waiter tid=%d wait_requeue ret=%ld errno=%d\n",
+          tid, wait_ret, errno);
+  errno = 0;
+  long unlock_ret = futex_op(&slide_f_pi_chain, FUTEX_UNLOCK_PI, 0, NULL, NULL, 0);
+  pr_info("slide waiter tid=%d unlock chain ret=%ld errno=%d\n",
+          tid, unlock_ret, errno);
 
   slide_pselect_stack_copy();
   atomic_store(&slide_route_done, 1);
@@ -425,7 +434,9 @@ void *slide_owner_thread(void *arg __attribute__((unused))) {
   }
 
   atomic_store(&slide_owner_started, 1);
+  pr_info("slide owner started; locking chain (blocks)\n");
   futex_op(&slide_f_pi_chain, FUTEX_LOCK_PI, 0, NULL, NULL, 0);
+  pr_info("slide owner chain lock returned\n");
 
   for (;;) {
     sleep(1);
@@ -514,10 +525,16 @@ uint64_t slide_child_leak_stext(void) {
   }
 
   errno = 0;
-  futex_op(&slide_f_wait, FUTEX_CMP_REQUEUE_PI, 1, (void *)1,
-           &slide_f_pi_target, 0);
+  pr_info("slide main firing CMP_REQUEUE_PI\n");
+  long requeue_ret = futex_op(&slide_f_wait, FUTEX_CMP_REQUEUE_PI, 1, (void *)1,
+                              &slide_f_pi_target, 0);
+  pr_info("slide main cmp_requeue ret=%ld errno=%d\n", requeue_ret, errno);
 
-  while (!atomic_load(&slide_route_done)) {
+  for (int waited = 0; !atomic_load(&slide_route_done); waited++) {
+    if (waited >= 120) {
+      pr_error("slide route not done after 120s; aborting attempt\n");
+      return 0;
+    }
     sleep(1);
   }
 
