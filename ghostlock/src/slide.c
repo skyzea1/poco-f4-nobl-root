@@ -187,11 +187,8 @@ static void *slide_dontneed_out_page(void *arg) {
    * Race: drop OUT page as soon as possible so set_fd_set faults while the
    * residual is still painted.  Burst madvise to widen the hit window.
    */
-  for (int i = 0; i < 2000; i++) {
+  for (int i = 0; i < 200000; i++) {
     (void)madvise(p->page, p->size, MADV_DONTNEED);
-    if ((i & 15) == 0) {
-      usleep(1);
-    }
   }
   return NULL;
 }
