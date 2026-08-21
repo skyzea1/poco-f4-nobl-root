@@ -91,3 +91,39 @@ The tool will:
 See `docs/research.md` for the full source trail (XDA, KernelSU, Magica, NebuSec).
 
 **Use only on devices you own.**
+
+## Session 2026-08-22 — bisection sweep results (S1 slide stage)
+
+**Infrastructure wins:** Zadig WinUSB bound to fastboot 18d1:D00D (Google INF
+lacks D00D); Google fastboot.exe blind to it — wrote pyfb.py (libusb1) fastboot
+client, getvar OKAY works. All 3 ABL permissive-injection OEM variants →
+`FAIL unknown command` on V816 ABL ⇒ fastboot permissive path dead. pstore
+denied under enforcing ⇒ pstore forensics dead.
+
+**Sweep findings (runtime knobs, one build):**
+- V-off (no consumer): survive ⇒ pselect/overlay/rollback all safe.
+- futex walk is THE trigger (sched_setattr nice-only does NOT enter
+  rt_mutex_adjust_pi on 4.19 despite sched/core.c:5190 trace).
+- futex+noowner: survive ⇒ fake page valid, walk enters/exits cleanly.
+- futex+full+links=1 (prev session): CRASH on landed attempt.
+- futex+full+links=0: survive-no-write per attempt; 20-attempt run crashed at
+  attempt 5 ⇒ landed ⇒ W0 erase complex kills.
+- W2-anchor geometry (run 8): still crashed on landed attempt 3.
+- KASLR: kona-perf_defconfig (matches -perf suffix) has RANDOMIZE_BASE=y, but
+  all painted SLIDE_* are P0 direct-map aliases (not randomized on arm64
+  4.19) ⇒ painted pointers stay valid.
+- Delta sweep ±64B × 17 (after defeating F2FS checkpoint rollback with
+  per-iteration repush+sync): zero landings on that (cold/loaded) boot.
+- Landing correlates with warm/unloaded system (runs 6-8: first landed
+  attempt crashed; cold back-to-back sweep: 50+ attempts zero landings).
+  SLIDE_UPTIME_MIN guard added; SLIDE_PROBE=nullwake 1-bit landing oracle.
+
+**Design flaw discovered:** the alias-parent erase writes a CONSTANT into
+boot_id (alias is slide-independent) — cannot yield the KASLR slide. S1's new
+goal: prove arbitrary write (boot_id ← our page addr), then S2 flips
+kptr_restrict/dmesg_restrict via the write ⇒ /proc/kallsyms readable ⇒ true
+slide + all symbols ⇒ fops chain.
+
+**Ops notes:** every panic may revert un-synced /data writes (F2FS
+checkpoint) — repush binary + `sync` after each reboot; adb pull needs
+MSYS_NO_PATHCONV=1 for device paths.
