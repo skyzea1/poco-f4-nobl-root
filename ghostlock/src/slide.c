@@ -11,7 +11,7 @@
 #ifndef SLIDE_PSELECT_WORD_SHIFT
 #define SLIDE_PSELECT_WORD_SHIFT 15
 #endif
-#define SLIDE_WAIT_SECONDS 0
+#define SLIDE_WAIT_SECONDS 1
 #define SLIDE_WAIT_NSEC 200000
 
 // SAFE-RETRY: allow host to vary delay without rebuild
