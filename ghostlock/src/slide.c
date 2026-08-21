@@ -398,6 +398,24 @@ consume_fire:
       int sched_ok = atomic_load(&slide_consume_sched_ok) + 1;
       atomic_store(&slide_consume_sched_ok, sched_ok);
     }
+    /*
+     * 4.19: a nice-only change never enters rt_mutex_adjust_pi (the
+     * setscheduler-side gate requires crossing the RT band). Force the
+     * chain walk with a timed FUTEX_LOCK_PI on f_pi_target: blocking
+     * with a timeout runs a FULL chainwalk (deadlock detect):
+     * consumer -> f_pi_target(owner) -> owner blocked on f_pi_chain
+     * (owned by the waiter thread) -> waiter->pi_blocked_on = STALE
+     * waiter -> waiter->lock = fake_lock -> the erase-write machinery.
+     */
+    {
+      struct timespec ft = {.tv_sec = 0, .tv_nsec = 30 * 1000 * 1000};
+      errno = 0;
+      long fret = futex_op(&slide_f_pi_target, FUTEX_LOCK_PI, 0, &ft, NULL, 0);
+      pr_info("slide consumer futex walk ret=%ld errno=%d\n", fret, errno);
+      if (fret == 0) {
+        futex_op(&slide_f_pi_target, FUTEX_UNLOCK_PI, 0, NULL, NULL, 0);
+      }
+    }
     atomic_store(&slide_consume_stop, 1);
     while (atomic_load(&slide_consume_go)) {
       __asm__ volatile("yield" ::: "memory");
