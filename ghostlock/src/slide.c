@@ -458,10 +458,16 @@ void *slide_waiter_thread(void *arg __attribute__((unused))) {
            &slide_f_pi_target, 0);
   pr_info("slide waiter tid=%d wait_requeue ret=%ld errno=%d\n",
           tid, wait_ret, errno);
-  errno = 0;
-  long unlock_ret = futex_op(&slide_f_pi_chain, FUTEX_UNLOCK_PI, 0, NULL, NULL, 0);
-  pr_info("slide waiter tid=%d unlock chain ret=%ld errno=%d\n",
-          tid, unlock_ret, errno);
+  if (wait_ret == 0) {
+    errno = 0;
+    long unlock_ret = futex_op(&slide_f_pi_chain, FUTEX_UNLOCK_PI, 0, NULL, NULL, 0);
+    pr_info("slide waiter tid=%d unlock chain ret=%ld errno=%d\n",
+            tid, unlock_ret, errno);
+  } else {
+    /* EDEADLK/ETIMEDOUT: chain state corrupted by the rollback; unlocking
+     * walks it and hangs. Skip - child exit cleans up futex state. */
+    pr_info("slide waiter tid=%d skipping chain unlock (wait err)\n", tid);
+  }
 
   slide_pselect_stack_copy();
   atomic_store(&slide_route_done, 1);
