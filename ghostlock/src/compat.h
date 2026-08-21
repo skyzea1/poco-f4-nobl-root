@@ -32,6 +32,9 @@ static inline void pr_info(const char *fmt, ...) {
     fprintf(stdout, "[INFO] ");
     vfprintf(stdout, fmt, args);
     va_end(args);
+    /* panic-proof: push every line to the file on disk immediately */
+    fflush(stdout);
+    fsync(STDOUT_FILENO);
 }
 
 static inline void pr_success(const char *fmt, ...) {

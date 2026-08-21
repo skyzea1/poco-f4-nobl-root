@@ -8,7 +8,8 @@
 #ifndef SLIDE_PSELECT_WORD_SHIFT
 #define SLIDE_PSELECT_WORD_SHIFT 15
 #endif
-#define SLIDE_WAIT_SECONDS 1
+#define SLIDE_WAIT_SECONDS 0
+#define SLIDE_WAIT_NSEC 200000
 
 // SAFE-RETRY: allow host to vary delay without rebuild
 static int slide_effective_delay(void) {
@@ -402,6 +403,13 @@ void *slide_waiter_thread(void *arg __attribute__((unused))) {
   struct timespec timeout;
   SYSCHK(clock_gettime(CLOCK_MONOTONIC, &timeout));
   timeout.tv_sec += SLIDE_WAIT_SECONDS;
+#ifdef SLIDE_WAIT_NSEC
+  timeout.tv_nsec += SLIDE_WAIT_NSEC;
+  if (timeout.tv_nsec >= 1000000000L) {
+    timeout.tv_sec += 1;
+    timeout.tv_nsec -= 1000000000L;
+  }
+#endif
 
   atomic_store(&slide_waiter_waiting, 1);
   pr_info("slide waiter tid=%d entering WAIT_REQUEUE_PI\n", tid);
