@@ -10,7 +10,7 @@
 #define BUILD_VARIANT_LABEL "munch_22021211RG_ULMMIXM"
 // Set at runtime by host tool from getprop ro.build.fingerprint
 #ifndef BUILD_FINGERPRINT
-#define BUILD_FINGERPRINT "unknown"
+#define BUILD_FINGERPRINT   "POCO/munch_global/munch:14/UKQ1.231207.002/V816.0.12.0.ULMMIXM:user/release-keys"
 #endif
 
 /* POCO F4 munch / 4.19.157 / VA_BITS=39 */
