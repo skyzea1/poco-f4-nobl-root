@@ -54,6 +54,7 @@ kernel exploit required.
   - **Skip chain UNLOCK_PI on wait error**: the EDEADLK rollback corrupts the chain; unlocking it walks the corruption and hangs the waiter (observed: stuck in syscall after EDEADLK wake)
   - **fadvise(DONTNEED) stall**: window now ~190ms (was µs) — timing eliminated as a blocker
   - On-device evidence: EDEADLK attempts now fire; waiter wakes through them; phone survives (reboots only from accumulated corruption after runs)
+- [x] **S1 timing sweep (Aug 22 PM)**: settle=3000/wake=20ms lands the FULL CHAIN on-device: EDEADLK fires → waiter wakes (no hang) → overlay paints → **crash moved INTO the final walk** (was: before anything). The write machinery now executes on real corrupted state; crash is in forged-object geometry (fake_task/fake_lock fields) — bounded fix, not discovery
 - [ ] **S1 remaining**: pure timing sweep — the EDEADLK + overlay + chainwalk must land in one attempt (settle/wake/consume delays). All machinery is in place and individually verified; no new root causes expected
 - [ ] **S1 remaining options (ranked):** (1) widen the copy-out window with real page-cache eviction — `posix_fadvise(DONTNEED)` in the stall loop forces an actual F2FS disk read on refault (~ms window vs current µs); (2) test whether KASLR is even enabled (no `kaslr-seed` ⇒ slide=0 hardcoded ⇒ slide stage skippable — fops write is physmap-alias, KASLR-independent); (3) iov-stamp vehicle (user data parked on-stack via faulting iovec — novel build, days)
 - [ ] Device test `S2 ks-probe` → `S3 full` (blocked behind S1 leak)
