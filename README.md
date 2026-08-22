@@ -456,3 +456,43 @@ NEXT:
    BOOT_ID" line shows the sprayed-page waiter as an alternative write
    vehicle; the crash is pre-erase — find the deref (pstore blocked).
 Artifacts: docs/analysis/2026-08-23-geom/.
+
+## Session 2026-08-23 (part 3) — stable pipeline + STRATEGY: port the poc direct-write route
+
+PIPELINE NOW STABLE (binary munch-mainps 48af5108): EDEADLK trigger fires
+100% of attempts (SETTLE=3000 + PSELECT_SEC=2), unconditional post-window
+chain unlock returns ret=0, zero panics across every consumer mode tested,
+watchdog+readback oracle clean. Word table corrected to OUR kernels RB
+
+## Session 2026-08-23 (part 3) — stable pipeline + STRATEGY: port the poc direct-write route
+
+PIPELINE NOW STABLE (binary munch-mainps 48af5108): EDEADLK trigger fires
+100% of attempts (SETTLE=3000 + PSELECT_SEC=2), unconditional post-window
+chain unlock returns ret=0, zero panics across every consumer mode tested,
+watchdog+readback oracle clean. Word table corrected to OUR kernel's RB
+layout (tree@0 / pi@24 / task@48=w6 / lock@56=w7 — verified via
+mark_wakeup_next_waiter disasm: waiter+56 lock check, BUG() brk #0x800 on
+mismatch — painting task/lock is FORBIDDEN for unlock-path walks).
+
+FINDINGS:
+- The stack-paint entry is silent on our kernel in every consumer/timing
+  config tested (walks either exit at the EDEADLK branch (+0xfc) or run
+  post-cleanup when stale pointers are gone).
+- The pre-re-port 1-in-7 panics proved stale-pointer walks DO sometimes
+  happen — timing-sensitive, not yet captured deliberately.
+- pselect moved to child-main after the requeue (main=pselect route label;
+  main's stack hosts the freed proxy waiter; main is RUNNING at T0 so its
+  pselect paints while pointers are live). Waiter thread now waits out the
+  window then unlocks.
+
+STRATEGY SHIFT — the definitive answer was in triage all along:
+CVE-2026-43499-Poc-Analysis/source has the complete PROVEN route our port
+lacks: set_pselect_custom(target,value,shape) + put_direct_waiter builds
+an ARBITRARY 64-bit write in the SPRAYED PAGE (shape0: parent=VALUE,
+left=TARGET, the erase writes value to target; shape1: parent=target-8,
+right=value, childless unlink write), verified by a boot_id sidecar oracle
+(raw[8]==value&0xff), then run_direct_root_stage: read per_cpu_offset,
+walk to cpu __entry_task, patch task/cred, root. The slide/boot_id leak
+path is vestigial there. NEXT MAJOR WORK: port the direct-write route
+(custom target/value payload + shape1 childless erase + sidecar oracle),
+then the percpu root stage. Refs: f4-root-work/triage/CVE-2026-43499-Poc-Analysis.
