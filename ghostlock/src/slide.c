@@ -438,8 +438,7 @@ static void *slide_sampler_thread(void *arg __attribute__((unused))) {
     extern int slide_sampler_target_tid;
     slide_sampler_target_tid = consumer_tid;
   }
-  pr_info("slide sampler target consumer tid=%d%s
-", consumer_tid,
+  pr_info("slide sampler target consumer tid=%d%s\n", consumer_tid,
           consumer_tid ? "" : " (MISSING - falling back to process)");
   struct { unsigned long period; int exclude_hv; int self; int inherit; } variants[] = {
     {period, 0, 0, 0},
