@@ -464,36 +464,10 @@ static void *slide_sampler_thread(void *arg __attribute__((unused))) {
   }
   pr_info("slide sampler target consumer tid=%d%s\n", consumer_tid,
           consumer_tid ? "" : " (MISSING - falling back to process)");
-  {
-    int tids[64];
-    int ntid = 0;
-    DIR *d = opendir("/proc/self/task");
-    if (d) {
-      struct dirent *de;
-      while ((de = readdir(d)) && ntid < 64) {
-        int t = atoi(de->d_name);
-        if (t > 0) tids[ntid++] = t;
-      }
-      closedir(d);
-    }
-    pr_info("slide sampler per-thread rings: %d tids period=%ld\n", ntid, period);
-    for (int i = 0; i < ntid && slide_sampler_nrings < SAMPLER_MAX_RINGS; i++) {
-      int fd = slide_open_sampler_simpleperf(period, tids[i]);
-      if (fd < 0) {
-        continue;
-      }
-      void *rg = mmap(NULL, (1 + SAMPLER_RING_PAGES) * 4096,
-                      PROT_READ | PROT_WRITE, MAP_SHARED, fd, 0);
-      if (rg == MAP_FAILED) {
-        pr_warning("slide sampler tid=%d mmap errno=%d\n", tids[i], errno);
-        close(fd);
-        continue;
-      }
-      slide_sampler_fds[slide_sampler_nrings] = fd;
-      slide_sampler_rings[slide_sampler_nrings] = rg;
-      slide_sampler_nrings++;
-      pr_info("slide sampler tid=%d ring%d armed\n", tids[i], slide_sampler_nrings - 1);
-    }
+  pr_info("slide sampler waiting for self-armed consumer ring\n");
+  }
+  for (int w = 0; w < 3000 && slide_sampler_nrings == 0; w++) {
+    usleep(1000);
   }
   if (slide_sampler_nrings == 0) {
     pr_warning("slide sampler: no rings armed\n");
@@ -678,6 +652,34 @@ void slide_pselect_stack_copy(void) {
 void *slide_consumer_thread(void *arg __attribute__((unused))) {
   atomic_store(&slide_consumer_tid_val, (int)syscall(SYS_gettid));
   disable_rseq_for_thread();
+  /* self-open: this thread opens ITS OWN event (pid=0) in its own
+   * context and maps its ring — the textbook per-thread self-monitoring
+   * model (simpleperf's working attach is cross-process; self-attach
+   * from another thread may behave differently) */
+  if (slide_sampler_nrings == 0) {
+    static long kperiod = -1;
+    if (kperiod < 0) {
+      const char *v = getenv("SLIDE_KIP_PERIOD");
+      kperiod = (v && *v) ? atol(v) : 5000;
+      if (kperiod < 100) kperiod = 100;
+    }
+    int fd = slide_open_sampler_simpleperf((unsigned long)kperiod, 0);
+    if (fd >= 0) {
+      void *rg = mmap(NULL, (1 + SAMPLER_RING_PAGES) * 4096,
+                      PROT_READ | PROT_WRITE, MAP_SHARED, fd, 0);
+      if (rg != MAP_FAILED) {
+        slide_sampler_fds[0] = fd;
+        slide_sampler_rings[0] = rg;
+        slide_sampler_nrings = 1;
+        pr_info("slide consumer self-ring armed fd=%d\n", fd);
+      } else {
+        pr_warning("slide consumer self-ring mmap errno=%d\n", errno);
+        close(fd);
+      }
+    } else {
+      pr_warning("slide consumer self-open failed\n");
+    }
+  }
   pin_to_core(CONSUMER_CORE);
 
   int seen = 0;
