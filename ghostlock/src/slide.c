@@ -357,36 +357,72 @@ static void slide_sampler_log_ips(void) {
   }
 }
 
-static void *slide_sampler_thread(void *arg __attribute__((unused))) {
+static int slide_open_sampler(unsigned long period, int exclude_hv,
+                              int use_pid_self, int inherit) {
   struct perf_event_attr attr;
   memset(&attr, 0, sizeof(attr));
   attr.size = 104;
   attr.type = PERF_TYPE_HARDWARE;
   attr.config = 0; /* PERF_COUNT_HW_CPU_CYCLES */
-  {
-    /* KIP density knob: 500 cycles ≈ a sample every ~0.25us — enough to
-     * capture the microseconds-long chainwalk several times over. */
-    static long period = -1;
-    if (period < 0) {
-      const char *v = getenv("SLIDE_KIP_PERIOD");
-      period = (v && *v) ? atol(v) : 5000;
-      if (period < 100) period = 100;
-    }
-    attr.sample_period = period;
-  }
-  attr.sample_type = (1u << 0) | (1u << 1); /* PERF_SAMPLE_IP | PERF_SAMPLE_TID */
+  attr.sample_period = period;
+  attr.sample_type = (1u << 0) | (1u << 1); /* IP | TID */
   attr.exclude_user = 1;
   attr.exclude_kernel = 0;
-  attr.disabled = 0; /* always-on: the ioctl enable path silently failed */
-  attr.exclude_hv = 1;
+  attr.exclude_hv = exclude_hv;
+  attr.inherit = inherit;
+  attr.disabled = 0;
   errno = 0;
-  /* per-task PMU events count zero on this kernel/SELinux (per-cpu
-   * system-wide works — simpleperf's model); the consumer is pinned to
-   * CONSUMER_CORE, so one per-cpu event there sees the walk. */
-  slide_walk_sampler_fd = (int)syscall(__NR_perf_event_open, &attr,
-                                       -1, CONSUMER_CORE, -1, 0);
+  return (int)syscall(__NR_perf_event_open, &attr,
+                      use_pid_self ? 0 : getpid(), -1, -1, 0);
+}
+
+/* attr-matrix probe: find a variant that actually counts, then keep it. */
+static void *slide_sampler_thread(void *arg __attribute__((unused))) {
+  static long period = -1;
+  if (period < 0) {
+    const char *v = getenv("SLIDE_KIP_PERIOD");
+    period = (v && *v) ? atol(v) : 5000;
+    if (period < 100) period = 100;
+  }
+  struct { unsigned long period; int exclude_hv; int self; int inherit; } variants[] = {
+    {period, 0, 0, 0},
+    {0, 0, 0, 0},       /* counting-only first: proves the pipe */
+    {period, 0, 0, 1},
+    {0, 0, 1, 0},       /* self-monitoring */
+    {period, 1, 0, 0},  /* original shape, last */
+  };
+  for (size_t i = 0; i < sizeof(variants) / sizeof(variants[0]); i++) {
+    errno = 0;
+    int fd = slide_open_sampler(variants[i].period, variants[i].exclude_hv,
+                                variants[i].self, variants[i].inherit);
+    if (fd < 0) {
+      pr_warning("slide sampler variant%zu (hv=%d self=%d inh=%d per=%lu): "
+                 "open errno=%d\n", i, variants[i].exclude_hv, variants[i].self,
+                 variants[i].inherit, variants[i].period, errno);
+      continue;
+    }
+    /* self-test: 100ms of syscall churn, then read the count */
+    for (int k = 0; k < 20000; k++) {
+      syscall(SYS_gettid);
+    }
+    uint64_t cnt = 0;
+    read(fd, &cnt, sizeof(cnt));
+    pr_info("slide sampler variant%zu fd=%d count=%llu %s\n", i, fd,
+            (unsigned long long)cnt, cnt > 100 ? "WORKING" : "dead");
+    fflush(stdout); fsync(STDOUT_FILENO);
+    if (cnt > 100) {
+      slide_walk_sampler_fd = fd;
+      if (variants[i].period == 0) {
+        /* counting works: arm the sampling period via ioctl */
+        unsigned long p = (unsigned long)period;
+        syscall(SYS_ioctl, fd, 0x40082405 /* _IOW('$',5,ulong) PERIOD */, (long)&p);
+      }
+      break;
+    }
+    close(fd);
+  }
   if (slide_walk_sampler_fd < 0) {
-    pr_warning("slide sampler perf_event_open errno=%d\n", errno);
+    pr_warning("slide sampler: no working variant\n");
     return NULL;
   }
   slide_walk_sampler_ring = mmap(NULL, (1 + SAMPLER_RING_PAGES) * 4096,
