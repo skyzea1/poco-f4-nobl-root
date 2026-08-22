@@ -391,3 +391,27 @@ simpleperf source diff of its EventSelectionThread attach path vs ours,
 blocked/hanging consumer (shows the futex-wait PC; a spinning walk would
 show the spin-loop address), (c) accept instrument limits and return to
 geometry sweeps with the watchdog as the only oracle.
+
+## Session 2026-08-23 — walk visible via simpleperf-as-sampler (BREAKTHROUGH: instrument milestone)
+
+- Wrong-device incident: wireless adb pair was a Samsung S20; munch fingerprint guard aborted
+  no-write, files cleaned. Lesson: fingerprint every device before runs.
+- Root cause of zero-record sampler: (1) helper grandchild held the attempt pipe write-end
+  open — parent read() blocked forever, SLIDE_ATTEMPTS>1 silently never ran (exit=124);
+  (2) helper enumerated tids once — per-attempt pselect stallers never got rings.
+  Fixes: close fds 3..1023 in helper, parent-death exit, 60ms rescan (fdcf3e3).
+- Own-ring sampler STILL zero records (kernel counts but never delivers) — abandoned in
+  favor of simpleperf-as-instrument around the munch process:
+  `simpleperf record -p $PID -e cpu-cycles:k -c 20000 --duration 25` → 512,596 samples,
+  0 lost. Phone panicked after 7/100 attempts (crash window: mid-walk attempt 7).
+- Symbol mapping (self-calibrated slide, panicked boot): slide=0x14b3e00000
+  (live kimage 0xffffff94bbe80000; hotspot invariant 0x1495b00 holds).
+  WALK PATH SAMPLED: rt_mutex_adjust_prio_chain 594 (loop-head pi_lock trylock +0x100,
+  EDEADLK exit branch +0xfc), rt_mutex_cleanup_proxy_lock 152, futex_lock_pi 89,
+  plist_add 39, plist_del 9, plist_requeue 3, futex_requeue 2, rt_mutex_remove_waiter 0
+  (microsecond window). Samples concentrate at loop head → walk enters, detects the
+  deadlock cycle, exits; crash is in the rollback race, as designed.
+- Artifacts: docs/analysis/2026-08-23-walk-visible-simpleperf.txt, kips-2026-08-23.txt,
+  s1-run-2026-08-23.log.
+- Next: use visible walk for S1 geometry (remove_waiter rb_erase paint landing on
+  boot_id word; readback still garbage 3a46a08065c169a9 on non-crash attempts).
