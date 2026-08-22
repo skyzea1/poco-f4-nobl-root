@@ -346,43 +346,40 @@ static void slide_sampler_flush(void) {
   }
 }
 
-static void slide_sampler_log_ips(void) {
-  if (slide_walk_sampler_fd < 0 || !slide_walk_sampler_ring) return;
+static void slide_sampler_log_ring(void *ring) {
+  if (!ring) return;
   /* perf_event_mmap_page (4.19): data_head @0x50, data_tail @0x58 */
-  volatile uint64_t *headp = (volatile uint64_t *)((char *)slide_walk_sampler_ring + 0x50);
-  volatile uint64_t *tailp = (volatile uint64_t *)((char *)slide_walk_sampler_ring + 0x58);
-  uint64_t data_off = *(volatile uint64_t *)((char *)slide_walk_sampler_ring + 0x60);
+  volatile uint64_t *headp = (volatile uint64_t *)((char *)ring + 0x50);
+  volatile uint64_t *tailp = (volatile uint64_t *)((char *)ring + 0x58);
+  uint64_t data_off = *(volatile uint64_t *)((char *)ring + 0x60);
   if (!data_off || data_off > 0x100000) data_off = 4096;
   uint64_t mask = (SAMPLER_RING_PAGES * 4096) - 1;
   while (*tailp != *headp) {
     uint64_t tail = *tailp;
     if (tail > *headp) break;
-    const unsigned char *rec = (unsigned char *)slide_walk_sampler_ring + data_off + (tail & mask);
+    const unsigned char *rec = (unsigned char *)ring + data_off + (tail & mask);
     unsigned size = *(unsigned short *)(rec + 6);
     if (size < 8 || (tail & mask) + size > (SAMPLER_RING_PAGES * 4096)) {
-      /* ring overflow corruption: resync to newest (we only keep the
-       * rotating last-512 anyway) instead of staying stuck behind it */
       *tailp = *headp;
       break;
     }
     unsigned type = *(unsigned *)(rec + 0);
     slide_sampler_records++;
-    if (type == 9 && size >= 24) { /* PERF_RECORD_SAMPLE: ip(8) pid(4) tid(4) */
+    if (type == 9 && size >= 24) {
       uint64_t ip = *(uint64_t *)(rec + 8);
       int smp_tid = *(int *)(rec + 16);
       if (ip == 0) slide_sampler_zeroips++;
       if (ip > 0xffffff8000000000) {
-        /* rotating pending buffer: the LAST samples before a crash or a
-         * flush are the interesting ones (the walk) */
         if (slide_pending_count >= SAMPLER_PENDING_MAX) {
           memmove(slide_pending_kips[0], slide_pending_kips[1],
                   (SAMPLER_PENDING_MAX - 1) * 40);
           slide_pending_count = SAMPLER_PENDING_MAX - 1;
         }
         snprintf(slide_pending_kips[slide_pending_count], 40,
-                 "slide KIP tid=%d %016llx\n", smp_tid,
+                 "slide KIP tid=%d %016llx", smp_tid,
                  (unsigned long long)ip);
-        slide_pending_kips[slide_pending_count][39] = '\n';
+        slide_pending_kips[slide_pending_count][38] = 13;
+        slide_pending_kips[slide_pending_count][39] = 10;
         slide_pending_count++;
       }
     }
@@ -390,7 +387,11 @@ static void slide_sampler_log_ips(void) {
   }
 }
 
-static int slide_sampler_ip_only = 0;
+static void slide_sampler_log_ips(void) {
+  for (int r = 0; r < slide_sampler_nrings; r++) {
+    slide_sampler_log_ring(slide_sampler_rings[r]);
+  }
+}
 
 /* simpleperf-exact attr (verified capturing 279 records via -p attach):
  * size 128, sample_type 0x1c7, read_format 0x7, inherit 1, exclude_hv 1,
@@ -469,7 +470,6 @@ static void *slide_sampler_thread(void *arg __attribute__((unused))) {
   pr_info("slide sampler target consumer tid=%d%s\n", consumer_tid,
           consumer_tid ? "" : " (MISSING - falling back to process)");
   {
-    /* per-thread events sharing one ring (simpleperf's -p model) */
     int tids[64];
     int ntid = 0;
     DIR *d = opendir("/proc/self/task");
@@ -481,47 +481,38 @@ static void *slide_sampler_thread(void *arg __attribute__((unused))) {
       }
       closedir(d);
     }
-    pr_info("slide sampler per-thread open: %d tids period=%ld\n", ntid, period);
-    for (int i = 0; i < ntid; i++) {
+    pr_info("slide sampler per-thread rings: %d tids period=%ld\n", ntid, period);
+    for (int i = 0; i < ntid && slide_sampler_nrings < SAMPLER_MAX_RINGS; i++) {
       int fd = slide_open_sampler_simpleperf(period, tids[i]);
       if (fd < 0) {
-        pr_warning("slide sampler tid=%d open errno=%d\n", tids[i], errno);
         continue;
       }
-      if (slide_walk_sampler_fd < 0) {
-        slide_walk_sampler_fd = fd; /* leader: owns the ring */
-      } else {
-        if (syscall(SYS_ioctl, fd, 0x2405 /* PERF_EVENT_IOC_SET_OUTPUT (,5) */,
-                    (long)slide_walk_sampler_fd) < 0) {
-          pr_warning("slide sampler tid=%d set_output errno=%d\n", tids[i], errno);
-        }
-        /* keep fd open so its events keep flowing into the leader ring */
+      void *rg = mmap(NULL, (1 + SAMPLER_RING_PAGES) * 4096,
+                      PROT_READ | PROT_WRITE, MAP_SHARED, fd, 0);
+      if (rg == MAP_FAILED) {
+        close(fd);
+        continue;
       }
+      slide_sampler_fds[slide_sampler_nrings] = fd;
+      slide_sampler_rings[slide_sampler_nrings] = rg;
+      slide_sampler_nrings++;
+      pr_info("slide sampler tid=%d ring%d armed\n", tids[i], slide_sampler_nrings - 1);
     }
   }
-    if (slide_walk_sampler_fd < 0) {
-    pr_warning("slide sampler: no working variant\n");
+  if (slide_sampler_nrings == 0) {
+    pr_warning("slide sampler: no rings armed\n");
     return NULL;
   }
-  slide_walk_sampler_ring = mmap(NULL, (1 + SAMPLER_RING_PAGES) * 4096,
-                                 PROT_READ | PROT_WRITE, MAP_SHARED,
-                                 slide_walk_sampler_fd, 0);
-  if (slide_walk_sampler_ring == MAP_FAILED) {
-    pr_warning("slide sampler mmap errno=%d\n", errno);
-    close(slide_walk_sampler_fd);
-    slide_walk_sampler_fd = -1;
-    return NULL;
-  }
-  pr_info("slide sampler ready fd=%d\n", slide_walk_sampler_fd);
+  pr_info("slide sampler ready rings=%d\n", slide_sampler_nrings);
   fflush(stdout); fsync(STDOUT_FILENO);
   while (atomic_load(&slide_sampler_run)) {
     slide_sampler_log_ips();
     usleep(10000);
-    slide_sampler_flush(); /* bounded: rotating last-512 every 50ms */
+    slide_sampler_flush();
   }
   slide_sampler_log_ips();
   slide_sampler_flush();
-  return NULL;
+
 }
 /* boot_id watchdog: catches the erase-write even when the system panics
  * a moment later (the oracle is lost to the F2FS rollback otherwise). */
