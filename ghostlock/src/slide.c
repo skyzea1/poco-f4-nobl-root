@@ -63,6 +63,7 @@ static int slide_bp_watch(uintptr_t addr, uint64_t bp_type, unsigned len) {
   struct perf_event_attr attr;
   memset(&attr, 0, sizeof(attr));
   attr.size = 104; /* PERF_ATTR_SIZE_VER4: NDK header is newer than 4.19 */
+  attr.sample_period = 1;
   attr.type = PERF_TYPE_BREAKPOINT;
   attr.bp_type = bp_type;
   attr.bp_addr = (uint64_t)addr;
@@ -96,8 +97,8 @@ void slide_bp_report(const char *tag) {
       pr_warning("slide bp: no fake_w0 yet\n");
       return;
     }
-    w0_fd = slide_bp_watch((uintptr_t)fake_lock + 0x08, 2 /* BP_TYPE_READ */, 8);
-    bootid_fd = slide_bp_watch(SLIDE_RANDOM_BOOT_ID_DATA, 1 /* BP_TYPE_WRITE */, 8);
+    w0_fd = slide_bp_watch((uintptr_t)fake_lock + 0x08, 3 /* BP_TYPE_RW: arm64 has no read-only wp */, 4);
+    bootid_fd = slide_bp_watch(SLIDE_RANDOM_BOOT_ID_DATA, 3 /* RW */, 4);
     pr_info("slide bp armed: lock_root(%016zx) fd=%d bootid fd=%d\n",
             (size_t)((uintptr_t)fake_lock + 0x08), w0_fd, bootid_fd);
   }
