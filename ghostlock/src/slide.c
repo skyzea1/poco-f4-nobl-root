@@ -324,16 +324,20 @@ static atomic_int slide_sampler_run;
 
 static void slide_sampler_log_ips(void) {
   if (slide_walk_sampler_fd < 0 || !slide_walk_sampler_ring) return;
-  volatile struct { uint64_t tail, head; } *meta = slide_walk_sampler_ring;
+  /* perf_event_mmap_page (4.19): data_head @0x50, data_tail @0x58 */
+  volatile uint64_t *headp = (volatile uint64_t *)((char *)slide_walk_sampler_ring + 0x50);
+  volatile uint64_t *tailp = (volatile uint64_t *)((char *)slide_walk_sampler_ring + 0x58);
+  uint64_t data_off = *(volatile uint64_t *)((char *)slide_walk_sampler_ring + 0x60);
+  if (!data_off || data_off > 0x100000) data_off = 4096;
   uint64_t mask = (SAMPLER_RING_PAGES * 4096) - 1;
   char line[256];
   int n_out = 0;
-  while (meta->tail != meta->head) {
-    uint64_t tail = meta->tail;
-    if (tail > meta->head) break;
-    const unsigned char *rec = (unsigned char *)slide_walk_sampler_ring + 4096 + (tail & mask);
+  while (*tailp != *headp) {
+    uint64_t tail = *tailp;
+    if (tail > *headp) break;
+    const unsigned char *rec = (unsigned char *)slide_walk_sampler_ring + data_off + (tail & mask);
     unsigned size = *(unsigned short *)(rec + 6);
-    if (size < 8) break;
+    if (size < 8 || (tail & mask) + size > (SAMPLER_RING_PAGES * 4096)) break;
     unsigned type = *(unsigned *)(rec + 0);
     if (type == 9 && size >= 24) { /* PERF_RECORD_SAMPLE: ip(8) pid(4) tid(4) */
       uint64_t ip = *(uint64_t *)(rec + 8);
@@ -345,7 +349,7 @@ static void slide_sampler_log_ips(void) {
         n_out++;
       }
     }
-    meta->tail = tail + size;
+    *tailp = tail + size;
   }
   if (n_out) {
     fflush(stdout); fflush(stderr);
