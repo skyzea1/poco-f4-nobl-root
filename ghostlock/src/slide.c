@@ -465,7 +465,6 @@ static void *slide_sampler_thread(void *arg __attribute__((unused))) {
   pr_info("slide sampler target consumer tid=%d%s\n", consumer_tid,
           consumer_tid ? "" : " (MISSING - falling back to process)");
   pr_info("slide sampler waiting for self-armed consumer ring\n");
-  }
   for (int w = 0; w < 3000 && slide_sampler_nrings == 0; w++) {
     usleep(1000);
   }
