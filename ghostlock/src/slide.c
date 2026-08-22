@@ -335,11 +335,12 @@ static void slide_sampler_log_ips(void) {
     unsigned size = *(unsigned short *)(rec + 6);
     if (size < 8) break;
     unsigned type = *(unsigned *)(rec + 0);
-    if (type == 9 && size >= 16) { /* PERF_RECORD_SAMPLE, ip first (IP-only sample_type) */
+    if (type == 9 && size >= 24) { /* PERF_RECORD_SAMPLE: ip(8) pid(4) tid(4) */
       uint64_t ip = *(uint64_t *)(rec + 8);
+      int smp_tid = *(int *)(rec + 16);
       if (ip > 0xffffff8000000000) {
-        int n = snprintf(line, sizeof(line), "slide KIP %016llx\n",
-                         (unsigned long long)ip);
+        int n = snprintf(line, sizeof(line), "slide KIP tid=%d %016llx\n",
+                         smp_tid, (unsigned long long)ip);
         fwrite(line, 1, n, stdout);
         n_out++;
       }
@@ -358,16 +359,27 @@ static void *slide_sampler_thread(void *arg __attribute__((unused))) {
   attr.size = 104;
   attr.type = PERF_TYPE_HARDWARE;
   attr.config = 0; /* PERF_COUNT_HW_CPU_CYCLES */
-  attr.sample_period = 5000;
-  attr.sample_type = 1u << 0; /* PERF_SAMPLE_IP */
+  {
+    /* KIP density knob: 500 cycles ≈ a sample every ~0.25us — enough to
+     * capture the microseconds-long chainwalk several times over. */
+    static long period = -1;
+    if (period < 0) {
+      const char *v = getenv("SLIDE_KIP_PERIOD");
+      period = (v && *v) ? atol(v) : 5000;
+      if (period < 100) period = 100;
+    }
+    attr.sample_period = period;
+  }
+  attr.sample_type = (1u << 0) | (1u << 1); /* PERF_SAMPLE_IP | PERF_SAMPLE_TID */
   attr.exclude_user = 1;
   attr.exclude_kernel = 0;
   attr.disabled = 1;
   attr.exclude_hv = 1;
   errno = 0;
+  /* pid = process (NOT 0: that samples only this thread — the bug that
+   * produced self-referential fsync samples); cpu = -1 = all CPUs */
   slide_walk_sampler_fd = (int)syscall(__NR_perf_event_open, &attr,
-                                       0, /* current pid: the consumer thread's process */
-                                       -1, -1, 0);
+                                       getpid(), -1, -1, 0);
   if (slide_walk_sampler_fd < 0) {
     pr_warning("slide sampler perf_event_open errno=%d\n", errno);
     return NULL;
@@ -607,8 +619,8 @@ consume_fire:
 
     int mode = slide_walk_mode();
     {
-      pr_info("slide consumer mode=%d (0=off 1=sched 2=futex 3=full) waiter_tid=%d\n",
-              mode, atomic_load(&slide_waiter_tid));
+      pr_info("slide consumer tid=%d mode=%d (0=off 1=sched 2=futex 3=full) waiter_tid=%d\n",
+              (int)syscall(SYS_gettid), mode, atomic_load(&slide_waiter_tid));
       fflush(stdout); fflush(stderr); fsync(STDOUT_FILENO); fsync(STDERR_FILENO);
     }
     if (mode == 0) {
