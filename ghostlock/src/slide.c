@@ -680,8 +680,17 @@ consume_fire:
       pr_info("slide consumer futex walk ret=%ld errno=%d\n", fret, errno);
       if (slide_walk_sampler_fd >= 0) {
         syscall(SYS_ioctl, slide_walk_sampler_fd, 0x2401 /*PERF_EVENT_IOC_DISABLE*/, 0);
+        usleep(1000); /* let the sampler thread drain and fsync the ring */
+        {
+          uint64_t cnt = 0, head = 0;
+          ssize_t rn = read(slide_walk_sampler_fd, &cnt, sizeof(cnt));
+          if (slide_walk_sampler_ring) {
+            head = *(volatile uint64_t *)((char *)slide_walk_sampler_ring + 0x50);
+          }
+          pr_info("slide sampler stats count=%llu head=%llu (read=%zd)\n",
+                  (unsigned long long)cnt, (unsigned long long)head, rn);
+        }
       }
-      usleep(1000); /* let the sampler thread drain and fsync the ring */
       fflush(stdout); fflush(stderr); fsync(STDOUT_FILENO); fsync(STDERR_FILENO);
       slide_bp_report("post-walk");
       if (fret == 0) {
