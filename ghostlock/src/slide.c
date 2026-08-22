@@ -377,7 +377,7 @@ static void *slide_sampler_thread(void *arg __attribute__((unused))) {
   attr.sample_type = (1u << 0) | (1u << 1); /* PERF_SAMPLE_IP | PERF_SAMPLE_TID */
   attr.exclude_user = 1;
   attr.exclude_kernel = 0;
-  attr.disabled = 1;
+  attr.disabled = 0; /* always-on: the ioctl enable path silently failed */
   attr.exclude_hv = 1;
   errno = 0;
   /* pid = process (NOT 0: that samples only this thread — the bug that
