@@ -966,6 +966,11 @@ uint64_t slide_read_stext(void) {
  * inherited log. Survives parent crash until reboot; fsync'd lines
  * survive the panic via F2FS. */
 static void slide_perf_helper_child(pid_t parent) {
+  /* we are a grandchild forked from the leak child: releasing every
+   * inherited fd >2 is critical — holding the attempt pipe write-end
+   * blocks the parent's read() forever (observed: exit=124, attempts
+   * 2+ never ran, every helper-era run was effectively 1 attempt) */
+  for (int fdi = 3; fdi < 1024; fdi++) close(fdi);
   static int tids[64];
   static int fds[32];
   static void *rings[32];
@@ -984,6 +989,10 @@ static void slide_perf_helper_child(pid_t parent) {
   for (int round = 0; round < 3000; round++) {
     int ntid = 0;
     DIR *d = opendir(taskdir);
+    if (!d) {
+      /* parent (leak child) is gone: nothing left to sample */
+      _exit(0);
+    }
     if (d) {
       struct dirent *de;
       while ((de = readdir(d)) && ntid < 64) {
@@ -1101,9 +1110,10 @@ static void slide_perf_helper_child(pid_t parent) {
     /* re-scan ~every 500ms: the kernel-heavy pselect staller threads are
      * created per attempt, long after the initial enumeration — without
      * this their events never get rings and the sampler stays silent */
-    if (++scan_tick >= 25) {
+    if (++scan_tick >= 3) { /* 60ms: an entire attempt lasts ~250ms */
       scan_tick = 0;
       DIR *d = opendir(taskdir);
+      if (!d) _exit(0);
       if (d) {
         struct dirent *de;
         while ((de = readdir(d))) {
