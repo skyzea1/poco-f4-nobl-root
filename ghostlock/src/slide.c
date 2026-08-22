@@ -390,8 +390,8 @@ static void *slide_sampler_thread(void *arg __attribute__((unused))) {
   slide_sampler_log_ips();
   return NULL;
 }
- * system panics a moment later (the oracle is lost to the F2FS rollback
- * otherwise). Polls every 500us and fsyncs the log on change. */
+/* boot_id watchdog: catches the erase-write even when the system panics
+ * a moment later (the oracle is lost to the F2FS rollback otherwise). */
 static void *slide_bootid_watchdog(void *arg __attribute__((unused))) {
   char buf[64];
   char last[64] = {0};
