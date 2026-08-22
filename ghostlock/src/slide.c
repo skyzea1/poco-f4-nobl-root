@@ -330,7 +330,9 @@ static unsigned slide_sampler_records, slide_sampler_zeroips;
 static void slide_sampler_flush(void) {
   if (slide_pending_count || slide_sampler_records) {
     if (slide_sampler_records) {
-      fprintf(stdout, "slide sampler flush records=%u zero_ips=%u kips=%u\n",
+      uint64_t h = slide_walk_sampler_ring ? *(volatile uint64_t *)((char *)slide_walk_sampler_ring + 0x50) : 0;
+      fprintf(stdout, "slide sampler flush head=%llu records=%u zero_ips=%u kips=%u\n", h,
+              (unsigned long long)h,
               slide_sampler_records, slide_sampler_zeroips, slide_pending_count);
       slide_sampler_records = slide_sampler_zeroips = 0;
     }
@@ -388,22 +390,26 @@ static void slide_sampler_log_ips(void) {
 
 static int slide_open_sampler(unsigned long period, int exclude_hv,
                               int use_pid_self, int inherit) {
+  extern int slide_sampler_ip_only;
+  {
   struct perf_event_attr attr;
   memset(&attr, 0, sizeof(attr));
   attr.size = 104;
   attr.type = PERF_TYPE_HARDWARE;
   attr.config = 0; /* PERF_COUNT_HW_CPU_CYCLES */
   attr.sample_period = period;
-  attr.sample_type = (1u << 0) | (1u << 1); /* IP | TID */
+  attr.sample_type = slide_sampler_ip_only ? (1u << 0) : ((1u << 0) | (1u << 1));
   attr.exclude_user = 1;
   attr.exclude_kernel = 0;
   attr.exclude_hv = exclude_hv;
   attr.inherit = inherit;
   attr.disabled = 0;
   errno = 0;
+  }
   return (int)syscall(__NR_perf_event_open, &attr,
                       use_pid_self ? 0 : getpid(), -1, -1, 0);
 }
+int slide_sampler_ip_only = 0;
 
 /* attr-matrix probe: find a variant that actually counts, then keep it. */
 static void *slide_sampler_thread(void *arg __attribute__((unused))) {
@@ -415,6 +421,7 @@ static void *slide_sampler_thread(void *arg __attribute__((unused))) {
   }
   struct { unsigned long period; int exclude_hv; int self; int inherit; } variants[] = {
     {period, 0, 0, 0},
+    {period, 0, 0, 0}, /* same shape: ip_only toggled below on retry */
     {0, 0, 0, 0},       /* counting-only first: proves the pipe */
     {period, 0, 0, 1},
     {0, 0, 1, 0},       /* self-monitoring */
@@ -440,6 +447,14 @@ static void *slide_sampler_thread(void *arg __attribute__((unused))) {
             (unsigned long long)cnt, cnt > 100 ? "WORKING" : "dead");
     fflush(stdout); fsync(STDOUT_FILENO);
     if (cnt > 100) {
+      if (slide_walk_sampler_fd < 0 && !slide_sampler_ip_only) {
+        /* first working counting shape: try once more with IP-only
+         * samples in case TID blocks record delivery */
+        close(fd);
+        slide_sampler_ip_only = 1;
+        continue;
+      }
+      slide_sampler_ip_only = 0;
       slide_walk_sampler_fd = fd;
       if (variants[i].period == 0) {
         /* counting works: arm the sampling period via ioctl */
