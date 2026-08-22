@@ -72,6 +72,11 @@ static int slide_bp_watch(uintptr_t addr, uint64_t bp_type, unsigned len) {
   attr.exclude_hv = 1;
   errno = 0;
   int fd = (int)syscall(__NR_perf_event_open, &attr, 0, -1, -1, 0);
+  if (fd < 0) {
+    int e = errno;
+    pr_warning("slide bp open addr=%016zx type=%llu len=%u failed errno=%d\n",
+               (size_t)addr, (unsigned long long)bp_type, len, e);
+  }
   return fd;
 }
 
@@ -301,6 +306,34 @@ static void *slide_dontneed_out_page(void *arg) {
        * major fault -> F2FS read (~ms), widening the overlay window */
       (void)posix_fadvise(p->fd, 0, 0, POSIX_FADV_DONTNEED);
     }
+  }
+  return NULL;
+}
+
+/* High-frequency boot_id reader: catches the erase-write even when the
+ * system panics a moment later (the oracle is lost to the F2FS rollback
+ * otherwise). Polls every 500us and fsyncs the log on change. */
+static void *slide_bootid_watchdog(void *arg __attribute__((unused))) {
+  char buf[64];
+  char last[64] = {0};
+  int first = 1;
+  for (;;) {
+    int fd = open("/proc/sys/kernel/random/boot_id", O_RDONLY | O_CLOEXEC);
+    if (fd >= 0) {
+      ssize_t n = read(fd, buf, sizeof(buf) - 1);
+      close(fd);
+      if (n > 0) {
+        buf[n] = 0;
+        if (first || memcmp(buf, last, sizeof(last)) != 0) {
+          memcpy(last, buf, sizeof(last));
+          first = 0;
+          pr_success("slide BOOTID-WATCHDOG changed: %s", buf);
+          fflush(stdout); fflush(stderr);
+          fsync(STDOUT_FILENO); fsync(STDERR_FILENO);
+        }
+      }
+    }
+    usleep(500);
   }
   return NULL;
 }
@@ -719,6 +752,8 @@ uint64_t slide_child_leak_stext(void) {
   pthread_t waiter;
   pthread_t owner;
   pthread_t consumer;
+  pthread_t bid_wd;
+  SYSCHK(pthread_create(&bid_wd, NULL, slide_bootid_watchdog, NULL));
   SYSCHK(pthread_create(&waiter, NULL, slide_waiter_thread, NULL));
   SYSCHK(pthread_create(&owner, NULL, slide_owner_thread, NULL));
   SYSCHK(pthread_create(&consumer, NULL, slide_consumer_thread, NULL));
