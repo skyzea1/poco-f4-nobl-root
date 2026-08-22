@@ -127,3 +127,29 @@ slide + all symbols ⇒ fops chain.
 **Ops notes:** every panic may revert un-synced /data writes (F2FS
 checkpoint) — repush binary + `sync` after each reboot; adb pull needs
 MSYS_NO_PATHCONV=1 for device paths.
+
+## Session 2026-08-22 (cont.) — warm-run confirmation + infrastructure moves
+
+**Run 9 (8.2h uptime, idle):** landed on attempt 1 of 12 (vs ~50 misses on
+cold/loaded boots) — warm+idle system is the landing condition, confirmed.
+W2-anchor geometry STILL crashed inside the walk ⇒ the faulting access is
+still unidentified; line-by-line walk audit dispatched (enumerate every
+memory access vs exact forged bytes; suspects: setprio non-bail path reading
+zeroed thread_info / wrong KIMAGE sched_class constant under KASLR, augment
+callback descent into BOOT_ID child, rb container_of offset mismatch).
+
+**Infrastructure:** skyzea1 Codespace quota exhausted → dssa21 added as repo
+collaborator, gh CLI logged in (device flow, codespace scope), new Codespace
+`turbo-fishstick` (devcontainer gained sshd feature, b495524; NDK r29 via
+onCreate; `make munch` verified). Stale codespaces deleted. adb pull needs
+MSYS_NO_PATHCONV=1; after PC restarts adb may need kill-server + phone-side
+re-auth.
+
+**S2 design (source-verified, kernel/kallsyms.c:690):** /proc/kallsyms shows
+real addresses iff kptr_restrict==0 AND (perf_event_paranoid<=1 OR
+CAP_SYSLOG). Plan once S1 write is proven: flip kptr_restrict (and check
+perf_event_paranoid) via the erase-write, then read slide + all symbols
+directly — sidesteps the constant-alias-leak flaw entirely. NOTE the
+erase-write value is constrained (parent|color) — value-shaped targets need
+low-32-zero parents or a different write; verify kallsyms readability on the
+device first (may already be open).
