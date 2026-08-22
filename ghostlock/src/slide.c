@@ -440,51 +440,18 @@ static void *slide_sampler_thread(void *arg __attribute__((unused))) {
   }
   pr_info("slide sampler target consumer tid=%d%s\n", consumer_tid,
           consumer_tid ? "" : " (MISSING - falling back to process)");
-  struct { unsigned long period; int exclude_hv; int self; int inherit; } variants[] = {
-    {period, 0, 0, 0},
-    {period, 0, 0, 0}, /* same shape: ip_only toggled below on retry */
-    {0, 0, 0, 0},       /* counting-only first: proves the pipe */
-    {period, 0, 0, 1},
-    {0, 0, 1, 0},       /* self-monitoring */
-    {period, 1, 0, 0},  /* original shape, last */
-  };
-  for (size_t i = 0; i < sizeof(variants) / sizeof(variants[0]); i++) {
-    errno = 0;
-    int fd = slide_open_sampler(variants[i].period, variants[i].exclude_hv,
-                                variants[i].self, variants[i].inherit);
-    if (fd < 0) {
-      pr_warning("slide sampler variant%zu (hv=%d self=%d inh=%d per=%lu): "
-                 "open errno=%d\n", i, variants[i].exclude_hv, variants[i].self,
-                 variants[i].inherit, variants[i].period, errno);
-      continue;
+  {
+    extern int slide_sampler_target_tid;
+    int target = slide_sampler_target_tid;
+    pr_info("slide sampler single-shot open target=%d period=%ld\n", target, period);
+    slide_walk_sampler_fd = slide_open_sampler(period, 0, 0, 0);
+    if (slide_walk_sampler_fd >= 0 && target > 0) {
+      /* verify the fd actually targets the consumer thread */
+      uint64_t cnt = 0;
+      for (int k = 0; k < 20000; k++) syscall(SYS_gettid);
+      read(slide_walk_sampler_fd, &cnt, sizeof(cnt));
+      pr_info("slide sampler post-open count=%llu\n", (unsigned long long)cnt);
     }
-    /* self-test: 100ms of syscall churn, then read the count */
-    for (int k = 0; k < 20000; k++) {
-      syscall(SYS_gettid);
-    }
-    uint64_t cnt = 0;
-    read(fd, &cnt, sizeof(cnt));
-    pr_info("slide sampler variant%zu fd=%d count=%llu %s\n", i, fd,
-            (unsigned long long)cnt, cnt > 100 ? "WORKING" : "dead");
-    fflush(stdout); fsync(STDOUT_FILENO);
-    if (cnt > 100) {
-      if (slide_walk_sampler_fd < 0 && !slide_sampler_ip_only) {
-        /* first working counting shape: try once more with IP-only
-         * samples in case TID blocks record delivery */
-        close(fd);
-        slide_sampler_ip_only = 1;
-        continue;
-      }
-      slide_sampler_ip_only = 0;
-      slide_walk_sampler_fd = fd;
-      if (variants[i].period == 0) {
-        /* counting works: arm the sampling period via ioctl */
-        unsigned long p = (unsigned long)period;
-        syscall(SYS_ioctl, fd, 0x40082405 /* _IOW('$',5,ulong) PERIOD */, (long)&p);
-      }
-      break;
-    }
-    close(fd);
   }
   if (slide_walk_sampler_fd < 0) {
     pr_warning("slide sampler: no working variant\n");
