@@ -325,9 +325,17 @@ static atomic_int slide_sampler_run;
 
 static char slide_pending_kips[SAMPLER_PENDING_MAX][40];
 static int slide_pending_count;
+static unsigned slide_sampler_records, slide_sampler_zeroips;
 
 static void slide_sampler_flush(void) {
-  if (slide_pending_count) {
+  if (slide_pending_count || slide_sampler_records) {
+    if (slide_sampler_records) {
+      fprintf(stdout, "slide sampler flush records=%u zero_ips=%u kips=%u
+",
+              slide_sampler_records, slide_sampler_zeroips, slide_pending_count);
+      slide_sampler_records = slide_sampler_zeroips = 0;
+    }
+    if (slide_pending_count)
     fwrite(slide_pending_kips, 40, slide_pending_count, stdout);
     fflush(stdout); fflush(stderr);
     fsync(STDOUT_FILENO); fsync(STDERR_FILENO);
@@ -355,9 +363,11 @@ static void slide_sampler_log_ips(void) {
       break;
     }
     unsigned type = *(unsigned *)(rec + 0);
+    slide_sampler_records++;
     if (type == 9 && size >= 24) { /* PERF_RECORD_SAMPLE: ip(8) pid(4) tid(4) */
       uint64_t ip = *(uint64_t *)(rec + 8);
       int smp_tid = *(int *)(rec + 16);
+      if (ip == 0) slide_sampler_zeroips++;
       if (ip > 0xffffff8000000000) {
         /* rotating pending buffer: the LAST samples before a crash or a
          * flush are the interesting ones (the walk) */
