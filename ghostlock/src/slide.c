@@ -331,9 +331,10 @@ static void slide_sampler_flush(void) {
   if (slide_pending_count || slide_sampler_records) {
     if (slide_sampler_records) {
       uint64_t h = slide_walk_sampler_ring ? *(volatile uint64_t *)((char *)slide_walk_sampler_ring + 0x50) : 0;
-      fprintf(stdout, "slide sampler flush head=%llu records=%u zero_ips=%u kips=%u\n", h,
-              (unsigned long long)h,
-              slide_sampler_records, slide_sampler_zeroips, slide_pending_count);
+      fprintf(stdout,
+              "slide sampler flush head=%llu records=%u zero_ips=%u kips=%u\n",
+              (unsigned long long)h, slide_sampler_records,
+              slide_sampler_zeroips, slide_pending_count);
       slide_sampler_records = slide_sampler_zeroips = 0;
     }
     if (slide_pending_count)
@@ -388,10 +389,10 @@ static void slide_sampler_log_ips(void) {
   }
 }
 
+static int slide_sampler_ip_only = 0;
+
 static int slide_open_sampler(unsigned long period, int exclude_hv,
                               int use_pid_self, int inherit) {
-  extern int slide_sampler_ip_only;
-  {
   struct perf_event_attr attr;
   memset(&attr, 0, sizeof(attr));
   attr.size = 104;
@@ -405,11 +406,9 @@ static int slide_open_sampler(unsigned long period, int exclude_hv,
   attr.inherit = inherit;
   attr.disabled = 0;
   errno = 0;
-  }
   return (int)syscall(__NR_perf_event_open, &attr,
                       use_pid_self ? 0 : getpid(), -1, -1, 0);
 }
-int slide_sampler_ip_only = 0;
 
 /* attr-matrix probe: find a variant that actually counts, then keep it. */
 static void *slide_sampler_thread(void *arg __attribute__((unused))) {
