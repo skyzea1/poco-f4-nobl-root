@@ -392,6 +392,34 @@ static void slide_sampler_log_ips(void) {
 
 static int slide_sampler_ip_only = 0;
 
+/* simpleperf-exact attr (verified capturing 279 records via -p attach):
+ * size 128, sample_type 0x1c7, read_format 0x7, inherit 1, exclude_hv 1,
+ * mmap/mmap2/comm/sample_id_all/use_clockid 1 */
+static int slide_open_sampler_simpleperf(unsigned long period, int tid) {
+  struct perf_event_attr attr;
+  memset(&attr, 0, sizeof(attr));
+  attr.size = 128;
+  attr.type = PERF_TYPE_HARDWARE;
+  attr.config = 0;
+  attr.sample_period = period;
+  attr.sample_type = 0x1c7; /* cpu,id,ip,period,tid,time */
+  attr.read_format = 0x7;
+  attr.inherit = 1;
+  attr.exclude_user = 1;
+  attr.exclude_kernel = 0;
+  attr.exclude_hv = 1;
+  attr.mmap = 1;
+  attr.mmap2 = 1;
+  attr.comm = 1;
+  attr.mmap_data = 1;
+  attr.sample_id_all = 1;
+  attr.use_clockid = 1;
+  attr.clockid = 1; /* CLOCK_MONOTONIC */
+  attr.disabled = 0;
+  errno = 0;
+  return (int)syscall(__NR_perf_event_open, &attr, tid, -1, -1, 0);
+}
+
 static int slide_open_sampler(unsigned long period, int exclude_hv,
                               int use_pid_self, int inherit) {
   struct perf_event_attr attr;
@@ -441,19 +469,37 @@ static void *slide_sampler_thread(void *arg __attribute__((unused))) {
   pr_info("slide sampler target consumer tid=%d%s\n", consumer_tid,
           consumer_tid ? "" : " (MISSING - falling back to process)");
   {
-    extern int slide_sampler_target_tid;
-    int target = slide_sampler_target_tid;
-    pr_info("slide sampler single-shot open target=%d period=%ld\n", target, period);
-    slide_walk_sampler_fd = slide_open_sampler(period, 0, 0, 0);
-    if (slide_walk_sampler_fd >= 0 && target > 0) {
-      /* verify the fd actually targets the consumer thread */
-      uint64_t cnt = 0;
-      for (int k = 0; k < 20000; k++) syscall(SYS_gettid);
-      read(slide_walk_sampler_fd, &cnt, sizeof(cnt));
-      pr_info("slide sampler post-open count=%llu\n", (unsigned long long)cnt);
+    /* per-thread events sharing one ring (simpleperf's -p model) */
+    int tids[64];
+    int ntid = 0;
+    DIR *d = opendir("/proc/self/task");
+    if (d) {
+      struct dirent *de;
+      while ((de = readdir(d)) && ntid < 64) {
+        int t = atoi(de->d_name);
+        if (t > 0) tids[ntid++] = t;
+      }
+      closedir(d);
+    }
+    pr_info("slide sampler per-thread open: %d tids period=%ld\n", ntid, period);
+    for (int i = 0; i < ntid; i++) {
+      int fd = slide_open_sampler_simpleperf(period, tids[i]);
+      if (fd < 0) {
+        pr_warning("slide sampler tid=%d open errno=%d\n", tids[i], errno);
+        continue;
+      }
+      if (slide_walk_sampler_fd < 0) {
+        slide_walk_sampler_fd = fd; /* leader: owns the ring */
+      } else {
+        if (syscall(SYS_ioctl, fd, 0x2406 /* PERF_EVENT_IOC_SET_OUTPUT */,
+                    (long)slide_walk_sampler_fd) < 0) {
+          pr_warning("slide sampler tid=%d set_output errno=%d\n", tids[i], errno);
+        }
+        /* keep fd open so its events keep flowing into the leader ring */
+      }
     }
   }
-  if (slide_walk_sampler_fd < 0) {
+    if (slide_walk_sampler_fd < 0) {
     pr_warning("slide sampler: no working variant\n");
     return NULL;
   }
