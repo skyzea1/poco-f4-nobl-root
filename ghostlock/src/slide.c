@@ -407,7 +407,9 @@ static int slide_open_sampler_simpleperf(unsigned long period, int tid) {
   attr.sample_period = period;
   attr.sample_type = 0x1c7; /* cpu,id,ip,period,tid,time */
   attr.read_format = 0x7;
-  attr.inherit = 1;
+  /* inherit=1 forbids mmap on per-task events (events/core.c:5792 — the
+   * EINVAL on all our rings); we enumerate threads explicitly instead */
+  attr.inherit = 0;
   attr.exclude_user = 1;
   attr.exclude_kernel = 0;
   attr.exclude_hv = 1;
