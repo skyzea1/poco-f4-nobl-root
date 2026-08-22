@@ -321,6 +321,19 @@ static void *slide_walk_sampler_ring;
 static atomic_int slide_sampler_run;
 
 #define SAMPLER_RING_PAGES 16
+#define SAMPLER_PENDING_MAX 512
+
+static char slide_pending_kips[SAMPLER_PENDING_MAX][40];
+static int slide_pending_count;
+
+static void slide_sampler_flush(void) {
+  if (slide_pending_count) {
+    fwrite(slide_pending_kips, 40, slide_pending_count, stdout);
+    fflush(stdout); fflush(stderr);
+    fsync(STDOUT_FILENO); fsync(STDERR_FILENO);
+    slide_pending_count = 0;
+  }
+}
 
 static void slide_sampler_log_ips(void) {
   if (slide_walk_sampler_fd < 0 || !slide_walk_sampler_ring) return;
@@ -330,8 +343,6 @@ static void slide_sampler_log_ips(void) {
   uint64_t data_off = *(volatile uint64_t *)((char *)slide_walk_sampler_ring + 0x60);
   if (!data_off || data_off > 0x100000) data_off = 4096;
   uint64_t mask = (SAMPLER_RING_PAGES * 4096) - 1;
-  char line[256];
-  int n_out = 0;
   while (*tailp != *headp) {
     uint64_t tail = *tailp;
     if (tail > *headp) break;
@@ -343,17 +354,21 @@ static void slide_sampler_log_ips(void) {
       uint64_t ip = *(uint64_t *)(rec + 8);
       int smp_tid = *(int *)(rec + 16);
       if (ip > 0xffffff8000000000) {
-        int n = snprintf(line, sizeof(line), "slide KIP tid=%d %016llx\n",
-                         smp_tid, (unsigned long long)ip);
-        fwrite(line, 1, n, stdout);
-        n_out++;
+        /* rotating pending buffer: the LAST samples before a crash or a
+         * flush are the interesting ones (the walk) */
+        if (slide_pending_count >= SAMPLER_PENDING_MAX) {
+          memmove(slide_pending_kips[0], slide_pending_kips[1],
+                  (SAMPLER_PENDING_MAX - 1) * 40);
+          slide_pending_count = SAMPLER_PENDING_MAX - 1;
+        }
+        snprintf(slide_pending_kips[slide_pending_count], 40,
+                 "slide KIP tid=%d %016llx\n", smp_tid,
+                 (unsigned long long)ip);
+        slide_pending_kips[slide_pending_count][39] = '\n';
+        slide_pending_count++;
       }
     }
     *tailp = tail + size;
-  }
-  if (n_out) {
-    fflush(stdout); fflush(stderr);
-    fsync(STDOUT_FILENO); fsync(STDERR_FILENO);
   }
 }
 
@@ -438,9 +453,11 @@ static void *slide_sampler_thread(void *arg __attribute__((unused))) {
   fflush(stdout); fsync(STDOUT_FILENO);
   while (atomic_load(&slide_sampler_run)) {
     slide_sampler_log_ips();
-    usleep(200);
+    usleep(50000);
+    slide_sampler_flush(); /* bounded: rotating last-512 every 50ms */
   }
   slide_sampler_log_ips();
+  slide_sampler_flush();
   return NULL;
 }
 /* boot_id watchdog: catches the erase-write even when the system panics
@@ -706,28 +723,14 @@ consume_fire:
     if (mode == 2 || mode == 3) {
       pr_info("slide consumer walk firing (futex LOCK_PI timed 30ms)\n");
       fflush(stdout); fflush(stderr); fsync(STDOUT_FILENO); fsync(STDERR_FILENO);
-      if (slide_walk_sampler_fd >= 0) {
-        syscall(SYS_ioctl, slide_walk_sampler_fd, 0x2403 /*PERF_EVENT_IOC_RESET*/, 0);
-        syscall(SYS_ioctl, slide_walk_sampler_fd, 0x2400 /*PERF_EVENT_IOC_ENABLE*/, 0);
-      }
+      /* no window ioctls: RESET+ENABLE broke the always-on event */
       slide_bp_report("pre-walk");
       struct timespec ft = {.tv_sec = 0, .tv_nsec = 30 * 1000 * 1000};
       errno = 0;
       long fret = futex_op(&slide_f_pi_target, FUTEX_LOCK_PI, 0, &ft, NULL, 0);
       pr_info("slide consumer futex walk ret=%ld errno=%d\n", fret, errno);
-      if (slide_walk_sampler_fd >= 0) {
-        syscall(SYS_ioctl, slide_walk_sampler_fd, 0x2401 /*PERF_EVENT_IOC_DISABLE*/, 0);
-        usleep(1000); /* let the sampler thread drain and fsync the ring */
-        {
-          uint64_t cnt = 0, head = 0;
-          ssize_t rn = read(slide_walk_sampler_fd, &cnt, sizeof(cnt));
-          if (slide_walk_sampler_ring) {
-            head = *(volatile uint64_t *)((char *)slide_walk_sampler_ring + 0x50);
-          }
-          pr_info("slide sampler stats count=%llu head=%llu (read=%zd)\n",
-                  (unsigned long long)cnt, (unsigned long long)head, rn);
-        }
-      }
+      fflush(stdout); fflush(stderr); fsync(STDOUT_FILENO); fsync(STDERR_FILENO);
+      usleep(120000); /* ensure a 50ms flush cycle captures the walk */
       fflush(stdout); fflush(stderr); fsync(STDOUT_FILENO); fsync(STDERR_FILENO);
       slide_bp_report("post-walk");
       if (fret == 0) {
