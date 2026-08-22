@@ -317,8 +317,10 @@ static void *slide_dontneed_out_page(void *arg) {
  * INSIDE the microseconds-long chainwalk. Samples are fsync'd to the log
  * as they arrive, surviving the panic that follows a crash (simpleperf's
  * userspace buffering does not). */
-static int slide_walk_sampler_fd = -1;
-static void *slide_walk_sampler_ring;
+#define SAMPLER_MAX_RINGS 8
+static int slide_sampler_fds[SAMPLER_MAX_RINGS];
+static void *slide_sampler_rings[SAMPLER_MAX_RINGS];
+static int slide_sampler_nrings;
 static atomic_int slide_sampler_run;
 
 #define SAMPLER_RING_PAGES 16
@@ -331,7 +333,7 @@ static unsigned slide_sampler_records, slide_sampler_zeroips;
 static void slide_sampler_flush(void) {
   if (slide_pending_count || slide_sampler_records) {
     if (slide_sampler_records) {
-      uint64_t h = slide_walk_sampler_ring ? *(volatile uint64_t *)((char *)slide_walk_sampler_ring + 0x50) : 0;
+      uint64_t h = (slide_sampler_nrings && slide_sampler_rings[0]) ? *(volatile uint64_t *)((char *)slide_sampler_rings[0] + 0x50) : 0;
       fprintf(stdout,
               "slide sampler flush head=%llu records=%u zero_ips=%u kips=%u\n",
               (unsigned long long)h, slide_sampler_records,
