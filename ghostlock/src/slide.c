@@ -62,7 +62,7 @@ int slide_paint_links(void) {
 static int slide_bp_watch(uintptr_t addr, uint64_t bp_type, unsigned len) {
   struct perf_event_attr attr;
   memset(&attr, 0, sizeof(attr));
-  attr.size = sizeof(attr);
+  attr.size = 104; /* PERF_ATTR_SIZE_VER4: NDK header is newer than 4.19 */
   attr.type = PERF_TYPE_BREAKPOINT;
   attr.bp_type = bp_type;
   attr.bp_addr = (uint64_t)addr;
