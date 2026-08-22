@@ -73,7 +73,12 @@ int slide_pselect_words_per_set(void) {
 }
 
 int slide_pselect_global_word(int waiter_word) {
-  return SLIDE_PSELECT_WORD_SHIFT + waiter_word;
+  static int shift = -1;
+  if (shift < 0) {
+    const char *v = getenv("SLIDE_WORD_SHIFT");
+    shift = (v && *v) ? atoi(v) : SLIDE_PSELECT_WORD_SHIFT;
+  }
+  return shift + waiter_word;
 }
 
 int slide_pselect_put_global_word(
