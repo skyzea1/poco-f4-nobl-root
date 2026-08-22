@@ -483,7 +483,7 @@ static void *slide_sampler_thread(void *arg __attribute__((unused))) {
       void *rg = mmap(NULL, (1 + SAMPLER_RING_PAGES) * 4096,
                       PROT_READ | PROT_WRITE, MAP_SHARED, fd, 0);
       if (rg == MAP_FAILED) {
-        pr_warning("slide sampler tid=%d mmap errno=%d" + bs + "n", tids[i], errno);
+        pr_warning("slide sampler tid=%d mmap errno=%d\n", tids[i], errno);
         close(fd);
         continue;
       }
