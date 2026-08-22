@@ -153,3 +153,38 @@ directly — sidesteps the constant-alias-leak flaw entirely. NOTE the
 erase-write value is constrained (parent|color) — value-shaped targets need
 low-32-zero parents or a different write; verify kallsyms readability on the
 device first (may already be open).
+
+## Session 2026-08-22 (cont.2) — perf-based slide leak + bp oracle + k40 reference
+
+**KASLR slide SOLVED via perf:** `perf_event_paranoid=-1` on HyperOS grants
+kernel-space sampling to shell. `simpleperf record -e cpu-cycles:k` yields
+live kernel IPs; fingerprinted against firmware/shipped.elf (135k symbols,
+vmlinux-to-elf) the slide is unambiguous — the correct 2MB candidate puts
+every hot cluster at function-entry residuals (e.g. `_raw_spin_unlock+0x38`,
+`__pi_memcpy+0x0`), wrong candidates land in dense tails. Cross-boot
+invariant trick: the same hot function's image offset is constant, so
+`slide_new = r_new(top_cluster) − off_const` — one subtraction per boot.
+Feed via `KASLR_SLIDE=0x...` env; `kaslr_base` seeds all text_addr() paints
+(sched_class etc.). Slides observed: 0x2385400000, 0x267b400000 (per-boot).
+
+**Crash elimination cascade (landed attempts crash inside the walk):**
+- usage@0x68 refcount theory eliminated (was already painted correctly —
+  the stale src/target.h is dead code, munch header effective).
+- pi-offset dual-set (0x8b4/0x870 bases) — still crashed.
+- SLIDE_WORD_SHIFT 15 vs 16 — both crash on landing ⇒ geometry or landing
+  itself wrong.
+- **Perf hw-breakpoint oracle added**: watchpoints on fake W0's prio field
+  (fires iff the walk's tree comparator dereferences OUR node = payload
+  landed) and on the boot_id buffer (fires iff the erase-write primitive
+  executed). Observable in userspace regardless of walk survival; misses
+  cost nothing. bp_type raw constants (NDK header lacks hw_breakpoint.h).
+
+**Reference repos (from CVE-2026-43499-links.md, user-maintained):**
+- yijiacloud/ghostlock-cve-2026-43499-4.19-k40 — K40/alioth SM8250,
+  4.19.157-perf: closest SoC/kernel twin to munch; geometry diff in
+  progress.
+- Cxyofficial/k50g-pocof4gt-cve-2026-43499-test — live test logs.
+- skyzea1/poco-f4-nobl-root remains the only munch effort (links file
+  status snapshot 2026-08-22).
+
+**Codespace:** turbo-fishstick (dssa21 account, sshd feature b495524).
