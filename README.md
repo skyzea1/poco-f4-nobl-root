@@ -188,3 +188,34 @@ Feed via `KASLR_SLIDE=0x...` env; `kaslr_base` seeds all text_addr() paints
   status snapshot 2026-08-22).
 
 **Codespace:** turbo-fishstick (dssa21 account, sshd feature b495524).
+
+## Session 2026-08-22 (cont.3) — k40-shape results & instruments
+
+**k40 design adopted (SLIDE_SHAPE=k40):** leak write = [7] rb_erase of the
+PAINTED stale waiter's own tree links (parent / left=BOOT_ID), fake_lock
+empty + no owner — no fake_task descent at all. Findings on munch:
+- LOGGERS parent: fired write crashed instantly ⇒ LOGGERS+8 collateral not
+  inert on munch (offset was analogy-derived).
+- own-page scratch parent: ALSO crashed first walk — but with the boot_id
+  watchdog thread active, LATER runs survived all attempts cleanly ⇒ the
+  crash is a TIMING RACE, not deterministic geometry; walk can complete.
+- boot_id watchdog thread (500us poll + fsync) works — catches writes
+  inside the crash window.
+- perf hw-breakpoint oracle: perf_event_open EINVAL even with attr.size
+  capped at VER4 — arm64 4.19 bp constraints; needs attr/bp_type
+  iteration (RW type, len 4, sample_period).
+- No write fired in surviving runs yet: walk returning 110 cleanly means
+  iteration-2 exits before [7] on those attempts (pi_waiters/top_waiter
+  state race) — next: instrument to distinguish "reached fake_lock" vs
+  "early exit", then re-arm the write only when reached.
+
+**QEMU forensics dead:** munch kernel lacks PL011 (CONFIG_SERIAL_AMBA_PL011
+not set) — cannot console on -M virt.
+
+**Current active hypothesis:** the walk's iteration-2 entry gate
+(task_has_pi_waiters(T) / top_waiter equality) races with the EDEADLK
+rollback state; when the gate blocks, no write; when it passes with
+certain timing, [7] erase runs and something in it races-crashes. Next
+session: (1) fix bp EINVAL (bp_type RW/len4/period), (2) use lock_root
+watch to bin attempts into reached/early-exit, (3) sweep consumer timing
+(SLIDE_CONSUME_USEC/SETTLE) against the binned outcomes.
