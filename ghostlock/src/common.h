@@ -208,6 +208,7 @@ struct user_pipe_buffer {
 extern pid_t pipe_prepare_child;
 extern uintptr_t page_base;
 extern uintptr_t fake_lock;
+extern uintptr_t slide_w2_pi;
 extern uintptr_t fake_w0;
 extern uintptr_t fake_task;
 extern uintptr_t fake_parent;
