@@ -115,6 +115,7 @@ static atomic_int slide_waiter_waiting;
 static atomic_int slide_owner_started;
 static atomic_int slide_route_done;
 static atomic_int slide_waiter_tid;
+static atomic_int slide_consumer_tid_val;
 static atomic_int slide_consume_calls;
 static atomic_int slide_consume_go;
 static atomic_int slide_consume_seen;
@@ -406,9 +407,17 @@ static int slide_open_sampler(unsigned long period, int exclude_hv,
   attr.inherit = inherit;
   attr.disabled = 0;
   errno = 0;
+  {
+    extern int slide_sampler_target_tid;
+    int target = slide_sampler_target_tid;
+    if (!use_pid_self && target > 0) {
+      return (int)syscall(__NR_perf_event_open, &attr, target, -1, -1, 0);
+    }
+  }
   return (int)syscall(__NR_perf_event_open, &attr,
                       use_pid_self ? 0 : getpid(), -1, -1, 0);
 }
+int slide_sampler_target_tid = 0;
 
 /* attr-matrix probe: find a variant that actually counts, then keep it. */
 static void *slide_sampler_thread(void *arg __attribute__((unused))) {
@@ -418,6 +427,20 @@ static void *slide_sampler_thread(void *arg __attribute__((unused))) {
     period = (v && *v) ? atol(v) : 5000;
     if (period < 100) period = 100;
   }
+  /* wait for the consumer thread: perf_event_open(pid=X) attaches to
+   * THREAD X, not the process — pid=getpid() monitored the sleeping main
+   * thread while the walk runs on the consumer's tid */
+  int consumer_tid = 0;
+  for (int i = 0; i < 3000 && !(consumer_tid = atomic_load(&slide_consumer_tid_val)); i++) {
+    usleep(1000);
+  }
+  {
+    extern int slide_sampler_target_tid;
+    slide_sampler_target_tid = consumer_tid;
+  }
+  pr_info("slide sampler target consumer tid=%d%s
+", consumer_tid,
+          consumer_tid ? "" : " (MISSING - falling back to process)");
   struct { unsigned long period; int exclude_hv; int self; int inherit; } variants[] = {
     {period, 0, 0, 0},
     {period, 0, 0, 0}, /* same shape: ip_only toggled below on retry */
@@ -654,6 +677,7 @@ void slide_pselect_stack_copy(void) {
 }
 
 void *slide_consumer_thread(void *arg __attribute__((unused))) {
+  atomic_store(&slide_consumer_tid_val, (int)syscall(SYS_gettid));
   disable_rseq_for_thread();
   pin_to_core(CONSUMER_CORE);
 
