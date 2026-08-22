@@ -5,6 +5,9 @@
   "features": {
     "ghcr.io/devcontainers/features/common-utils:2": {
       "installZsh": false
+    },
+    "ghcr.io/devcontainers/features/sshd:1": {
+      "version": "latest"
     }
   },
   "customizations": {
