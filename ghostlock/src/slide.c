@@ -380,10 +380,11 @@ static void *slide_sampler_thread(void *arg __attribute__((unused))) {
   attr.disabled = 0; /* always-on: the ioctl enable path silently failed */
   attr.exclude_hv = 1;
   errno = 0;
-  /* pid = process (NOT 0: that samples only this thread — the bug that
-   * produced self-referential fsync samples); cpu = -1 = all CPUs */
+  /* per-task PMU events count zero on this kernel/SELinux (per-cpu
+   * system-wide works — simpleperf's model); the consumer is pinned to
+   * CONSUMER_CORE, so one per-cpu event there sees the walk. */
   slide_walk_sampler_fd = (int)syscall(__NR_perf_event_open, &attr,
-                                       getpid(), -1, -1, 0);
+                                       -1, CONSUMER_CORE, -1, 0);
   if (slide_walk_sampler_fd < 0) {
     pr_warning("slide sampler perf_event_open errno=%d\n", errno);
     return NULL;
