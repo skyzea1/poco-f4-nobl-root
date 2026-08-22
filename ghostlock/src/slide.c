@@ -311,7 +311,85 @@ static void *slide_dontneed_out_page(void *arg) {
   return NULL;
 }
 
-/* High-frequency boot_id reader: catches the erase-write even when the
+/* In-process perf sampler: cpu-cycles (kernel-only) with a small overflow
+ * period, armed only for the 30ms walk window — captures several samples
+ * INSIDE the microseconds-long chainwalk. Samples are fsync'd to the log
+ * as they arrive, surviving the panic that follows a crash (simpleperf's
+ * userspace buffering does not). */
+static int slide_walk_sampler_fd = -1;
+static void *slide_walk_sampler_ring;
+static atomic_int slide_sampler_run;
+
+#define SAMPLER_RING_PAGES 16
+
+static void slide_sampler_log_ips(void) {
+  if (slide_walk_sampler_fd < 0 || !slide_walk_sampler_ring) return;
+  volatile struct { uint64_t tail, head; } *meta = slide_walk_sampler_ring;
+  uint64_t mask = (SAMPLER_RING_PAGES * 4096) - 1;
+  char line[256];
+  int n_out = 0;
+  while (meta->tail != meta->head) {
+    uint64_t tail = meta->tail;
+    if (tail > meta->head) break;
+    const unsigned char *rec = (unsigned char *)slide_walk_sampler_ring + 4096 + (tail & mask);
+    unsigned size = *(unsigned short *)(rec + 6);
+    if (size < 8) break;
+    unsigned type = *(unsigned *)(rec + 0);
+    if (type == 9 && size >= 16) { /* PERF_RECORD_SAMPLE, ip first (IP-only sample_type) */
+      uint64_t ip = *(uint64_t *)(rec + 8);
+      if (ip > 0xffffff8000000000) {
+        int n = snprintf(line, sizeof(line), "slide KIP %016llx\n",
+                         (unsigned long long)ip);
+        fwrite(line, 1, n, stdout);
+        n_out++;
+      }
+    }
+    meta->tail = tail + size;
+  }
+  if (n_out) {
+    fflush(stdout); fflush(stderr);
+    fsync(STDOUT_FILENO); fsync(STDERR_FILENO);
+  }
+}
+
+static void *slide_sampler_thread(void *arg __attribute__((unused))) {
+  struct perf_event_attr attr;
+  memset(&attr, 0, sizeof(attr));
+  attr.size = 104;
+  attr.type = PERF_TYPE_HARDWARE;
+  attr.config = 0; /* PERF_COUNT_HW_CPU_CYCLES */
+  attr.sample_period = 5000;
+  attr.sample_type = 1u << 0; /* PERF_SAMPLE_IP */
+  attr.exclude_user = 1;
+  attr.exclude_kernel = 0;
+  attr.disabled = 1;
+  attr.exclude_hv = 1;
+  errno = 0;
+  slide_walk_sampler_fd = (int)syscall(__NR_perf_event_open, &attr,
+                                       0, /* current pid: the consumer thread's process */
+                                       -1, -1, 0);
+  if (slide_walk_sampler_fd < 0) {
+    pr_warning("slide sampler perf_event_open errno=%d\n", errno);
+    return NULL;
+  }
+  slide_walk_sampler_ring = mmap(NULL, (1 + SAMPLER_RING_PAGES) * 4096,
+                                 PROT_READ | PROT_WRITE, MAP_SHARED,
+                                 slide_walk_sampler_fd, 0);
+  if (slide_walk_sampler_ring == MAP_FAILED) {
+    pr_warning("slide sampler mmap errno=%d\n", errno);
+    close(slide_walk_sampler_fd);
+    slide_walk_sampler_fd = -1;
+    return NULL;
+  }
+  pr_info("slide sampler ready fd=%d\n", slide_walk_sampler_fd);
+  fflush(stdout); fsync(STDOUT_FILENO);
+  while (atomic_load(&slide_sampler_run)) {
+    slide_sampler_log_ips();
+    usleep(200);
+  }
+  slide_sampler_log_ips();
+  return NULL;
+}
  * system panics a moment later (the oracle is lost to the F2FS rollback
  * otherwise). Polls every 500us and fsyncs the log on change. */
 static void *slide_bootid_watchdog(void *arg __attribute__((unused))) {
@@ -569,11 +647,19 @@ consume_fire:
     if (mode == 2 || mode == 3) {
       pr_info("slide consumer walk firing (futex LOCK_PI timed 30ms)\n");
       fflush(stdout); fflush(stderr); fsync(STDOUT_FILENO); fsync(STDERR_FILENO);
+      if (slide_walk_sampler_fd >= 0) {
+        syscall(SYS_ioctl, slide_walk_sampler_fd, 0x2403 /*PERF_EVENT_IOC_RESET*/, 0);
+        syscall(SYS_ioctl, slide_walk_sampler_fd, 0x2400 /*PERF_EVENT_IOC_ENABLE*/, 0);
+      }
       slide_bp_report("pre-walk");
       struct timespec ft = {.tv_sec = 0, .tv_nsec = 30 * 1000 * 1000};
       errno = 0;
       long fret = futex_op(&slide_f_pi_target, FUTEX_LOCK_PI, 0, &ft, NULL, 0);
       pr_info("slide consumer futex walk ret=%ld errno=%d\n", fret, errno);
+      if (slide_walk_sampler_fd >= 0) {
+        syscall(SYS_ioctl, slide_walk_sampler_fd, 0x2401 /*PERF_EVENT_IOC_DISABLE*/, 0);
+      }
+      usleep(1000); /* let the sampler thread drain and fsync the ring */
       fflush(stdout); fflush(stderr); fsync(STDOUT_FILENO); fsync(STDERR_FILENO);
       slide_bp_report("post-walk");
       if (fret == 0) {
@@ -754,7 +840,10 @@ uint64_t slide_child_leak_stext(void) {
   pthread_t owner;
   pthread_t consumer;
   pthread_t bid_wd;
+  pthread_t sampler;
+  atomic_store(&slide_sampler_run, 1);
   SYSCHK(pthread_create(&bid_wd, NULL, slide_bootid_watchdog, NULL));
+  SYSCHK(pthread_create(&sampler, NULL, slide_sampler_thread, NULL));
   SYSCHK(pthread_create(&waiter, NULL, slide_waiter_thread, NULL));
   SYSCHK(pthread_create(&owner, NULL, slide_owner_thread, NULL));
   SYSCHK(pthread_create(&consumer, NULL, slide_consumer_thread, NULL));
