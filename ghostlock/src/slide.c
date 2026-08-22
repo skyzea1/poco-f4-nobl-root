@@ -420,7 +420,23 @@ static int slide_open_sampler_simpleperf(unsigned long period, int tid) {
   attr.clockid = 1; /* CLOCK_MONOTONIC */
   attr.disabled = 0;
   errno = 0;
-  return (int)syscall(__NR_perf_event_open, &attr, tid, -1, -1, 0);
+  {
+    int fd = (int)syscall(__NR_perf_event_open, &attr, tid, -1, -1, 0);
+    if (fd >= 0) return fd;
+    int e1 = errno;
+    /* size fallbacks: 4.19 arm64 may reject >112 */
+    attr.size = 112;
+    errno = 0;
+    fd = (int)syscall(__NR_perf_event_open, &attr, tid, -1, -1, 0);
+    if (fd >= 0) return fd;
+    int e2 = errno;
+    attr.size = 104;
+    errno = 0;
+    fd = (int)syscall(__NR_perf_event_open, &attr, tid, -1, -1, 0);
+    if (fd >= 0) return fd;
+    pr_warning("slide sampler tid=%d open 128/112/104 -> %d/%d/%d" + bs + "n", tid, e1, e2, errno);
+    return -1;
+  }
 }
 
 int slide_sampler_target_tid = 0;
