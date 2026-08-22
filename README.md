@@ -370,3 +370,24 @@ Source-verified breakthroughs this stretch:
   still works — next experiment: capture simpleperf's actual syscalls
   (its verbose/dump modes or a syscall tracer) during an attach and diff
   against ours — the delta is now guaranteed small and mechanical.
+
+## Session 2026-08-22 (final-final) — sampler matrix complete
+
+Every delivery model now tested, with the attr fully mirrored from a
+captured working simpleperf attach (size fallbacks 128/112/104,
+sample_type 0x1c7, read_format 0x7, hv, mmap/comm/sample_id_all/
+use_clockid, inherit=0, post-mmap ENABLE, period 20000):
+- per-task single event, self ring: counts, no records
+- per-thread enumerated events, self rings: armed, no records
+- consumer self-open (pid=0 own ctx): armed, no records
+- cross-process helper child owning rings on parent threads (simpleperf's
+  exact topology): 6 rings armed, no records
+- per-cpu system-wide: EPERM (shell)
+- simpleperf -p attach on the same process: 279 records (works)
+The residual delta is below observable surface (needs ftrace/kprobe-level
+tracing, unavailable to shell). Next-session alternatives: (a) aosp
+simpleperf source diff of its EventSelectionThread attach path vs ours,
+(b) /proc/<tid>/syscall PC polling as a cheap one-sample tracer for the
+blocked/hanging consumer (shows the futex-wait PC; a spinning walk would
+show the spin-loop address), (c) accept instrument limits and return to
+geometry sweeps with the watchdog as the only oracle.
