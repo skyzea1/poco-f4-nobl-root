@@ -91,8 +91,8 @@ void slide_bp_report(const char *tag) {
       pr_warning("slide bp: no fake_w0 yet\n");
       return;
     }
-    w0_fd = slide_bp_watch(fake_w0 + FAKE_WAITER_PRIO_OFF, PERF_SAMPLE_READ, 4);
-    bootid_fd = slide_bp_watch(SLIDE_RANDOM_BOOT_ID_DATA, PERF_SAMPLE_WRITE, 8);
+    w0_fd = slide_bp_watch(fake_w0 + FAKE_WAITER_PRIO_OFF, 2 /* BP_TYPE_READ */, 4);
+    bootid_fd = slide_bp_watch(SLIDE_RANDOM_BOOT_ID_DATA, 1 /* BP_TYPE_WRITE */, 8);
     pr_info("slide bp armed: w0(%016zx) fd=%d bootid fd=%d\n",
             (size_t)(fake_w0 + FAKE_WAITER_PRIO_OFF), w0_fd, bootid_fd);
   }
