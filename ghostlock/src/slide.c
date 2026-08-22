@@ -348,7 +348,12 @@ static void slide_sampler_log_ips(void) {
     if (tail > *headp) break;
     const unsigned char *rec = (unsigned char *)slide_walk_sampler_ring + data_off + (tail & mask);
     unsigned size = *(unsigned short *)(rec + 6);
-    if (size < 8 || (tail & mask) + size > (SAMPLER_RING_PAGES * 4096)) break;
+    if (size < 8 || (tail & mask) + size > (SAMPLER_RING_PAGES * 4096)) {
+      /* ring overflow corruption: resync to newest (we only keep the
+       * rotating last-512 anyway) instead of staying stuck behind it */
+      *tailp = *headp;
+      break;
+    }
     unsigned type = *(unsigned *)(rec + 0);
     if (type == 9 && size >= 24) { /* PERF_RECORD_SAMPLE: ip(8) pid(4) tid(4) */
       uint64_t ip = *(uint64_t *)(rec + 8);
@@ -453,7 +458,7 @@ static void *slide_sampler_thread(void *arg __attribute__((unused))) {
   fflush(stdout); fsync(STDOUT_FILENO);
   while (atomic_load(&slide_sampler_run)) {
     slide_sampler_log_ips();
-    usleep(50000);
+    usleep(10000);
     slide_sampler_flush(); /* bounded: rotating last-512 every 50ms */
   }
   slide_sampler_log_ips();
