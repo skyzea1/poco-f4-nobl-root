@@ -1009,6 +1009,51 @@ static void slide_perf_helper_child(pid_t parent) {
     }
     usleep(1000);
   }
+  /* ALSO open per-cpu system-wide events (pid=-1, cpu=0..7) with the
+   * simpleperf attr — its attach showed 8 event ids = 8 CPUs */
+  {
+    struct { int cpu; int fd; void *rg; } cpus[8];
+    int ncpu = 0;
+    for (int cpu = 0; cpu < 8 && ncpu < 8; cpu++) {
+      struct perf_event_attr attr;
+      memset(&attr, 0, sizeof(attr));
+      attr.size = 112;
+      attr.type = PERF_TYPE_HARDWARE;
+      attr.config = 0;
+      attr.sample_period = (unsigned long)period;
+      attr.sample_type = 0x1c7;
+      attr.read_format = 0x7;
+      attr.inherit = 0;
+      attr.exclude_user = 1;
+      attr.exclude_kernel = 0;
+      attr.exclude_hv = 1;
+      attr.mmap = 1; attr.mmap2 = 1; attr.comm = 1; attr.mmap_data = 1;
+      attr.sample_id_all = 1;
+      attr.use_clockid = 1; attr.clockid = 1;
+      attr.disabled = 0;
+      errno = 0;
+      int fd = (int)syscall(__NR_perf_event_open, &attr, -1, cpu, -1, 0);
+      if (fd < 0) {
+        pr_warning("slide perf-helper cpu%d open errno=%d\n", cpu, errno);
+        continue;
+      }
+      void *rg = mmap(NULL, (1 + SAMPLER_RING_PAGES) * 4096,
+                      PROT_READ | PROT_WRITE, MAP_SHARED, fd, 0);
+      if (rg == MAP_FAILED) {
+        pr_warning("slide perf-helper cpu%d mmap errno=%d\n", cpu, errno);
+        close(fd);
+        continue;
+      }
+      syscall(SYS_ioctl, fd, 0x2400);
+      if (nrings < 8) {
+        fds[nrings] = fd;
+        rings[nrings] = rg;
+        nrings++;
+        ncpu++;
+      }
+    }
+    pr_info("slide perf-helper per-cpu armed=%d\n", ncpu);
+  }
   pr_info("slide perf-helper rings=%d parent=%d\n", nrings, (int)parent);
   fflush(stdout); fsync(STDOUT_FILENO);
   char line[64];
