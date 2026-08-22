@@ -298,3 +298,26 @@ Below is every resource this project actually used or tested, from the beginning
 - Google platform-tools + usb_driver_r13 — adb/fastboot
 - GitHub Codespaces + Actions — all builds (cloud-only rule)
 - pyfb.py (in-house, libusb1/python) — fastboot client bypassing Google's blind fastboot.exe
+
+## Session 2026-08-22 (cont.4) — KIP sampler: panic-proof kernel forensics
+
+**In-process perf walk sampler** (the breakthrough instrument): perf_event_open
+cpu-cycles, kernel-only, pid-scoped, 5000-cycle overflow period, armed only for
+the 30ms futex window; mmap ring drained by a thread that fsyncs every sample
+line to the log (`slide KIP <addr>`). Verified across two real crashes: 190/290
+kernel IPs survived each panic (simpleperf's userspace buffering loses
+everything — verified 133KB of zeros). Offline mapping (kip_map.py vs
+shipped.elf + slide self-calibration) resolved run 1's tail to
+f2fs_fsync_node_pages/radix_tree_next_chunk/find_get_pages_range_tag — led to
+the F2FS-stall-competition theory (memfd stall now default; crashes persist,
+so it was likely background activity, not the death site — the µs-long walk
+gets ~2 samples at this period and wasn't captured).
+
+**Watchpoints ruled out**: CONFIG_HW_BREAKPOINT not set (only the HAVE_ hook) —
+perf breakpoints structurally unavailable. QEMU ruled out (no PL011). Static
+RELA anchor scan ruled out (reconstructed ELF lacks findable reloc table).
+
+**Next session plan**: dense-window KIP sampling (period 500–1000, retry loop
+until a walk is captured), slide self-calibration from dense samples, symbol
+map the walk path itself → finally see exactly where iteration-2 turns around
+or dies. All machinery is in place and committed.
