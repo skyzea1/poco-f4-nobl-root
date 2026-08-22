@@ -434,7 +434,7 @@ static int slide_open_sampler_simpleperf(unsigned long period, int tid) {
     errno = 0;
     fd = (int)syscall(__NR_perf_event_open, &attr, tid, -1, -1, 0);
     if (fd >= 0) return fd;
-    pr_warning("slide sampler tid=%d open 128/112/104 -> %d/%d/%d" + bs + "n", tid, e1, e2, errno);
+    pr_warning("slide sampler tid=%d open 128/112/104 -> %d/%d/%d\n", tid, e1, e2, errno);
     return -1;
   }
 }
