@@ -321,3 +321,20 @@ RELA anchor scan ruled out (reconstructed ELF lacks findable reloc table).
 until a walk is captured), slide self-calibration from dense samples, symbol
 map the walk path itself → finally see exactly where iteration-2 turns around
 or dies. All machinery is in place and committed.
+
+## Session 2026-08-22 (final) — KIP sampler debugging trail
+
+The in-process sampler's remaining blocker, isolated by direct experiment:
+- per-cpu system-wide events (pid=-1, cpu=X): **EPERM** for shell
+- per-task events (pid=getpid(), cpu=-1): open fine (fd>=0) but **count stays 0**
+- ioctl-enable, always-on, ring offsets — all ruled out (stats logging added:
+  count/head per window)
+- simpleperf's 82k-sample capture proves kernel sampling works for shell —
+  its attr/attachment shape differs in some detail (next session: attr
+  matrix probe — drop exclude_hv, drop sample_period, fork+attach variants —
+  until our event counts; then the walk path finally becomes visible).
+
+Also this session: memfd stall (F2FS out of the reclaim race), tree0 hybrid
+shape (populated tree + NULL owner), SLIDE_KIP_PERIOD knob, TID-tagged
+samples, consumer tid logged, mmap ring offsets fixed to the 4.19 layout
+(data_head@0x50, data_tail@0x58).
