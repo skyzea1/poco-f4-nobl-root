@@ -667,6 +667,7 @@ void *slide_consumer_thread(void *arg __attribute__((unused))) {
       void *rg = mmap(NULL, (1 + SAMPLER_RING_PAGES) * 4096,
                       PROT_READ | PROT_WRITE, MAP_SHARED, fd, 0);
       if (rg != MAP_FAILED) {
+        syscall(SYS_ioctl, fd, 0x2400 /* PERF_EVENT_IOC_ENABLE */);
         slide_sampler_fds[0] = fd;
         slide_sampler_rings[0] = rg;
         slide_sampler_nrings = 1;
