@@ -1,21 +1,36 @@
 # RootMyPoco — POCO F4 No-BL Root Tool
 
 One-click root tooling for **POCO F4 (munch / munch_global, 22021211RG, Snapdragon 870 SM8250)**
-on a **locked bootloader**, via the Qualcomm fastboot cmdline-injection (SELinux permissive) +
-KernelSU Jailbreak (Magica) chain. No bootloader unlock, no boot.img patching, no GhostLock
-kernel exploit required.
+on a **locked bootloader**, via **CVE-2026-43499 ("GhostLock")** — the rtmutex
+`remove_waiter()` use-after-free in the futex PI requeue rollback — ported to this
+device's kernel (`4.19.157-perf-g1f9b135a6fcc`, HyperOS 14). No bootloader unlock,
+no boot.img patching, no data wipe.
 
 > ⚠️ **Temporary root.** Root is lost on a full reboot (cold boot). A *soft reboot* preserves it.
 > Modules persist in `/data/adb/modules` and reactivate after re-rooting + soft reboot.
 
+## Historical note: the fastboot/Magica route is DEAD (tested 2026-08-22)
+
+An earlier alternative plan used `fastboot oem set-gpu-preemption-value 0
+androidboot.selinux=permissive` (Qualcomm ABL cmdline injection, the
+Skorpion96/mi_nobl_magisk technique) to boot SELinux permissive, then Magica +
+KernelSU Jailbreak for uid 0. **Tested on-device with a libusb fastboot client:
+all three known OEM command variants return `FAIL unknown command` on the V816
+ABL — the debug commands are not present in this firmware.** The pc-tool remains
+in the tree for the working adb/fastboot plumbing (reboot-to-bootloader, driver
+setup) but its injection step cannot succeed on V816. The CVE-2026-43499 exploit
+chain is the only viable path.
+
 ## What this does (the exploit chain)
 
-1. `fastboot oem set-gpu-preemption-value 0 androidboot.selinux=permissive` (Qualcomm ABL cmdline
-   injection — patched by Xiaomi in the **Feb 2026** security patch; device must be on an older SPL)
-2. Boot with SELinux permissive → press **Jailbreak** in KernelSU Manager (≥ 3.2.0) — Magica
-   (userspace, Android 10–16, kernel-agnostic) escalates to uid 0
-3. KernelSU late-load → root shell + module support
-4. Restore `setenforce 1`
+1. **S1 slide**: CVE trigger (`FUTEX_CMP_REQUEUE_PI` EDEADLK rollback leaves a stale
+   waiter with dangling `pi_blocked_on`) + pselect6 res-race overlay paints the stale
+   waiter → PI chainwalk enters forged rt_mutex objects → rb_erase write primitive →
+   boot_id oracle. KASLR slide obtained per-boot via perf kernel sampling
+   (`perf_event_paranoid=-1`).
+2. **S2 fops**: fake fops table + configfs buffer → arbitrary kernel read/write
+3. **S3 root**: cred overwrite + SELinux disable → uid 0 → KernelSU late-load
+4. **APK**: one-tap wrapper (YuKongA/ghostlock-app model)
 
 ## Device requirements (verified against munch_global)
 
@@ -23,9 +38,8 @@ kernel exploit required.
 |---|---|---|
 | Model | POCO F4 (munch) | 22021211RG ✅ |
 | SoC | Qualcomm (SD870 SM8250) | ✅ |
-| Android | 10–16 (Magica) | 14 ✅ |
-| Security patch | before **2026-02** (ABL fix) | 2025-04-01 ✅ |
-| Kernel | any (exploit is userspace) | 4.19.157-perf ✅ |
+| Kernel | vulnerable 4.19 rtmutex (pre-fix) | 4.19.157-perf ✅ |
+| SPL | before CVE-2026-43499 backport | 2025-04-01 ✅ |
 
 ## Status
 
@@ -219,3 +233,68 @@ certain timing, [7] erase runs and something in it races-crashes. Next
 session: (1) fix bp EINVAL (bp_type RW/len4/period), (2) use lock_root
 watch to bin attempts into reached/early-exit, (3) sweep consumer timing
 (SLIDE_CONSUME_USEC/SETTLE) against the binned outcomes.
+
+---
+
+## References — everything used in this project (chronological)
+
+Full ecosystem index maintained by the user in `CVE-2026-43499-links.md` (~175 links).
+Below is every resource this project actually used or tested, from the beginning.
+
+### The vulnerability
+- NVD: https://nvd.nist.gov/vuln/detail/CVE-2026-43499 (CVSS 7.8, CWE-416)
+- kernel.org CVE announce + per-branch fixes: https://lore.kernel.org/linux-cve-announce/2026052158-CVE-2026-43499-1294@gregkh/T
+- Fix commit: https://github.com/torvalds/linux/commit/3bfdc63936dd4773109b7b8c280c0f3b5ae7d349
+- Bug-introduction commit (2.6.39): https://github.com/torvalds/linux/commit/8161239a8bcce9ad6b537c04a1fa3b5c68bae693
+- Primary research (NebuSec IonStack part II): https://nebusec.ai/research/ionstack-part-2/
+
+### Exploit code (used directly)
+- **NebuSec/CyberMeowfia** https://github.com/NebuSec/CyberMeowfia — original author PoC
+  (IonStack/CVE-2026-43499); upstream ancestor of the whole port lineage.
+- **Wtrwx/smt878u-ionstack-poc** https://github.com/Wtrwx/smt878u-ionstack-poc — THE porting
+  donor: Samsung SM-T878U 4.19.113 pure-C res-race PoC. Our slide/fops geometry, rt_mutex
+  PLAIN layout, SLIDE anchors scheme, kernelsnitch integration and skb-spray choreography
+  all derive from this tree.
+- **yijiacloud/ghostlock-cve-2026-43499-4.19-k40** https://github.com/yijiacloud/ghostlock-cve-2026-43499-4.19-k40
+  — K40/alioth SM8250 4.19.157-perf twin. Mined 08-22: k40-shape leak design (pure [7]
+  rb_erase of the painted stack waiter, empty unowned fake_lock), unconditional
+  fake_task survival paints, fops prio=3 remap bug, KASLR shortcut order. (Their runtime
+  waiter offsets are donor-6.x values and were NOT adopted — our disasm-verified 4.19
+  rb-tree layout is authoritative.)
+- **YuKongA/ghostlock-app** https://github.com/YuKongA/ghostlock-app — the one-tap APK
+  execution model requested for the final deliverable.
+
+### Tested and ruled out (dead ends on V816)
+- **Skorpion96/mi_nobl_magisk** https://github.com/Skorpion96/mi_nobl_magisk — Magisk on
+  locked Xiaomi via fastboot cmdline permissive + MQSAS; basis of `pc-tool/rootmypoco.py`.
+  The fastboot OEM injection variants are absent from our ABL (`FAIL unknown command`).
+- XDA "KernelSU root without unlocked bootloader for Qualcomm Xiaomi"
+  https://xdaforums.com/t/kernelsu-root-without-unlocked-bootloader-for-most-qualcomm-xiaomi-devices.4781779/
+  — source of the `fastboot oem set-gpu-preemption` variants; dead on V816.
+- securityresear.ch OnePlus 3/3T precedent (2017):
+  https://securityresear.ch/2017/01/11/fastboot-oem-selinux-permissive/
+
+### Kernel source & analysis
+- **MiCode/Xiaomi_Kernel_OpenSource (munch-s-oss branch)**
+  https://github.com/MiCode/Xiaomi_Kernel_OpenSource — exact kernel source for every
+  walk audit (rtmutex.c chainwalk line-by-line, rtmutex_common.h, select.c overlay
+  geometry, sched/core.c setprio early-bail, kallsyms.c gating).
+- Firmware: boot.img kernel carve (`firmware/kernel.Image`) from mifirm.net package 21656.
+- **vmlinux-to-elf** — shipped.elf reconstruction, 135,664 symbols (slide fingerprinting,
+  anchor offsets).
+- **KernelSnitch** (vendored in the donor lineage, `src/kernelsnitch/`) — mm_struct leak
+  via futex-hash timing; provides the order-3 slab page the skb spray reclaims.
+
+### Device-side relatives (from the links file, monitored)
+- Cxyofficial/k50g-pocof4gt-cve-2026-43499-test — POCO F4 GT live test logs
+- NothingFumo/ghostlock-aresin — POCO F3 GT 4.14 (our original stale target template
+  `src/target.h` came from this lineage; replaced by the munch header)
+- datfooldive/ghostlock-emerald, Linuxoid-cn/CVE-2026-43499-Poc-Analysis (70★ Xiaomi
+  analysis), ctn-Qvo/auto_extract_offsets, yijiacloud/GhostLock-OPPO-PCKM00 (4.14.180)
+  — queued for triage.
+
+### Tooling
+- Zadig (libwdi v1.5.1) — WinUSB binding for the fastboot interface (Google's INF lacks D00D)
+- Google platform-tools + usb_driver_r13 — adb/fastboot
+- GitHub Codespaces + Actions — all builds (cloud-only rule)
+- pyfb.py (in-house, libusb1/python) — fastboot client bypassing Google's blind fastboot.exe
