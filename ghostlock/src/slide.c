@@ -423,31 +423,6 @@ static int slide_open_sampler_simpleperf(unsigned long period, int tid) {
   return (int)syscall(__NR_perf_event_open, &attr, tid, -1, -1, 0);
 }
 
-static int slide_open_sampler(unsigned long period, int exclude_hv,
-                              int use_pid_self, int inherit) {
-  struct perf_event_attr attr;
-  memset(&attr, 0, sizeof(attr));
-  attr.size = 104;
-  attr.type = PERF_TYPE_HARDWARE;
-  attr.config = 0; /* PERF_COUNT_HW_CPU_CYCLES */
-  attr.sample_period = period;
-  attr.sample_type = slide_sampler_ip_only ? (1u << 0) : ((1u << 0) | (1u << 1));
-  attr.exclude_user = 1;
-  attr.exclude_kernel = 0;
-  attr.exclude_hv = exclude_hv;
-  attr.inherit = inherit;
-  attr.disabled = 0;
-  errno = 0;
-  {
-    extern int slide_sampler_target_tid;
-    int target = slide_sampler_target_tid;
-    if (!use_pid_self && target > 0) {
-      return (int)syscall(__NR_perf_event_open, &attr, target, -1, -1, 0);
-    }
-  }
-  return (int)syscall(__NR_perf_event_open, &attr,
-                      use_pid_self ? 0 : getpid(), -1, -1, 0);
-}
 int slide_sampler_target_tid = 0;
 
 /* attr-matrix probe: find a variant that actually counts, then keep it. */
