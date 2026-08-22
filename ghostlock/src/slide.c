@@ -330,8 +330,7 @@ static unsigned slide_sampler_records, slide_sampler_zeroips;
 static void slide_sampler_flush(void) {
   if (slide_pending_count || slide_sampler_records) {
     if (slide_sampler_records) {
-      fprintf(stdout, "slide sampler flush records=%u zero_ips=%u kips=%u
-",
+      fprintf(stdout, "slide sampler flush records=%u zero_ips=%u kips=%u\n",
               slide_sampler_records, slide_sampler_zeroips, slide_pending_count);
       slide_sampler_records = slide_sampler_zeroips = 0;
     }
