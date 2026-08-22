@@ -87,7 +87,7 @@ void prepare_pselect_fdsets(fd_set *in, fd_set *out, fd_set *ex) {
   fdset_put_word(in, 3, 0);
   fdset_put_word(out, 1, text_addr(INIT_TASK)); // res_out[1] = word 21
   fdset_put_word(out, 2, fake_lock);            // res_out[2] = word 22
-  fdset_put_word(out, 3, 3);                    // res_out[3] = word 23 (prio)
+  fdset_put_word(out, 3, FAKE_WAITER_PRIO);      // res_out[3] = word 23 (prio — donor wake_state=3 remap was RT-band poison, k40 finding)
   fdset_put_word(ex, 0, 0);
 }
 

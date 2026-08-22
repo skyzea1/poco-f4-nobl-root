@@ -91,10 +91,10 @@ void slide_bp_report(const char *tag) {
       pr_warning("slide bp: no fake_w0 yet\n");
       return;
     }
-    w0_fd = slide_bp_watch(fake_w0 + FAKE_WAITER_PRIO_OFF, 2 /* BP_TYPE_READ */, 4);
+    w0_fd = slide_bp_watch((uintptr_t)fake_lock + 0x08, 2 /* BP_TYPE_READ */, 8);
     bootid_fd = slide_bp_watch(SLIDE_RANDOM_BOOT_ID_DATA, 1 /* BP_TYPE_WRITE */, 8);
-    pr_info("slide bp armed: w0(%016zx) fd=%d bootid fd=%d\n",
-            (size_t)(fake_w0 + FAKE_WAITER_PRIO_OFF), w0_fd, bootid_fd);
+    pr_info("slide bp armed: lock_root(%016zx) fd=%d bootid fd=%d\n",
+            (size_t)((uintptr_t)fake_lock + 0x08), w0_fd, bootid_fd);
   }
   pr_info("slide bp [%s]: w0_prio_reads=%d bootid_writes=%d\n", tag,
           slide_bp_count(w0_fd), slide_bp_count(bootid_fd));
@@ -222,24 +222,29 @@ void prepare_slide_pselect_fdsets(fd_set *in, fd_set *out, fd_set *ex) {
 
   int words_per_set = slide_pselect_words_per_set();
   int paint_links = slide_paint_links();
+  int k40_shape = 0;
+  {
+    const char *m = getenv("SLIDE_SHAPE");
+    k40_shape = (m && !strcmp(m, "k40"));
+  }
   struct slide_waiter_word {
     int word;
     uint64_t value;
     const char *name;
   } words[] = {
-    {0, 1, "tree_parent_color"},
+    {0, k40_shape ? SLIDE_LOGGERS_0_1 : 1, "tree_parent_color"},
     {1, 0, "tree_right"},
-    {2, 0, "tree_left"},
-    {3, SLIDE_LOGGERS_0_1, "pi_parent_color"},
+    {2, k40_shape ? SLIDE_RANDOM_BOOT_ID_DATA : 0, "tree_left"},
+    {3, k40_shape ? 0 : SLIDE_LOGGERS_0_1, "pi_parent_color"},
     {4, 0, "pi_right"},
-    {5, SLIDE_RANDOM_BOOT_ID_DATA, "pi_left"},
+    {5, k40_shape ? 0 : SLIDE_RANDOM_BOOT_ID_DATA, "pi_left"},
     {6, SLIDE_INIT_TASK, "task"},
     {7, fake_lock, "lock"},
     {8, FAKE_WAITER_PRIO, "prio"},
     {9, 0, "deadline"},
   };
-  pr_info("slide fdsets paint_links=%d words=%zu\n",
-          paint_links, sizeof(words) / sizeof(words[0]));
+  pr_info("slide fdsets paint_links=%d k40=%d words=%zu\n",
+          paint_links, k40_shape, sizeof(words) / sizeof(words[0]));
   for (size_t i = 0; i < sizeof(words) / sizeof(words[0]); i++) {
     struct slide_waiter_word *w = &words[i];
     if (!paint_links && w->word <= 5) {
