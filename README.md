@@ -415,3 +415,44 @@ geometry sweeps with the watchdog as the only oracle.
   s1-run-2026-08-23.log.
 - Next: use visible walk for S1 geometry (remove_waiter rb_erase paint landing on
   boot_id word; readback still garbage 3a46a08065c169a9 on non-crash attempts).
+
+## Session 2026-08-23 (part 2) — k40-faithful S1 re-port: mechanism restored, write pending
+
+ROOT CAUSE of the never-landing S1 write — the original munch port broke the
+k40 donor design in four load-bearing places (found by diffing against
+f4-root-work/k40-ghostlock, the actual donor source):
+1. /dev/null always-ready fds -> pselect returned in microseconds (ret=153);
+   k40 uses an UNARMED TIMERFD so pselect parks its fdsets ON THE WAITER
+   THREAD KERNEL STACK for the full 5s window (that stack copy IS the paint).
+2. `out` fdset moved to a memfd page -> w5..w9 could never paint the kernel
+   stack; k40 keeps ALL THREE sets on the stack.
+3. word table mis-mined: 10 words with task=w6/lock=w7; k40 paints the FULL
+   14-word 4.19 rt_mutex_waiter layout (task=w10, lock=w11, wake=w12).
+4. chain FUTEX_UNLOCK_PI skipped on wait-error AND ordered before the paint;
+   k40 runs it UNCONDITIONALLY AFTER the window — that unlock walks the
+   corrupted chain-lock waiters tree (still holding the stale waiter) and is
+   the CONSUMER that runs remove_waiter on the painted words = the S1 write
+   trigger. With the paint in place it returns ret=0 (no longer hangs).
+
+STATE AFTER RE-PORT (binary munch-k40e, b8d68276):
+- 5s blocking window works (pselect ret=0), sched consumer fires (calls=1
+  sched_ok=1), unlock trigger ret=0.
+- Paint demonstrably reaches the kernel-stack waiter: no-paint runs survive,
+  paint runs crash (walk derefs painted/adjacent stack data).
+- SLIDE_PAINT_ONLY=csv knob added for word-set bisection.
+- Watchdog tightened to 100us.
+
+NOT LANDED YET: the write. Trigger (errno=35) is racy (~1/8 in the gated
+sweep); when it fires, the unlock walk crashes pre-write at every tested
+shift (-6..10). No BOOTID-WATCHDOG ffffff-line in any run = boot_id never
+written yet. Two false-positive traps documented: per-fork watchdog logs
+"changed" on first read per child; cross-boot UUID comparison (shift=6
+"write" was just the next boot UUID).
+
+NEXT:
+1. Forensics on the triggered crash (timed simpleperf --duration<N sync).
+2. Trigger reliability: settle/wake sweep gated on errno=35.
+3. Alignment hunt: the "slide payload fake=full write_pc=<page> write_left=
+   BOOT_ID" line shows the sprayed-page waiter as an alternative write
+   vehicle; the crash is pre-erase — find the deref (pstore blocked).
+Artifacts: docs/analysis/2026-08-23-geom/.
