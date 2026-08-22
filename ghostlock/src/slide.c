@@ -967,8 +967,10 @@ uint64_t slide_read_stext(void) {
  * survive the panic via F2FS. */
 static void slide_perf_helper_child(pid_t parent) {
   static int tids[64];
-  static int fds[8];
-  static void *rings[8];
+  static int fds[32];
+  static void *rings[32];
+  static int armed_tids[64];
+  int narmed_tids = 0;
   int nrings = 0;
   long period = 5000;
   {
@@ -991,7 +993,7 @@ static void slide_perf_helper_child(pid_t parent) {
       closedir(d);
     }
     if (ntid >= 4) { /* waiter+owner+consumer+main are up */
-      for (int i = 0; i < ntid && nrings < 8; i++) {
+      for (int i = 0; i < ntid && nrings < 32; i++) {
         int fd = slide_open_sampler_simpleperf((unsigned long)period, tids[i]);
         if (fd < 0) continue;
         void *rg = mmap(NULL, (1 + SAMPLER_RING_PAGES) * 4096,
@@ -1004,6 +1006,7 @@ static void slide_perf_helper_child(pid_t parent) {
         fds[nrings] = fd;
         rings[nrings] = rg;
         nrings++;
+        if (narmed_tids < 64) armed_tids[narmed_tids++] = tids[i];
       }
       break;
     }
@@ -1057,6 +1060,8 @@ static void slide_perf_helper_child(pid_t parent) {
   pr_info("slide perf-helper rings=%d parent=%d\n", nrings, (int)parent);
   fflush(stdout); fsync(STDOUT_FILENO);
   char line[64];
+  int scan_tick = 0;
+  uint64_t last_headsum = 0;
   for (;;) {
     int wrote = 0;
     for (int r = 0; r < nrings; r++) {
@@ -1093,6 +1098,63 @@ static void slide_perf_helper_child(pid_t parent) {
       fsync(STDOUT_FILENO);
     }
     usleep(20000);
+    /* re-scan ~every 500ms: the kernel-heavy pselect staller threads are
+     * created per attempt, long after the initial enumeration — without
+     * this their events never get rings and the sampler stays silent */
+    if (++scan_tick >= 25) {
+      scan_tick = 0;
+      DIR *d = opendir(taskdir);
+      if (d) {
+        struct dirent *de;
+        while ((de = readdir(d))) {
+          int t = atoi(de->d_name);
+          if (t <= 0) continue;
+          int seen = 0;
+          for (int i = 0; i < narmed_tids; i++) {
+            if (armed_tids[i] == t) { seen = 1; break; }
+          }
+          if (seen || nrings >= 32) continue;
+          int fd = slide_open_sampler_simpleperf((unsigned long)period, t);
+          if (fd < 0) continue;
+          void *rg = mmap(NULL, (1 + SAMPLER_RING_PAGES) * 4096,
+                          PROT_READ | PROT_WRITE, MAP_SHARED, fd, 0);
+          if (rg == MAP_FAILED) {
+            close(fd);
+            continue;
+          }
+          syscall(SYS_ioctl, fd, 0x2400 /* ENABLE */);
+          fds[nrings] = fd;
+          rings[nrings] = rg;
+          nrings++;
+          if (narmed_tids < 64) armed_tids[narmed_tids++] = t;
+          {
+            int n = snprintf(line, sizeof(line),
+                             "slide perf-helper +ring tid=%d rings=%d\n",
+                             t, nrings);
+            fwrite(line, 1, n, stdout);
+            fflush(stdout);
+            fsync(STDOUT_FILENO);
+          }
+        }
+        closedir(d);
+      }
+      /* head-movement oracle: proves whether ANY ring is receiving */
+      {
+        uint64_t headsum = 0;
+        for (int r = 0; r < nrings; r++) {
+          headsum += *(volatile uint64_t *)((char *)rings[r] + 0x50);
+        }
+        if (headsum != last_headsum) {
+          int n = snprintf(line, sizeof(line),
+                           "slide perf-helper headsum=%llu rings=%d\n",
+                           (unsigned long long)headsum, nrings);
+          fwrite(line, 1, n, stdout);
+          fflush(stdout);
+          fsync(STDOUT_FILENO);
+          last_headsum = headsum;
+        }
+      }
+    }
   }
   _exit(0);
 }
