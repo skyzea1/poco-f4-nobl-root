@@ -491,7 +491,7 @@ static void *slide_sampler_thread(void *arg __attribute__((unused))) {
       if (slide_walk_sampler_fd < 0) {
         slide_walk_sampler_fd = fd; /* leader: owns the ring */
       } else {
-        if (syscall(SYS_ioctl, fd, 0x2406 /* PERF_EVENT_IOC_SET_OUTPUT */,
+        if (syscall(SYS_ioctl, fd, 0x2405 /* PERF_EVENT_IOC_SET_OUTPUT (,5) */,
                     (long)slide_walk_sampler_fd) < 0) {
           pr_warning("slide sampler tid=%d set_output errno=%d\n", tids[i], errno);
         }
