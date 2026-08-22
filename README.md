@@ -338,3 +338,20 @@ Also this session: memfd stall (F2FS out of the reclaim race), tree0 hybrid
 shape (populated tree + NULL owner), SLIDE_KIP_PERIOD knob, TID-tagged
 samples, consumer tid logged, mmap ring offsets fixed to the 4.19 layout
 (data_head@0x50, data_tail@0x58).
+
+## Session 2026-08-22 (sampler saga, final state)
+
+attr-matrix results: `exclude_hv=0` fixed counting (variant0 WORKS,
+3-6M cycles/window). But on EVERY working variant the ring head never
+advances — zero records reach userspace (flush-stats added to prove it:
+no flush lines at all). Ring layout (data_head@0x50), overflow resync,
+10ms drains, IP-only vs IP|TID, inherit, self-monitor variants — all
+ruled out. Limits are not it (max_sample_rate=100k, mlock=516KB).
+Window ioctls identified and removed as active saboteurs (RESET zeroed
+the count and ENABLE never re-armed). Remaining open question, exactly
+bounded: which 4.19 sample-delivery gate (kernel/events_core.c
+perf_event_output / arch arm64 pmu throttling / SELinux perf hook)
+prevents per-task sample records from reaching the mmap ring while
+counting works and simpleperf's process-profiling demonstrably samples.
+Next session: trace that path in munch-s-oss, or pivot to
+PERF_EVENT_IOC_REFRESH / signal-delivery variants.
