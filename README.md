@@ -355,3 +355,18 @@ prevents per-task sample records from reaching the mmap ring while
 counting works and simpleperf's process-profiling demonstrably samples.
 Next session: trace that path in munch-s-oss, or pivot to
 PERF_EVENT_IOC_REFRESH / signal-delivery variants.
+
+## Session 2026-08-22 (sampler endgame)
+
+Source-verified breakthroughs this stretch:
+- perf_mmap (events/core.c:5792): per-task + inherit=1 → mmap EINVAL —
+  the cause of all six rings failing; inherit=0 (we enumerate threads
+  ourselves) → all 6 per-thread rings arm cleanly.
+- SET_OUTPUT across different threads' events → EINVAL (different ctxs);
+  replaced by per-thread rings.
+- attr.size fallbacks 128/112/104 added.
+- Final remaining gap: rings armed + events counting, but zero sample
+  records reach userspace. simpleperf's -p attach (inherit=1, 279 records)
+  still works — next experiment: capture simpleperf's actual syscalls
+  (its verbose/dump modes or a syscall tracer) during an attach and diff
+  against ours — the delta is now guaranteed small and mechanical.
