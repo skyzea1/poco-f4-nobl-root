@@ -496,3 +496,25 @@ walk to cpu __entry_task, patch task/cred, root. The slide/boot_id leak
 path is vestigial there. NEXT MAJOR WORK: port the direct-write route
 (custom target/value payload + shape1 childless erase + sidecar oracle),
 then the percpu root stage. Refs: f4-root-work/triage/CVE-2026-43499-Poc-Analysis.
+
+## Session 2026-08-23 (part 4) — direct-write route PORTED + deliberate UAF hits
+
+PORT COMPLETE (binary munch-direct2 96533e33): poc direct-write route wired —
+SLIDE_DIRECT_TARGET/VALUE/SHAPE env -> pselect_custom_* globals ->
+prepare_skb_payload FOPS custom branch (shape0: pc=VALUE,left=TARGET;
+shape1: pc=TARGET-8,right=VALUE childless unlink) + child-side FOPS payload
+refresh + direct-mode entry paint on the stack waiter (childless red links,
+task=INIT_TASK, lock=fake_lock -> walk redirected into the page).
+
+RESULT: 15/15 triggers fire, all stable. With SLIDE_CONSUME_USEC=1000000
+(walk fired at T0+1s = the waiter's timeout-cleanup window) the phone
+PANICKED on attempt 2 — the UAF interleaving now lands ON DEMAND via the
+consume-delay knob (first controllable hit; previously 1-in-7 luck).
+The crash is pre-write: the mid-cleanup walk reads unpainted stale state.
+Boot_id untouched in all runs (readback = boot UUID constant).
+
+NEXT: consume-delay fine sweep around the 1s boundary
+(0.4/0.6/0.8/0.9/0.95/1.0/1.05/1.1/1.2/1.5s) x attempts, oracle =
+WATCHDOG ffffff line / boot_id marker; the offset where the paint is
+live during the reachable stale state converts crashes into writes.
+Then the poc read oracle (shape0 boot_id sidecar) and root stage.
