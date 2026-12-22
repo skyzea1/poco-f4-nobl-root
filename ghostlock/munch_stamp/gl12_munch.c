@@ -662,7 +662,7 @@ static int leak_current(void)
     enum { N = 80000 };
     struct prec *rs = calloc(N, sizeof(*rs));
     uint64_t vals[64];
-    int cnt[64], acnt[64];
+    int cnt[64];
     int nv = 0, i, k, n, best = 0, in_func = 0;
     uint64_t bv = 0;
     uint64_t lo = g_text + OFF_SCHED_SETSCHED;
@@ -706,7 +706,7 @@ static int leak_current_v2(void)
     enum { N = 150000 };
     struct prec *rs = calloc(N, sizeof(*rs));
     uint64_t vals[64];
-    int cnt[64];
+    int cnt[64], acnt[64];
     int nv = 0, i, k, n, best = 0, best_agree = 0, in_func = 0, agree = 0;
     uint64_t bv = 0;
     uint64_t lo = g_text + OFF_SCHEDULE;
