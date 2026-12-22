@@ -155,9 +155,43 @@ independently measured on the exact build.
 6. Treat KernelSU late-load and the one-tap APK as later deliverables; the current
    `.ko` has no successful load evidence and no packaging/APK exists.
 
+## Additional munch constants recovered offline later on 2026-12-22
+
+`stamp-port-plan` reconstructed a symbolized ELF from the supplied
+`firmware/kernel.Image` with `vmlinux-to-elf`; its banner exactly matches the phone's
+`4.19.157-perf-g1f9b135a6fcc`, built Apr 17 2026. Verified values:
+
+| Symbol | Image offset from `_text` |
+|---|---:|
+| `_text` VA | `0xffffff8008080000` |
+| `init_task` | `0x2d9c1c0` |
+| `init_cred` | `0x2dabe18` (replaces the old zero placeholder) |
+| `init_thread_union` / `init_stack` | `0x2d80000` |
+| `selinux_state` | `0x3b12000` (`enforcing` byte at `+1`) |
+| `__schedule` | `0x148e930`, length `0xdf8` |
+| `__arm64_sys_sched_setscheduler` | `0x827a0`, length `0x38` |
+| `kallsyms_lookup_name` | `0x1263a0` |
+| `do_futex` VA | `0xffffff8008196858` |
+| `do_ip_setsockopt` VA | `0xffffff80092dd268` |
+| `rb_erase_cached` VA | `0xffffff80095034e0` |
+
+These are offline-derived constants, not yet validated by a munch device run. The
+existing `ghostlock/tools/kallsyms.txt` is not a reliable munch image-offset source.
+The absolute `WAITER_DEPTH`, `STAMP_DEPTH`, and their delta remain **unmeasured**;
+the old `SP0-0x198` pselect arithmetic does not replace top-relative VMAP-stack depth
+calibration. `stamp-geometry/REPORT.md` gives the measurement procedure.
+
+`perf-leak-port` also found a likely cause of the old in-process sampler's
+"counts but zero records": `ghostlock/src/slide.c` reads perf ring metadata at
+`0x50/0x58/0x60`, while munch's own `include/uapi/linux/perf_event.h` places
+`data_head/data_tail/data_offset/data_size` at `0x400/0x408/0x410/0x418`. The
+software CPU-clock + register-sampling leak draft and munch hot offsets are in
+`perf-leak-port/REPORT.md` and `munch_perf_leak_probe.c`; they are uncompiled and
+device-unverified. Never use a false KASLR/current leak for a write stage.
+
 ## Research artifacts (outside the repository)
 
-All under `C:\Users\athif\poco-f4-research`:
+All under `C:\dsh-workspace\research\poco-f4-nobl-root`:
 
 - `kernel-walk\REPORT.md` — actual munch 4.19 source trace, wrong-thread and geometry
   analysis, proposed experiments.
@@ -168,6 +202,10 @@ All under `C:\Users\athif\poco-f4-research`:
 - `root-stage-review\REPORT.md` — S2/S3/KernelSU/APK audit and fixes.
 - `upstream-research\REPORT.md` plus `sources\` — dated public-port research and raw
   reference sources (thyme, alioth, OPPO probe, Pixel slide612).
+- `stamp-port-plan\REPORT.md`, `stamp-geometry\REPORT.md`,
+  `munch-symbols\REPORT.md`, `perf-leak-port\REPORT.md` and
+  `stamp-safety-review\REPORT.md` — munch-specific offline symbol recovery,
+  geometry measurement plan, leak-only probe draft, and fail-closed review.
 - `ci-artifacts\REPORT.md` — baseline and patched build verification.
 - `device-tests\` — logs from the patched-binary tests in this session.
 - `git-archaeology\REPORT.md` — old checkout/unreachable objects; no recoverable fix.
