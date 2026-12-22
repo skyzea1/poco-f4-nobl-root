@@ -1,0 +1,47 @@
+name: build-munch-probes
+
+# Remote-only build for read-only calibration probes. No local/WSL toolchain.
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'ghostlock/probes/**'
+      - '.github/workflows/build-munch-probes.yml'
+
+jobs:
+  probes:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup NDK r29
+        uses: nttld/setup-ndk@v1
+        id: setup-ndk
+        with:
+          ndk-version: r29
+          link-to-sdk: true
+
+      - name: Build munch leak-only probe
+        env:
+          ANDROID_NDK_HOME: ${{ steps.setup-ndk.outputs.ndk-path }}
+        run: |
+          set -euo pipefail
+          CC="$ANDROID_NDK_HOME/toolchains/llvm/prebuilt/linux-x86_64/bin/aarch64-linux-android31-clang"
+          mkdir -p build-probes
+          "$CC" -O2 -fPIE -pie -Wall -Wextra -Wno-unused-parameter \
+            ghostlock/probes/munch_perf_leak_probe.c \
+            -o build-probes/munch-perf-leak -pthread
+          file build-probes/munch-perf-leak
+          readelf -h build-probes/munch-perf-leak | grep -E 'Class:|Type:|Machine:'
+          readelf -l build-probes/munch-perf-leak | grep -F '/system/bin/linker64'
+          sha256sum build-probes/munch-perf-leak | tee build-probes/SHA256SUMS
+
+      - name: Upload probe artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: munch-probes
+          path: build-probes/*
+          retention-days: 30
+          if-no-files-found: error
