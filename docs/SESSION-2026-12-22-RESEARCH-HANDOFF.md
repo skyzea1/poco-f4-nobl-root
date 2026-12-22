@@ -1,5 +1,10 @@
 # POCO F4 (munch) — 2026-12-22 research handoff
 
+> **Build-environment rule (2026-12-22):** Do not use WSL or local compilation on the
+> user's PC. Use GitHub Actions for builds/artifacts and GitHub Codespaces for
+> interactive Linux processing. See `docs/BUILD-ENVIRONMENT-POLICY.md`. WSL has been
+> shut down on the PC.
+
 ## Status in one paragraph
 
 The project is **not rooted yet**. The previous session's pselect direct-write route had
