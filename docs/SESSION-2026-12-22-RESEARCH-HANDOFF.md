@@ -112,6 +112,12 @@ from pselect direct write:
 - `do_ip_setsockopt()` copies a 264-byte `group_source_req` into a kernel stack frame.
   With measured build-specific depth alignment, that copy overwrites the stale waiter
   on waiter thread W's VMAP stack.
+- Subtlety found in review: the public stamper writes `W_LEFT=0` at buffer offset
+  `0x88`, which overlaps `gsr_source.ss_family`. Stock 4.19 then returns
+  `-EADDRNOTAVAIL`, but only **after** `copy_from_user()` has already copied all 264
+  bytes onto the stack. A nonzero setsockopt return therefore does not prove the copy
+  missed; the public code's `g_w_stamped` flag and ignored return value are weak
+  oracles, not evidence by themselves that fields landed at the intended depth.
 - A timed PI-futex rollback and a later FULL chainwalk through a lock owned by W reach
   `rb_erase_cached()`, giving `*(right)=pc` plus a tolerated collateral write at
   `pc+8`.
@@ -139,6 +145,10 @@ independently measured on the exact build.
 4. Measure waiter depth and setsockopt stack-copy depth on the exact phone/build with
    a read-only probe. A wrong depth writes a wrong kernel address and panics; there is
    no safe "try and see".
+   The public ports also contain fail-open leak checks and automatic retries. A munch
+   port must fail closed on ambiguous leaks, enforce cross-checks, use only exact
+   leak-only modes before calibration, and treat every stamp/trigger mode as an active
+   kernel-write experiment.
 5. Only after those checks: implement a single harmless proof-of-write stage against
    a disposable oracle, verify it, then proceed to SELinux/credential writes with one
    fresh futex word set per stage and strict stop criteria.
