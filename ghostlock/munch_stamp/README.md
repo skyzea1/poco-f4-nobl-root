@@ -1,0 +1,75 @@
+# Munch stack-stamping port — remote-built research candidate
+
+**Status: compiled in GitHub Actions, NOT yet run on the phone. No munch root is claimed.**
+
+This is an auditable munch adaptation of the newer 4.19 stack-stamping family
+(`mouyase/...-alioth` / `Repobor/...-thyme`), not the old pselect direct-write route.
+The source is GPL-2.0-only with upstream attribution retained in `gl12_munch.c`.
+
+## Munch calibration in `target_munch_stamp.h`
+
+The target profile was recovered from the exact supplied `firmware/kernel.Image`
+with `vmlinux-to-elf` (135,665 symbols), independently cross-checked against munch
+disassembly. Key values:
+
+| Symbol | Image offset |
+|---|---:|---:|
+| `init_task` | `0x2d9c1c0` |
+| `init_cred` | `0x2dabe18` |
+| `init_thread_union` / `init_stack` | `0x2d80000` |
+| `selinux_state` | `0x3b12000` (`enforcing` is byte `+1`; root stage writes aligned base) |
+| `__schedule` | `0x148e930`, length `0xdf8` |
+| `__arm64_sys_sched_setscheduler` | `0x827a0`, length `0x38` |
+| `kallsyms_lookup_name` | `0x1263a0` |
+
+Static disassembly of the munch ELF places the futex `rt_mutex_waiter` at
+`SP0 - 0x198` and the `MCAST_BLOCK_SOURCE` 264-byte stack copy at `SP0 - 0x210`.
+Therefore `STAMP_DEPTH - WAITER_DEPTH = 0x78`, and waiter fields land at
+`buf + 0x78 + field_offset`. This matches alioth's relative geometry but is **not**
+a copied offset table. Absolute top-relative VMAP-stack depths remain to be measured
+on the exact device; the code uses only the statically verified relative delta.
+
+## Safety changes over the alioth reference
+
+- Munch KASLR anchors from the actual 512,596-sample munch KIP histogram.
+- Candidate slides are scored by exact calibrated-anchor hits, with a runner-up
+  margin gate; the inherited per-anchor voting could favor a wrong 2 MiB bucket.
+- `current` comes only from `__schedule` `x25` after its `mrs` load, with
+  `x20 == x25` agreement for the winning value. The unsafe v1 fallback is not used.
+- The current leak is sampled twice and must return the same pointer; any failure
+  exits before a write stage.
+- Root stages are single-attempt per clean boot; the final stage requires cleanup
+  `cal-ret=-110` and stops on failure. Do not loop or reuse a boot after an anomaly.
+- The first-requeue gate is `-EDEADLK`, never `-EAGAIN`.
+
+## Build
+
+GitHub Actions workflow `.github/workflows/build-munch-stamp.yml` builds with NDK r29,
+API 31, `-fPIE -pie -pthread`. No local or WSL build is used. The verified artifact is
+stored under `research/poco-f4-nobl-root/` after download from the successful run.
+
+Final hardened build: Actions run `51183116685`, commit `ba020a0`, artifact
+`munch-stamp` 43,088 bytes, SHA-256
+`6e13f3341263bd1d807859f76729888b27b13e2fc7f61561145d69c8d9c6aba7`.
+Leak-only probe build: Actions run `51181206590`, commit `4e1a3be`, artifact
+`munch-perf-leak` 11,680 bytes, SHA-256
+`00028d1f77b9d7652cb381f6735d82b665f55199982b2a82302cfa0987c16759`.
+
+## Required staged validation — not yet performed
+
+1. Push only the leak-only probe `munch-perf-leak` from `ghostlock/probes/` and run
+   `munch-perf-leak leak`. Require two identical canonical KASLR/current results.
+   This is read-only sampling and does not enter any futex or write stage.
+2. Only after reviewing that log: run `munch-stamp leak` (mode 6) on a fresh boot.
+   Mode 6 returns before stamping. **Do not run `noop` or unknown modes as dry runs.**
+3. Confirm the runtime `WAITER_DEPTH`/`STAMP_DEPTH` with a dedicated perf depth probe
+   and record the exact build. The relative `+0x78` is statically supported; absolute
+   depths and the untouched state of the leaked stack scratch page are still
+   unmeasured on munch.
+4. Only then consider a single harmless write-oracle stage, then r1/r2 with fresh
+   boots and strict stop criteria from the research reports. Any panic means reboot,
+   collect evidence, and do not automatically retry.
+
+The public sibling success reports are maintainer claims, not munch validation. The
+low-trust December munch README was reviewed and rejected as a payload/trigger
+specification; see `research/poco-f4-nobl-root/munch-claim-review/REPORT.md`.
