@@ -1,0 +1,38 @@
+name: Generate one-time release signing key
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  generate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Generate PKCS12 key and certificate report
+        shell: bash
+        run: |
+          set -euo pipefail
+          umask 077
+          PASS="$(openssl rand -base64 32 | tr -d '\n')"
+          keytool -genkeypair \
+            -keystore release.p12 -storetype PKCS12 -alias rootmypoco \
+            -keyalg RSA -keysize 3072 -validity 12000 \
+            -dname "CN=RootMyPoco Personal Prerelease, O=RootMyPoco, C=US" \
+            -storepass "$PASS" -keypass "$PASS"
+          base64 -w0 release.p12 > release.p12.b64
+          printf '%s' "$PASS" > release-password.txt
+          keytool -list -v -keystore release.p12 -storepass "$PASS" \
+            | grep -E 'Alias name|Owner:|Valid from:|SHA256:' > cert-info.txt
+          sha256sum release.p12 >> cert-info.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release-signing-material
+          path: |
+            release.p12.b64
+            release-password.txt
+            cert-info.txt
+          retention-days: 1
+          if-no-files-found: error
