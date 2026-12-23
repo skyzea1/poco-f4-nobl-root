@@ -104,6 +104,14 @@ development timeline. This project does not yet publish numbered releases.
 - Review identified two major remaining issues: fake locks at
   `init_task+0x900/+0x940` overlap live non-PI task fields; generic teardown must
   reliably clean dangling PI state before exit. These remain open.
+- **Gid/suid repair verified (`2a934e5`):** matched fork children call
+  `setresgid(0,0,0)` and `setresuid(0,0,0)` successfully. All five session commands
+  returned 0; `id` showed uid/gid/groups all 0 and `/proc/self/status` showed all
+  Uid/Gid fields 0 with full capabilities. Removed the ineffective detached
+  `realcred` child stage. Generic `stage_cleanup()` recorded `cal-ret=-110` and
+  `generic-cleanup-ok` for both effective stages. First trial: `AUTO_RC=0`, 30.1 s.
+- App version bumped to `0.2.0-alpha.1` (versionCode 2) with clean-gid payload
+  SHA-256 `6337bc7300c5ce760236fd60da7d06398362b4320c582c9479c4153067b37377`.
 
 ## 2026-12-22 — Research pivot and payload/oracle fix
 

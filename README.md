@@ -7,8 +7,8 @@ HyperOS V816.0.12.0 firmware and kernel `4.19.157-perf-g1f9b135a6fcc`.
 > **Current status: temporary in-memory root verified on munch.** The three-stage
 > chain sets SELinux permissive and replaces both credential pointers, producing a
 > working root child with uid/euid 0 and full capabilities. Root is lost on reboot;
-> no partition or boot image is modified. The supplementary gid is corrupted by the
-> write primitive, so some gid-dependent userspace tools may warn.
+> no partition or boot image is modified. Matched fork children now repair the
+> collateral gid/suid corruption before executing commands, producing clean uid/gid 0.
 
 ## Project goals
 

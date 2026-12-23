@@ -377,3 +377,21 @@ boot image was modified.
   mismatch. First clean-boot trial succeeded: `AUTO_RC=0`, 43.5 s, stack samples
   `4544/4374/4562`, all stages reached `post-trigger`, final uid/euid 0, clean
   session shutdown. This is one verified run; further trials are still needed.
+
+## Round 13 — gid repair and cleanup verified
+
+- Correction: the earlier `setresgid`/`setgroups` panics were `commit_creds()`'s
+  `BUG_ON(task->cred != task->real_cred)` in the long-lived parent, not gid/suid
+  corruption. The detached `realcred` child wrote only its own task and was useless
+  to the parent; it has been removed from `auto`.
+- `session` now forks a command child, which receives a fresh matched credential
+  pair from `copy_creds()`, calls raw `setresgid(0,0,0)` then `setresuid(0,0,0)`,
+  and only then execs the shell.
+- Build `2a934e5` on boot `d0846d9e-…`: `AUTO_RC=0` in 30.1 s. Both effective stages
+  logged `cal-ret=-110` and `generic-cleanup-ok`. All five session commands logged
+  `session-child-repair rg=0 ge=0 ru=0 ue=0`; `id` returned
+  `uid=0(root) gid=0(root) groups=0(root)` and `/proc/self/status` showed
+  `Uid: 0 0 0 0`, `Gid: 0 0 0 0`, `CapEff: 0000003fffffffff`. Session shut down cleanly.
+- Remaining reliability caution: fake-lock regions `init_task+0x900/+0x940` overlap
+  live non-PI task fields. A proposed safe replacement is a fresh zeroed fake lock
+  inside the MCAST stack copy scratch; this still needs calibration and trials.

@@ -35,15 +35,22 @@ These are the critical prerequisites for a reliable one-tap app.
 
 ### 2.1 Fix or safely handle the corrupted supplementary gid
 
-**Status note (2 of 4 complete):** collateral corruption is mapped to
-`init_cred+8` (gid/suid). The process remains memory-only: every reboot restored
-SELinux Enforcing and uid 2000, with AVB still green. Repair remains open because
-`setgroups()` and `setresgid()` both panicked on the corrupted credential state.
+**Status: complete and device-verified (build `2a934e5`).**
+
+The earlier repair failures were caused by calling `setresgid` in the mismatched
+long-lived parent. A fork child receives a fresh matched `real_cred == cred` pair;
+inside that child `setresgid(0,0,0)` and `setresuid(0,0,0)` both return 0 and clear
+the corrupted gid/suid. The detached `realcred` child stage was ineffective for
+the parent and was removed.
 
 - [x] Understand exactly which credential fields the collateral store corrupts
-- [ ] Avoid corrupting `init_cred+8`, or repair the active process credentials safely
-- [ ] Verify normal tools such as `id`, package manager calls, and shell commands without gid warnings
+- [x] Avoid corrupting `init_cred+8`, or repair the active process credentials safely
+- [x] Verify normal tools such as `id`, package manager calls, and shell commands without gid warnings
 - [x] Confirm behavior remains memory-only and reboot-restorable
+
+Evidence: all five session commands logged `session-child-repair rg=0 ge=0 ru=0 ue=0`;
+`id` returned `uid=0(root) gid=0(root) groups=0(root)` and `/proc/self/status`
+showed `Uid: 0 0 0 0`, `Gid: 0 0 0 0`, `CapEff: 0000003fffffffff`.
 
 **Done when:** a root child has clean uid/gid behavior and common root commands work without warnings.
 
@@ -115,6 +122,12 @@ priority/logging work before stamping and release H_B immediately after W comple
 the stack stamp, with pre-stamp and stamp-result checks (`28d31d7`). First clean-boot
 trial of `28d31d7` succeeded (`AUTO_RC=0`, 43.5 s, all stages `post-trigger`, final
 uid/euid 0). More clean-boot trials are required before recording a rate.
+
+**Clean-gid build:** `2a934e5` removes the ineffective detached `realcred` child,
+repairs credentials in each matched fork child, and invokes generic cleanup. First
+clean-boot trial succeeded in 30.1 s with `AUTO_RC=0`, `cal-ret=-110` and
+`generic-cleanup-ok` for both effective writes, clean gids, and clean shutdown.
+More trials are still needed for a rate.
 
 **Latest review findings:** generic fast stages previously returned from main
 without `stage_cleanup()`, leaving dangling PI state during teardown; build

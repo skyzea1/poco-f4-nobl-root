@@ -42,7 +42,7 @@ import kotlinx.coroutines.withContext
 import java.security.MessageDigest
 
 private const val EXPECTED_KERNEL = "4.19.157-perf-g1f9b135a6fcc"
-private const val EXPECTED_SHA256 = "89f19ba9484fc9632b498448789b8fa678623ec7c196ae2c41f097e1a39883fc"
+private const val EXPECTED_SHA256 = "6337bc7300c5ce760236fd60da7d06398362b4320c582c9479c4153067b37377"
 private const val REMOTE_PATH = "/data/local/tmp/rootmypoco-munch-0.1"
 
 class MainActivity : ComponentActivity() {
