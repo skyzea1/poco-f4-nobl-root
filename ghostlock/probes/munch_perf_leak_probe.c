@@ -235,6 +235,18 @@ static int leak_slide(uint64_t *g_text)
         if (score[k] > best) { second = best; best = score[k]; bs = cand[k]; }
         else if (score[k] > second) second = score[k];
     }
+    if (best < 8) {
+        uint64_t tops[20]; int tc[20]; int nt = 0;
+        for (i = 0; i < n; i++) {
+            uint64_t raw = rs[i].ip - MUNCH_KIMAGE_TEXT_BASE;
+            for (k = 0; k < nt; k++) if (tops[k] == raw) break;
+            if (k == nt) { if (nt >= 20) continue; tops[nt] = raw; tc[nt] = 0; nt++; }
+            tc[k]++;
+        }
+        printf("[mode0-hist] nc=%d top raw offsets relative base:", nc);
+        for (k = 0; k < nt; k++) printf(" 0x%llx=%d", (unsigned long long)tops[k], tc[k]);
+        printf("\n");
+    }
     free(rs);
     if (best < 8 || (second > 0 && best < second * 2)) {
         printf("[!] slide rejected best=%d second=%d n=%d\n", best, second, n);
