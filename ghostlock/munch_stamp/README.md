@@ -141,3 +141,22 @@ task address and switching the credential stage to the proven generic trigger pa
 Next: gate the credential stage on agreement between the `__schedule` and `getuid`
 current leaks, and add a marker that observes `geteuid()` immediately after the
 cred-pointer write without executing a credential-commit syscall. No root is claimed.
+
+## Round 3 — credcheck diagnostic
+
+- Exposed generic mode7 as `credcheck`: same `current->cred = init_cred` pointer write,
+  followed only by a userspace delay and a direct `geteuid()` observation, avoiding
+  the `setresgid/setresuid/commit_creds` path used by `sudo`.
+- Build `0ef35a7` (hash verified on device) was tested on fresh boot `bd588ad7-…`.
+  It panicked during the trigger before `post-trigger`; durable trace ended at
+  `pre-trigger`, with leaked target `0xfffffff8507e87e8` (a page-aligned candidate
+  `current` plus `0x7e8`).
+- A previously survived fresh-boot `spincred` used a non-page-aligned candidate
+  `0xffffffd44fb733c0`. This suggests the credential-stage failure may be an
+  unreliable `current` candidate rather than the write target offset. Gate the
+  credential write on independent `__schedule` + `getuid` agreement and reject
+  suspicious page-aligned candidates unless confirmed by another source.
+
+Phone recovered automatically; no root was observed. The next concrete task is to
+integrate the validated `getuid` leak into `gl12_munch.c` and require both leaks to
+agree before any `current->cred` write.
