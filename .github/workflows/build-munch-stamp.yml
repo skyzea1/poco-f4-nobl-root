@@ -1,0 +1,48 @@
+name: build-munch-stamp
+
+# Remote-only cross-build of the munch stack-stamping port. No local/WSL build.
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'ghostlock/munch_stamp/**'
+      - '.github/workflows/build-munch-stamp.yml'
+
+jobs:
+  build:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup NDK r29
+        uses: nttld/setup-ndk@v1
+        id: setup-ndk
+        with:
+          ndk-version: r29
+          link-to-sdk: true
+
+      - name: Build munch stamping port
+        env:
+          ANDROID_NDK_HOME: ${{ steps.setup-ndk.outputs.ndk-path }}
+        run: |
+          set -euo pipefail
+          CC="$ANDROID_NDK_HOME/toolchains/llvm/prebuilt/linux-x86_64/bin/aarch64-linux-android31-clang"
+          mkdir -p build-munch-stamp
+          "$CC" -O2 -fPIE -pie -Wall -Wextra -Wno-unused-parameter \
+            -Ighostlock/munch_stamp \
+            ghostlock/munch_stamp/gl12_munch.c \
+            -o build-munch-stamp/munch-stamp -pthread
+          file build-munch-stamp/munch-stamp
+          readelf -h build-munch-stamp/munch-stamp | grep -E 'Class:|Type:|Machine:'
+          readelf -l build-munch-stamp/munch-stamp | grep -F '/system/bin/linker64'
+          sha256sum build-munch-stamp/munch-stamp | tee build-munch-stamp/SHA256SUMS
+
+      - name: Upload munch stamping port
+        uses: actions/upload-artifact@v4
+        with:
+          name: munch-stamp
+          path: build-munch-stamp/*
+          retention-days: 30
+          if-no-files-found: error

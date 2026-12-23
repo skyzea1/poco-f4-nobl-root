@@ -1,0 +1,53 @@
+# Changelog
+
+All notable project milestones, newest first. Dates are in the project's local
+development timeline. This project does not yet publish numbered releases.
+
+## 2026-12-24 — Temporary in-memory root verified
+
+### Verified
+
+- Remote-built probe recovered munch KASLR slide and current-task pointer.
+- Runtime perf measurement confirmed waiter-to-MCAST-copy distance of `0x78`.
+- Moved the fake lock to zero `init_task` fields, fixing trigger panics caused by
+  reused VMAP stack memory.
+- Confirmed controlled kernel write by changing SELinux from Enforcing to
+  Permissive on the same boot.
+- Completed a three-stage same-boot chain with distinct fake-lock regions:
+  SELinux permissive, `real_cred = init_cred`, then `cred = init_cred`.
+- Build `55b95a4` produced a uid-0 root child with full effective capabilities and a
+  working root shell child. Both validation children exited with status 0.
+
+### Known limitations
+
+- Root exists only in memory and is lost on reboot.
+- The rb-erase collateral store corrupts the supplementary gid; uid-0 operations
+  work, but gid-dependent tools may warn.
+- KernelSU late-load and a one-tap app are not validated deliverables.
+
+### Documentation
+
+- Added categorized repository documentation and templates.
+- Commit `e9b6718` records the verified root evidence.
+
+## 2026-12-22 — Research pivot and payload/oracle fix
+
+- Fixed unreachable direct FOPS payload setup and added a boot-ID write oracle
+  (`7c3824c`).
+- Confirmed the old pselect route had multiple independent blockers.
+- Found newer sibling 4.19 stack-stamping ports and pivoted to that architecture.
+- Recovered munch symbols from the supplied kernel image and added remote-only
+  probe and port build workflows.
+- Added local workspace and remote-build policies: GitHub Actions/Codespaces only,
+  no WSL or local compilation.
+
+## 2026-08-23 — Direct-write research snapshot
+
+- Added experimental pselect direct-write payload controls and timing experiments.
+- Device testing produced controllable kernel panics but no successful write.
+- Detailed sampler and geometry research preserved in `docs/` and `ghostlock/`.
+
+## 2026-08-17 — Initial munch port
+
+- Established POCO F4 target profile, firmware carve, offset extraction, and early
+  GhostLock source adaptation.
