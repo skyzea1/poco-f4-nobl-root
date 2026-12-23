@@ -45,6 +45,11 @@ development timeline. This project does not yet publish numbered releases.
   all three stages, and automatic handoff to the root session. It returned
   `AUTO_RC=0`, executed root commands, logged all stage markers, and left no process.
   A same-boot second invocation was refused with exit code 13 before any write.
+- Added Android Compose + Shizuku controller MVP (`3aa6f8e`) with exact munch kernel
+  compatibility, bundled verified payload SHA-256 checks, one-tap diagnostic run,
+  warnings, and dark log panel. GitHub Actions build run `51418404124` succeeded and
+  uploaded the debug APK. Phone installation is pending because MIUI rejected the
+  APK with `INSTALL_FAILED_USER_RESTRICTED`; end-to-end app run is not yet verified.
 
 ## 2026-12-22 — Research pivot and payload/oracle fix
 

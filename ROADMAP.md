@@ -104,36 +104,51 @@ Modeled on Root My Galaxy and Root My Pixel: normal Compose app + Shizuku-launch
 
 ### 3.1 App foundation
 
-- [ ] Create Android app module using Kotlin + Jetpack Compose
-- [ ] Add exact-device compatibility screen: model, fingerprint, kernel string
-- [ ] Add clear unsupported-device fail-closed screen
-- [ ] Add warnings: temporary root, possible reboot, backup recommendation, reboot after use
+- [x] Create Android app module using Kotlin + Jetpack Compose
+- [x] Add exact-device compatibility screen: model, fingerprint, kernel string
+- [x] Add clear unsupported-device fail-closed screen
+- [x] Add warnings: temporary root, possible reboot, backup recommendation, reboot after use
+
+**Status note:** MVP source is in `android/` and debug APK assembly succeeded in
+Actions run `51418404124`. Compatibility uses `Build.DEVICE == munch` plus exact
+kernel release. Installation on the phone is still blocked by MIUI
+`INSTALL_FAILED_USER_RESTRICTED`; see `android/README.md`.
 
 ### 3.2 Shizuku integration
 
-- [ ] Detect whether Shizuku is running
-- [ ] Request and verify Shizuku permission
-- [ ] Execute native helper as uid 2000
-- [ ] Stage bundled payload to `/data/local/tmp`
-- [ ] Stream logs and process status back to the app
+**Implementation status:** code is written and compiled; device verification is
+pending installation and a running Shizuku service.
+
+- [x] Detect whether Shizuku is running (implemented)
+- [x] Request and verify Shizuku permission (implemented)
+- [x] Execute native helper as uid 2000 (implemented, not yet device-verified)
+- [x] Stage bundled payload to `/data/local/tmp` (implemented)
+- [x] Stream logs and process status back to the app (implemented via remote shell output)
 
 ### 3.3 Native payload integration
 
-- [ ] Bundle the munch native orchestrator as an app asset/native file
-- [ ] Verify its SHA-256 before execution
-- [ ] Start read-only preflight and display results
-- [ ] Run the three stages with progress UI
-- [ ] Verify final uid/euid and capabilities
-- [ ] Provide temporary-root actions through the root-session helper
-- [ ] Provide clear cleanup/reboot state
+- [x] Bundle the munch native orchestrator as an app asset/native file
+- [x] Verify its SHA-256 before execution (bundled and on-device checks implemented)
+- [x] Start read-only preflight and display results (part of native `auto`; UI shows log)
+- [ ] Run the three stages with progress UI (native stages implemented; live per-stage UI pending)
+- [ ] Verify final uid/euid and capabilities (app checks output markers; device run pending)
+- [ ] Provide temporary-root actions through the root-session helper (fixed diagnostic command list only in MVP)
+- [x] Provide clear cleanup/reboot state (warnings and post-run reboot status in UI)
 
 ### 3.4 Remote APK builds
 
-- [ ] Add GitHub Actions Gradle build workflow
-- [ ] Build debug APK remotely
-- [ ] Upload APK as Actions artifact
+- [x] Add GitHub Actions Gradle build workflow
+- [x] Build debug APK remotely
+- [x] Upload APK as Actions artifact
 - [ ] Verify APK metadata, package name, ABI, and signing certificate
 - [ ] Install on the connected phone and test end-to-end
+
+**Build evidence:** Actions run `51418404124` succeeded; artifact
+`munch-controller-debug` downloaded; APK SHA-256
+`7414b97cf679b444f670024c36d2942464eab204e1a34c65c4dc1ee5599d7585`.
+Installation returned `INSTALL_FAILED_USER_RESTRICTED: Install canceled by user`;
+Shizuku manager is present but its service was not running. End-to-end validation
+remains open.
 
 **Done when:** a debug APK runs the complete native chain through Shizuku on your exact phone and reports verified root.
 

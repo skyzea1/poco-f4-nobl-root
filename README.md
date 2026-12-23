@@ -27,6 +27,7 @@ HyperOS V816.0.12.0 firmware and kernel `4.19.157-perf-g1f9b135a6fcc`.
 | `ghostlock/` | Exploit research source, target headers, and the newer munch stack-stamping port. |
 | `ghostlock/munch_stamp/` | Active munch-specific port and its validation notes. |
 | `ghostlock/probes/` | Read-only diagnostic probes built through Actions. |
+| `android/` | Compose + Shizuku controller MVP, bundled native payload, and remote APK build notes. |
 | `firmware/` | Supplied munch kernel image/config and offset notes used for offline analysis. |
 | `kernelsu/` | KernelSU module artifact and integration notes; late-load is not yet validated. |
 | `pc-tool/` | Earlier host-side utility; its original fastboot route is ineffective on this firmware. |
@@ -71,6 +72,7 @@ live in these documents; this README stays a short overview and map.
 
 ### 5. Integrations and tooling
 
+- [`android/README.md`](android/README.md) — Android controller MVP scope, payload hash, build, and device-validation status.
 - [`kernelsu/README.md`](kernelsu/README.md) — KernelSU module build and late-load notes.
 - [`pc-tool/README.md`](pc-tool/README.md) — earlier PC utility and why its original fastboot route does not work on this firmware.
 
