@@ -2214,6 +2214,15 @@ int main(int argc, char **argv)
         mark(b);
         printf("[+] %s\n", b);
     }
+    if (g_probe == 27 || g_probe == 18 || g_probe == 96 || g_probe == 97) {
+        int cr = stage_cleanup(g_fs);
+        if (cr) {
+            printf("[!] generic stage cleanup failed rc=%d - do not continue on this boot\n", cr);
+            mark("generic-cleanup-failed");
+            return 3;
+        }
+        mark("generic-cleanup-ok");
+    }
 
     if (g_probe == 1 || g_probe == 9 || g_probe == 10 || g_probe == 12 || g_probe == 13) {
         char b[64];
