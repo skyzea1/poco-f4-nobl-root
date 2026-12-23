@@ -39,6 +39,9 @@ workflow artifact. No local Gradle/Android build is required or used.
   The APK is rebuilt automatically after bundling the hardened payload.
 - Hardened-payload APK rebuilt in Actions run `51420869153` (success), SHA-256:
   `e67374c406560be3fcc94ba18b2b6d741da4e1b438069c9be92aa8e0d9d14a02`.
+- Immediate-release hardened payload APK rebuilt in Actions run `51437351499`
+  (success), SHA-256:
+  `aed3b872c3eba1cb95fbfb09582ec578faa59d5ac5fb0a8dcd436a083050b38e`.
 - Phone installation: **verified**. After the user approved installation, the
   hardened-payload APK installed successfully (`versionName=0.1.0`, arm64-v8a).
 - UI on phone: **verified by screenshot and UI hierarchy**. It displayed
