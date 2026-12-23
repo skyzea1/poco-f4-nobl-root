@@ -90,8 +90,17 @@ workflow artifact. No local Gradle/Android build is required or used.
 
 ## GitHub releases
 
+First published prerelease:
+[`app-v0.1.0-alpha.1`](https://github.com/skyzea1/poco-f4-nobl-root/releases/tag/app-v0.1.0-alpha.1).
+The attached versioned package is
+`RootMyPoco-controller-app-v0.1.0-alpha.1.apk` (SHA-256
+`f7d8d2970f5f7f027c115b6155b9217699825d8d37db3c03c477e3395a4868e2`).
+It is an experimental debug-signed prerelease; native end-to-end reliability is
+still under investigation.
+
 Pushing a tag matching `app-v*` runs the app workflow and publishes the built APK
-as a GitHub prerelease. Example:
+as a GitHub prerelease using the versioned filename
+`RootMyPoco-controller-<tag>.apk`. Example:
 
 ```powershell
 git tag -a app-v0.1.0-alpha.1 -m "RootMyPoco controller alpha 1"

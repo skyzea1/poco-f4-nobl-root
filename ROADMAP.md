@@ -196,8 +196,13 @@ locked was rejected by MIUI, so the phone still has the previous installed APK.
 - [ ] Add update checks only if desired
 - [ ] Create stable signing keystore stored in GitHub Actions secrets
 - [ ] Build signed release APK in Actions
-- [ ] Publish GitHub release and changelog entry
+- [x] Publish first versioned GitHub prerelease and changelog entry
 - [ ] Test update installation over previous version
+
+**Release status:** `app-v0.1.0-alpha.1` is published as an experimental prerelease
+with versioned APK asset `RootMyPoco-controller-app-v0.1.0-alpha.1.apk`. It uses a
+runner-generated debug key; stable release signing and same-signature upgrades
+remain open.
 
 **Important:** a stable release needs one persistent signing key; CI-generated debug keys change every run and prevent normal app updates.
 

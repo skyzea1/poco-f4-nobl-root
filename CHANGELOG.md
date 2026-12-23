@@ -91,6 +91,10 @@ development timeline. This project does not yet publish numbered releases.
   reached stage 1 `post-trigger`/`after-write`, then rebooted before stage 1
   completion. Added tag-triggered GitHub prerelease publishing and published the
   first versioned app prerelease.
+- Published GitHub prerelease `app-v0.1.0-alpha.1` with versioned asset
+  `RootMyPoco-controller-app-v0.1.0-alpha.1.apk` (SHA-256 `f7d8d297…`). Tag-triggered
+  Actions run `51440387003` succeeded; workflow now uploads versioned filenames for
+  future `app-v*` tags.
 
 ## 2026-12-22 — Research pivot and payload/oracle fix
 

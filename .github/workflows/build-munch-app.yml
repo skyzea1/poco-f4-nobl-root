@@ -55,7 +55,13 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           APK=android/app/build/outputs/apk/debug/app-debug.apk
-          gh release view "${GITHUB_REF_NAME}" >/dev/null 2>&1 || \
-            gh release create "${GITHUB_REF_NAME}" "$APK#RootMyPoco-controller-${GITHUB_REF_NAME}.apk" \
+          ASSET="RootMyPoco-controller-${GITHUB_REF_NAME}.apk"
+          cp "$APK" "$ASSET"
+          sha256sum "$ASSET"
+          if gh release view "${GITHUB_REF_NAME}" >/dev/null 2>&1; then
+            gh release upload "${GITHUB_REF_NAME}" "$ASSET" --clobber
+          else
+            gh release create "${GITHUB_REF_NAME}" "$ASSET" \
               --title "RootMyPoco Controller ${GITHUB_REF_NAME}" \
               --prerelease --generate-notes
+          fi
