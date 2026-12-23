@@ -176,3 +176,25 @@ agree before any `current->cred` write.
   writable credential target or a write shape without a read-only collateral store.
 
 Phone recovered healthy; no root was achieved.
+
+## Round 5 — init_cred permission check and revised credential diagnosis
+
+- Parsed the recovered munch ELF directly. `init_cred` is at
+  `0xffffff800ae2be18`, section `.kernel2`, section flags `0x7` (WRITE|ALLOC|EXEC),
+  mapping to a writable `PT_LOAD` segment. It lies **outside** both `__start_rodata`
+  (`0xffffff8009600000`) and `__start_ro_after_init..__end_ro_after_init`
+  (`0xffffff800a704418..0xffffff800a708bb1`). The read-only collateral hypothesis is
+  therefore ruled out for `init_cred`.
+- Re-examined control flow: modes 7 and 17 enter special userspace-spin branches
+  before the ordinary `post-trigger` marker. Thus a trace ending at `pre-trigger`
+  does not prove the fault occurred inside the trigger.
+- Fresh-boot mode17 wrote the cred pointer and then survived indefinitely while
+  making no syscalls. Mode7 wrote the same target, spun in userspace, then panicked
+  on its first credential-reading syscall (`geteuid`) before writing its
+  `spin done euid=` marker. The likely state is that `current->cred` was replaced but
+  `current->real_cred` remained the old uid-2000 pointer, and the half-swapped
+  credential state faults when a syscall path touches it (munch has
+  `CONFIG_REFCOUNT_FULL=y` and `CONFIG_PANIC_ON_REFCOUNT_ERROR=y`).
+- Next: test a credential-independent syscall after the write, then a single write
+  targeting `real_cred`, and design a two-field credential update that does not reuse
+  a dirtied fake lock. No root has been verified.
