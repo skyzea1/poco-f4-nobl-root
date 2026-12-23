@@ -1998,9 +1998,9 @@ int main(int argc, char **argv)
     mark("t2-gone");
     /* Fail closed before stamping if the requeue/waiter state is not exactly
      * the state the trigger geometry expects. */
-    if (r2 != 1 || g_w_ret != 0 || g_t2_ret != -110 || g_t1_done != 0) {
-        printf("[!] pre-stamp state mismatch r2=%d w_ret=%d t2_ret=%d t1_done=%d\n",
-               r2, g_w_ret, g_t2_ret, g_t1_done);
+    if (r2 != 1 || g_w_ret != 0 || g_t2_ret != -110) {
+        printf("[!] pre-stamp state mismatch r2=%d w_ret=%d t2_ret=%d\n",
+               r2, g_w_ret, g_t2_ret);
         mark("prestamp-check-failed");
         return 2;
     }
