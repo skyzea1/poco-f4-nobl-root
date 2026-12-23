@@ -216,7 +216,9 @@ locked was rejected by MIUI, so the phone still has the previous installed APK.
 
 - [ ] Improve UI: phase timeline, live logs, failure explanation, reboot button
 - [ ] Add install history / last-run result
-- [ ] Add version and payload hash display
+- [x] Add version and payload hash display
+- [x] Dark-first default theme with semantic mint/cyan/amber/red palette
+- [x] Verify persistently signed dark release app-driven end-to-end
 - [ ] Add update checks only if desired
 - [ ] Create stable signing keystore stored in GitHub Actions secrets
 - [x] Create stable signing keystore stored in GitHub Actions secrets
@@ -234,6 +236,13 @@ remain open.
 the same certificate SHA-256 `6a4a3181…fa0d`; alpha3 installed in place over alpha2.
 UI history/live phase timeline polish remains open, and signed alpha3 still needs a
 successful app-driven trial due native trigger variance.
+
+**Signed alpha4 update:** dark-first UI with visible version/payload label published
+as `app-v0.2.0-alpha.4` (versionCode 5). Installed in place over alpha3 and verified
+app-driven end-to-end on boot `e2aba99d-…`: UI reported
+`Root session verified — reboot to clean up`, clean gid repair and cleanup. This
+closes persistent-signing, same-key upgrade and signed-release end-to-end checks;
+optional history/reboot-button polish and native trigger reliability statistics remain.
 
 **Important:** a stable release needs one persistent signing key; CI-generated debug keys change every run and prevent normal app updates.
 

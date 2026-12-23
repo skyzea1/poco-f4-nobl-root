@@ -114,6 +114,9 @@ Persistently signed releases:
 - `app-v0.2.0-alpha.3` — versionCode 4; asset
   `RootMyPoco-controller-app-v0.2.0-alpha.3.apk`, SHA-256
   `1254ff1cda684415cf4a3364e9f6c8f72ee7c222557e3a7c267fa81818658cde`.
+- `app-v0.2.0-alpha.4` — versionCode 5; dark-first teal/cyan/amber theme with
+  version/payload label; asset `RootMyPoco-controller-app-v0.2.0-alpha.4.apk`,
+  SHA-256 `81bbc5d36d55a7e5600c6f6f3507688378b21713c3d527f558e026882b7d881e`.
 - Both were built by tag-triggered Actions and signed by the persistent key in
   repository secrets. `apksigner` certificate SHA-256:
   `6a4a318104b8d27f309e747e9ea50dace35f9a40c817defca29d9eb2f59afa0d`.
@@ -124,6 +127,11 @@ Persistently signed releases:
   showed `Root session verified — reboot to clean up`.
 - Signed alpha3 app runs on two fresh boots panicked at stage 1 `pre-trigger`
   before `post-trigger`; native trigger reliability remains open.
+- Signed dark-themed alpha4 installed in place over alpha3 (same signer, versionCode
+  5) and completed an app-driven run on boot `e2aba99d-…`: UI reported
+  `Root session verified — reboot to clean up`, both stages logged
+  `cal-ret=-110`/`generic-cleanup-ok`, all five children logged repair success,
+  and the session shut down cleanly on the same boot.
 
 Pushing a tag matching `app-v*` runs the app workflow and publishes the built APK
 as a GitHub prerelease using the versioned filename

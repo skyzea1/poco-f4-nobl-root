@@ -123,6 +123,10 @@ development timeline. This project does not yet publish numbered releases.
 - App-driven alpha1 end-to-end succeeded (`Root session verified`) with clean gids;
   signed alpha3 panicked at stage 1 `pre-trigger` on two clean boots. Reliability
   remains the open native blocker.
+- App v0.2.0-alpha.4 dark-first theme: deep charcoal background, mint primary,
+  cyan secondary, amber warnings, red errors, distinct dark cards and log panel;
+  visible version and payload label. Signed release published and verified
+  app-driven end-to-end (`Root session verified`) with clean gid repair/cleanup.
 
 ## 2026-12-22 — Research pivot and payload/oracle fix
 
