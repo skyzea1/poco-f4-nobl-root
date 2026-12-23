@@ -264,6 +264,23 @@ static int leak_current_v2(uint64_t g_text, uint64_t *g_cur)
         cnt[k]++;
         if (cnt[k] > best) { best = cnt[k]; bv = vals[k]; }
     }
+    if (in_func == 0) {
+        uint64_t tops[16]; int tc[16]; int nt = 0;
+        for (i = 0; i < n; i++) {
+            uint64_t off = rs[i].ip - g_text;
+            if (off > 0x4000000ULL) continue;
+            for (k = 0; k < nt; k++) if (tops[k] == off) break;
+            if (k == nt) { if (nt >= 16) continue; tops[nt] = off; tc[nt] = 0; nt++; }
+            tc[k]++;
+        }
+        printf("[mode2-hist] n=%d top offsets:", n);
+        for (k = 0; k < nt; k++) printf(" 0x%llx=%d", (unsigned long long)tops[k], tc[k]);
+        printf("\n");
+        for (i = 0; i < n && i < 8; i++)
+            printf("[mode2-sample] ip_off=0x%llx x25=0x%llx x20=0x%llx\n",
+                   (unsigned long long)(rs[i].ip - g_text),
+                   (unsigned long long)rs[i].x25, (unsigned long long)rs[i].x20);
+    }
     free(rs);
     if (!bv || best < 3) {
         printf("[!] current v2 failed n=%d in___schedule=%d best=%d agree=%d\n",
