@@ -41,6 +41,10 @@ development timeline. This project does not yet publish numbered releases.
   cleanly on `exit`/EOF with process status 0 and no leftover process.
 - Plain `id` still warns about the corrupted supplementary gid; repair remains open.
 - Clean-boot trigger reliability still varies and needs measurement/hardening.
+- Added unified `auto` orchestrator (`7868fb4`): one invocation performed preflight,
+  all three stages, and automatic handoff to the root session. It returned
+  `AUTO_RC=0`, executed root commands, logged all stage markers, and left no process.
+  A same-boot second invocation was refused with exit code 13 before any write.
 
 ## 2026-12-22 — Research pivot and payload/oracle fix
 

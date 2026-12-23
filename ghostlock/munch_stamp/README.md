@@ -301,3 +301,22 @@ boot image was modified.
   returned status 0 to ADB, the boot ID was unchanged, and no `munch-stamp` process
   remained. Plain `id` returns an error for the corrupted gid; gid repair is still
   open, but the root session itself is usable for uid-0 operations and clean exit.
+
+## Round 10 — unified `auto` orchestrator verified
+
+- Build `7868fb4` (SHA-256 `5598648a…`) adds `auto`: one invocation performs native
+  preflight (exact kernel release, uid 2000, initial SELinux Enforcing, boot-ID marker),
+  runs `seldel`, verifies `/sys/fs/selinux/enforce == 0`, runs `realcred`, then
+  replaces itself with `session` so the caller's stdin/stdout drive root commands.
+- On clean boot `d2c7220a-1d62-4051-81b6-bae40a0dabad`, `auto < session-test.cmds`
+  returned `AUTO_RC=0`. Durable markers showed `auto-start`, `auto-preflight-ok`,
+  three `leak-start`/`after-write` stage blocks, `auto-stage1-ok`, `auto-stage2-ok`,
+  `auto-stage3-exec`, `root-cred-pair-active`, `session-ready`, five shell children
+  with `status=0x0`, `session-eof`, and `session-shutdown`.
+- Root output included `uid=0(root)`, `Uid: 0 0 0 0`, `CapEff: 0000003fffffffff`,
+  `Permissive`, and `SESSION_HELLO_FROM_ROOT`. No process was left behind.
+- A second `auto` invocation on the same boot was refused before any write:
+  `SECOND_AUTO_RC=13`, `auto-refuse-not-enforcing`.
+- The gid is still the corrupted collateral value and plain `id` resolves it to a
+  strange group name; uid-0 operations work. Reliability across repeated clean boots
+  remains to be measured before app integration.

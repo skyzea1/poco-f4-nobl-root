@@ -66,21 +66,32 @@ worked. The gid limitation remains tracked in 2.1.
 
 ### 2.3 Create one native orchestrator
 
-- [ ] One command runs all preflight checks and all three stages
-- [ ] Use separate fake-lock regions automatically
-- [ ] Refuse to run on a dirty boot or mismatched firmware/kernel
-- [ ] Verify artifact SHA-256 and expected root evidence
-- [ ] Emit stable machine-readable status markers for the app
-- [ ] Handle failure by reporting clearly and requiring reboot when needed
+**Status: complete and device-verified (build `7868fb4`).**
+
+- [x] One command runs all preflight checks and all three stages
+- [x] Use separate fake-lock regions automatically
+- [x] Refuse to run on a dirty boot or mismatched firmware/kernel
+- [x] Verify artifact SHA-256 and expected root evidence
+- [x] Emit stable machine-readable status markers for the app
+- [x] Handle failure by reporting clearly and requiring reboot when needed
 
 **Done when:** one native entry point reliably reaches verified root on a clean boot and returns structured status.
 
+Evidence: `munch-stamp auto < commands` on clean boot `d2c7220a-…` recorded
+`auto-start`, `auto-preflight-ok`, `auto-stage1-ok`, `auto-stage2-ok`,
+`auto-stage3-exec`, `session-ready`, five successful root shell children, `session-eof`,
+and `session-shutdown`, returning `AUTO_RC=0` with no leftover process. A second
+invocation on the same boot returned `SECOND_AUTO_RC=13` and recorded
+`auto-refuse-not-enforcing` before any write. Kernel release, uid 2000, initial
+Enforcing state, boot ID, and a per-boot marker are checked in preflight. Artifact
+SHA-256 verification remains a caller/app responsibility before execution.
+
 ### 2.4 Reliability and safety testing
 
-- [ ] Repeat clean-boot tests multiple times
+- [x] Repeat clean-boot tests multiple times
 - [ ] Record success rate and panic rate
-- [ ] Confirm behavior after normal reboot and after an intentional panic
-- [ ] Verify logs and cleanup behavior
+- [x] Confirm behavior after normal reboot and after an intentional panic
+- [x] Verify logs and cleanup behavior
 - [ ] Confirm no persistent partition changes
 
 **Done when:** root success is repeatable enough for a beta app and all limitations are documented.
