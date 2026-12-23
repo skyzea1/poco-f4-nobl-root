@@ -95,6 +95,15 @@ development timeline. This project does not yet publish numbered releases.
   `RootMyPoco-controller-app-v0.1.0-alpha.1.apk` (SHA-256 `f7d8d297…`). Tag-triggered
   Actions run `51440387003` succeeded; workflow now uploads versioned filenames for
   future `app-v*` tags.
+- Expanded DSH skill `clear-systems-question-framing` with the Linux/AOSP
+  prompt-architect guides: scope boundaries, four-part formula, terminology
+  translation, and subsystem anchors.
+- Added generic-path `stage_cleanup()` after post-trigger evidence (`73b7b9a`)
+  following subagent review. First clean-boot trial panicked at stage 1
+  `pre-trigger`; cleanup behavior remains unverified.
+- Review identified two major remaining issues: fake locks at
+  `init_task+0x900/+0x940` overlap live non-PI task fields; generic teardown must
+  reliably clean dangling PI state before exit. These remain open.
 
 ## 2026-12-22 — Research pivot and payload/oracle fix
 

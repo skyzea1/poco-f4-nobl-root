@@ -41,3 +41,26 @@ claims remain attributable and refusals are not mistaken for validation.
 - Actions taken from the review: moved priority/logging before stamping, released
   H_B immediately after the stamp signal, and added fail-closed pre-stamp/stamp
   checks. Runtime-zero audit for the alternate fake locks remains open.
+
+## Follow-up reviews
+
+- `cleanup-lock-review` (DSH subagent, read-only):
+  - the generic fast path returned from main without `stage_cleanup()`, leaving
+    W's `pi_blocked_on` pointing into its VMAP stack and H_B blocked on W's lock;
+    this best explains reboot after `post-trigger`/`after-write`;
+  - recommended cleanup after H_B release and before main returns/session loop;
+  - flagged `g_tid_hb` publication race, missing release barriers before
+    `g_w_stamped`/`g_t2_done`/`g_w_returned`, and missing fast-path `post-go`;
+  - warned `init_task+0x900/+0x940` are live non-PI fields (I/O accounting etc.),
+    not guaranteed zero scratch; proposed embedding fake rt_mutex in the zeroed
+    prefix of the MCAST stack copy (`buf+0x20`, destination base+0x3c60), subject
+    to verifying stable absolute stack destination.
+- `gpt-6.3-astra` general Linux credential-lifecycle answer: `prepare_creds`,
+  `commit_creds`, `put_cred`, and `group_info` all assume valid current
+  credentials; there is no supported syscall ordering guaranteed to recover from
+  a corrupted credential object. This supports avoiding collateral corruption
+  rather than trying to repair it with `setresgid`/`setgroups`.
+- `gpt-6.3-astra` general Android signing/release answer: use a dedicated
+  persistent release key stored only in GitHub Actions secrets; keep debug builds
+  disposable; increment `versionCode` monotonically; one-time clean install is
+  required when migrating from CI debug signatures.

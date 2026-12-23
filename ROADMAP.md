@@ -116,6 +116,17 @@ the stack stamp, with pre-stamp and stamp-result checks (`28d31d7`). First clean
 trial of `28d31d7` succeeded (`AUTO_RC=0`, 43.5 s, all stages `post-trigger`, final
 uid/euid 0). More clean-boot trials are required before recording a rate.
 
+**Latest review findings:** generic fast stages previously returned from main
+without `stage_cleanup()`, leaving dangling PI state during teardown; build
+`73b7b9a` adds cleanup after post-trigger evidence but its first trial panicked at
+stage 1 `pre-trigger`, so it remains unverified. Also, `init_task+0x900/+0x940`
+overlap live non-PI task fields and are not safe long-term fake locks. Proposed
+replacement: a fresh zeroed fake rt_mutex inside the MCAST copy scratch at
+`stack_base+0x3c80` (`buf+0x20`), pending confirmation that destination offset is
+stable. GPT-6.3 Astra general credential guidance confirms no supported syscall
+ordering can guarantee repair of corrupted credentials; avoiding collateral
+corruption is preferred.
+
 **Persistent-change audit (boot `8f5e839a-…`, after repeated tests):**
 `ro.boot.verifiedbootstate=green`, `ro.boot.vbmeta.device_state=locked`,
 `ro.boot.flash.locked=1`, `ro.boot.veritymode=enforcing`, vbmeta digest
