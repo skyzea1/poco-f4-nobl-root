@@ -1480,10 +1480,12 @@ int main(int argc, char **argv)
          * +0x00/+0x14/+0x18, where x8 is the sampled IP or return value
          * (0x7d0), never task_struct*. Do not gate writes on that false
          * signal. The twice-confirmed __schedule x25 leak is authoritative. */
-        if (leak_current_getuid(g_text, &gu) && gu == first)
-            printf("[getuid-diag] agreed=0x%llx\n", (unsigned long long)gu);
-        else
-            printf("[getuid-diag] unavailable/non-authoritative; schedule leak confirmed twice\n");
+        if (getenv("MUNCH_DIAG_GETUID")) {
+            if (leak_current_getuid(g_text, &gu) && gu == first)
+                printf("[getuid-diag] agreed=0x%llx\n", (unsigned long long)gu);
+            else
+                printf("[getuid-diag] unavailable/non-authoritative\n");
+        }
         mark("current-schedule-confirmed-twice");
     }
 
