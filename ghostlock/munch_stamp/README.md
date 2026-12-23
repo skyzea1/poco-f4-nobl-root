@@ -320,3 +320,20 @@ boot image was modified.
 - The gid is still the corrupted collateral value and plain `id` resolves it to a
   strange group name; uid-0 operations work. Reliability across repeated clean boots
   remains to be measured before app integration.
+
+## Round 11 — reliability trial and weak-sample fail-closed gate
+
+- Trial 1 of `auto` build `7868fb4` on clean boot `3644e979-…` succeeded
+  (`AUTO_RC=0`, 43.1 s, all three stages and clean root-session shutdown).
+- Trial 2 on the next clean boot `1d869f5a-…` panicked at stage 1 `pre-trigger`.
+  Its durable trace showed only `w-stack-votes=1590/1593 n=1593`, versus roughly
+  `2700–4900` samples in successful runs.
+- Build `df32dfb` adds a conservative fail-closed gate in `leak_own_stack`:
+  if `n < 2200` or majority votes `< 2100`, W aborts and spins without creating a
+  waiter; the stage returns failure before triggering. Marker:
+  `w-stack-weak-fail-closed`.
+- Hardened build `df32dfb` (SHA-256 `93bf4332…`) then completed a fresh-boot `auto`
+  run on `189271d3-…`: `AUTO_RC=0`, 43.4 s, final-stage stack vote `3037/3060`,
+  root children status 0, clean `session-shutdown`, no reboot. The weak-sample
+  refusal itself has not yet been observed live; it is designed to avoid the panic
+  pattern, not proven to eliminate all trigger failures.

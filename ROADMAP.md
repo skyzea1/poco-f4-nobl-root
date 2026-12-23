@@ -94,6 +94,13 @@ SHA-256 verification remains a caller/app responsibility before execution.
 - [x] Verify logs and cleanup behavior
 - [ ] Confirm no persistent partition changes
 
+**Reliability evidence so far:** trials are too few to publish a stable rate.
+Trial 1 (`7868fb4`, boot `3644e979-…`) succeeded in 43.1 s. Trial 2 (`7868fb4`,
+boot `1d869f5a-…`) panicked at stage 1 `pre-trigger` with only `n=1593` stack
+samples. A conservative fail-closed gate (`n >= 2200`, majority votes `>= 2100`)
+was added in `df32dfb`; the next clean-boot trial succeeded in 43.4 s with
+`n=3060` in the final stage. Weak-sample refusal has not yet been observed live.
+
 **Done when:** root success is repeatable enough for a beta app and all limitations are documented.
 
 ---

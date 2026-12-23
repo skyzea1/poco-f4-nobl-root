@@ -21,9 +21,9 @@ munch native orchestrator. It is a research/debug app, not a public root release
 
 ## Bundled payload
 
-`app/src/main/assets/munch-stamp` is the verified `auto` orchestrator build
-`7868fb4`, SHA-256
-`5598648aa1210ce28761ef4519d0dd4ef8890dc89fdfa046b49a842aa370a958`.
+`app/src/main/assets/munch-stamp` is the reliability-hardened `auto` orchestrator
+build `df32dfb`, SHA-256
+`93bf43322b27510205df5ade13f3205ed4593bf9a580654677fd12d0367efe73`.
 Do not replace it with another device's payload.
 
 ## Remote build
@@ -35,7 +35,8 @@ workflow artifact. No local Gradle/Android build is required or used.
 ## Current validation status
 
 - Source and APK build: **verified** in Actions run `51418404124` (success).
-- Debug APK SHA-256: `7414b97cf679b444f670024c36d2942464eab204e1a34c65c4dc1ee5599d7585`.
+- Previous MVP APK SHA-256: `7414b97cf679b444f670024c36d2942464eab204e1a34c65c4dc1ee5599d7585`.
+  The APK is rebuilt automatically after bundling the hardened payload.
 - Phone installation: **not yet completed**. MIUI returned
   `INSTALL_FAILED_USER_RESTRICTED: Install canceled by user` for both `adb install`
   and device-local `pm install`. This usually requires approving installation or

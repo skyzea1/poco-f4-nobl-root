@@ -50,6 +50,10 @@ development timeline. This project does not yet publish numbered releases.
   warnings, and dark log panel. GitHub Actions build run `51418404124` succeeded and
   uploaded the debug APK. Phone installation is pending because MIUI rejected the
   APK with `INSTALL_FAILED_USER_RESTRICTED`; end-to-end app run is not yet verified.
+- Reliability trial 2 of the orchestrator panicked at stage 1 with weak stack
+  sampling (`n=1593`). Added a fail-closed minimum-sample gate in `df32dfb` and
+  rebundled the hardened payload in the Android app. First hardened clean-boot
+  trial succeeded (`AUTO_RC=0`, 43.4 s, final-stage `n=3060`).
 
 ## 2026-12-22 — Research pivot and payload/oracle fix
 
