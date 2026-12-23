@@ -1364,6 +1364,7 @@ int main(int argc, char **argv)
     else if (argc > 1 && !strcmp(argv[1], "spincred")) g_probe = 17;
     else if (argc > 1 && !strcmp(argv[1], "realcred")) g_probe = 18;
     else if (argc > 1 && !strcmp(argv[1], "spinonly")) g_probe = 19;
+    else if (argc > 1 && !strcmp(argv[1], "credcheck")) g_probe = 7;
     else if (argc > 1 && !strcmp(argv[1], "ladder")) g_probe = 22;
     else if (argc > 1 && !strcmp(argv[1], "execsh")) g_probe = 23;
     else if (argc > 1 && !strcmp(argv[1], "sudo")) g_probe = 24;
@@ -1714,6 +1715,8 @@ int main(int argc, char **argv)
         /* cred swap, but main stays in userspace afterwards: separates "the
          * new cred is broken" from "a syscall path is unhappy with it" */
         case 17: g_pc = g_text + OFF_INIT_CRED;        g_right = g_cur + TASK_CRED;
+                 g_lock = g_task + TASK_PI_WAITERS; break;
+        case 7:  g_pc = g_text + OFF_INIT_CRED;        g_right = g_cur + TASK_CRED;
                  g_lock = g_task + TASK_PI_WAITERS; break;
         /* real_cred first: tells us whether the two cred pointers disagreeing
          * is what breaks, or the value itself */
