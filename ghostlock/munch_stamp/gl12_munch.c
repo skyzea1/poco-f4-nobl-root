@@ -507,7 +507,7 @@ static int collect_cs(struct prec *out, int max, long it)
 static int collect(struct prec *out, int max, int mode)
 {
     int fd = perf_open(0);
-    size_t data_sz = 4096 * 1024;
+    size_t data_sz = 16 * 1024 * 1024;
     void *base;
     uint64_t head, tail;
     int n = 0;
@@ -530,7 +530,7 @@ static int collect(struct prec *out, int max, int mode)
         struct timespec ts;
         ts.tv_sec = 0;
         ts.tv_nsec = 1000;
-        for (long i = 0; i < 20000L; i++) syscall(SYS_nanosleep, &ts, NULL);
+        for (long i = 0; i < 60000L; i++) syscall(SYS_nanosleep, &ts, NULL);
     } else {
         struct sched_param sp;
         memset(&sp, 0, sizeof(sp));
@@ -703,7 +703,7 @@ static int leak_current(void)
 
 static int leak_current_v2(void)
 {
-    enum { N = 150000 };
+    enum { N = 300000 };
     struct prec *rs = calloc(N, sizeof(*rs));
     uint64_t vals[64];
     int cnt[64], acnt[64];
