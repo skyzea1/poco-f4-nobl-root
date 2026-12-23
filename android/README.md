@@ -42,6 +42,10 @@ workflow artifact. No local Gradle/Android build is required or used.
 - Immediate-release hardened payload APK rebuilt in Actions run `51437351499`
   (success), SHA-256:
   `aed3b872c3eba1cb95fbfb09582ec578faa59d5ac5fb0a8dcd436a083050b38e`.
+- Attempt to install this rebuilt APK over the earlier one while the phone was on
+  the lock screen returned `INSTALL_FAILED_USER_RESTRICTED: Install canceled by
+  user`. The installed app therefore remains the previous hardened-payload build
+  until the update is approved/unlocked and installed.
 - Phone installation: **verified**. After the user approved installation, the
   hardened-payload APK installed successfully (`versionName=0.1.0`, arm64-v8a).
 - UI on phone: **verified by screenshot and UI hierarchy**. It displayed

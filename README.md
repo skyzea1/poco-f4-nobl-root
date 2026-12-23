@@ -91,6 +91,7 @@ live in these documents; this README stays a short overview and map.
 ### 8. AI-agent instructions and GitHub templates
 
 - [`AGENTS.md`](AGENTS.md) — build, safety, evidence, and documentation rules for coding agents.
+- [`docs/AI-REVIEW-LOG.md`](docs/AI-REVIEW-LOG.md) — record of Codex/subagent reviews, refusals, and the DSH questioning skill.
 - [`.github/copilot-instructions.md`](.github/copilot-instructions.md) — short GitHub Copilot guidance.
 - [`.github/PULL_REQUEST_TEMPLATE.md`](.github/PULL_REQUEST_TEMPLATE.md) — pull request safety and docs checklist.
 - [`.github/ISSUE_TEMPLATE/bug_report.md`](.github/ISSUE_TEMPLATE/bug_report.md) — reproducible problem template.

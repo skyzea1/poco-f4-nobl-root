@@ -80,6 +80,12 @@ development timeline. This project does not yet publish numbered releases.
     window.
   - Build `28d31d7` completed all stages on clean boot `215dd4b6-…`, `AUTO_RC=0`
     in 43.5 s, final uid/euid 0 and clean session shutdown. Rebundled into the app.
+- Saved user DSH skill `clear-systems-question-framing` for clear subsystem-level
+  AI questions and fresh ephemeral Codex sessions. Added `docs/AI-REVIEW-LOG.md`
+  recording GPT-6.3 Astra, GPT-6.2 Astra, and GPT-6.2 Sol refusals and the useful
+  DSH `trigger-review` findings.
+- Rebuilt hardened APK installed-update attempt was rejected while the phone was
+  locked; the previously installed APK remains active.
 
 ## 2026-12-22 — Research pivot and payload/oracle fix
 

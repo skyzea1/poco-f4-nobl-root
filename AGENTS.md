@@ -33,3 +33,13 @@ These rules apply to the whole repository.
 - Preserve upstream license headers and attribution in adapted files.
 - Never commit credentials, signing keys, personal data, or untrusted third-party
   payload archives.
+
+## External model review
+
+- Before asking Codex or another research model, load the user-created DSH skill
+  `clear-systems-question-framing` from
+  `C:\Users\athif\.dsh\skills\clear-systems-question-framing\SKILL.md`.
+- Start a fresh ephemeral Codex thread for each independent question; never resume
+  a prior thread for a new question.
+- Record model, prompt, refusal, or code-specific findings in `docs/AI-REVIEW-LOG.md`.
+- Never treat a generic answer or a refusal as validation of the code.

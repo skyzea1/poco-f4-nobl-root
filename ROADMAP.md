@@ -180,6 +180,9 @@ Hardened-payload APK SHA-256
 `e67374c406560be3fcc94ba18b2b6d741da4e1b438069c9be92aa8e0d9d14a02`
 installed successfully as version 0.1.0. UI and Shizuku permission were verified on
 phone. First app-driven run panicked and rebooted; end-to-end validation remains open.
+Immediate-release payload `28d31d7` rebuilt successfully in Actions run
+`51437351499` (APK SHA-256 `aed3b872…`). Installing that update while the phone was
+locked was rejected by MIUI, so the phone still has the previous installed APK.
 
 **Done when:** a debug APK runs the complete native chain through Shizuku on your exact phone and reports verified root.
 
