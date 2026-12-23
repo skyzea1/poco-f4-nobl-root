@@ -115,6 +115,14 @@ development timeline. This project does not yet publish numbered releases.
 - Published GitHub prerelease `app-v0.2.0-alpha.1` with versioned asset
   `RootMyPoco-controller-app-v0.2.0-alpha.1.apk` (SHA-256 `3b782962…`). Tag workflow
   run `51444561154` succeeded.
+- Persistent release signing implemented: one-time remote key generation stored
+  encrypted PKCS12/password in Actions secrets and deleted the remote artifact;
+  Gradle release signing and tag workflow verified with certificate SHA-256
+  `6a4a3181…fa0d`. Published signed `app-v0.2.0-alpha.2` and `app-v0.2.0-alpha.3`.
+  Phone in-place update alpha2→alpha3 succeeded with same signer/versionCode 4.
+- App-driven alpha1 end-to-end succeeded (`Root session verified`) with clean gids;
+  signed alpha3 panicked at stage 1 `pre-trigger` on two clean boots. Reliability
+  remains the open native blocker.
 
 ## 2026-12-22 — Research pivot and payload/oracle fix
 

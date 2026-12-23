@@ -106,6 +106,25 @@ versionCode 2, attached package
 It bundles verified clean-gid payload `2a934e5`; it is still marked prerelease
 because repeated app-driven end-to-end trials and persistent release signing remain open.
 
+Persistently signed releases:
+
+- `app-v0.2.0-alpha.2` — versionCode 3; asset
+  `RootMyPoco-controller-app-v0.2.0-alpha.2.apk`, SHA-256
+  `4d73d30f3ee8c5fc9d6af755c93d55ece14082fd68fcb6de91595a1a8c07fa39`.
+- `app-v0.2.0-alpha.3` — versionCode 4; asset
+  `RootMyPoco-controller-app-v0.2.0-alpha.3.apk`, SHA-256
+  `1254ff1cda684415cf4a3364e9f6c8f72ee7c222557e3a7c267fa81818658cde`.
+- Both were built by tag-triggered Actions and signed by the persistent key in
+  repository secrets. `apksigner` certificate SHA-256:
+  `6a4a318104b8d27f309e747e9ea50dace35f9a40c817defca29d9eb2f59afa0d`.
+- Phone migration: uninstalled debug-signed alpha1, installed signed alpha2, then
+  `adb install -r` alpha3 succeeded in place over alpha2 with the same signer
+  (`abc53960`), versionCode 4. Persistent signing/upgrade path is verified.
+- App-driven alpha1 (same clean-gid payload) succeeded on boot `1c193bd7-…` and UI
+  showed `Root session verified — reboot to clean up`.
+- Signed alpha3 app runs on two fresh boots panicked at stage 1 `pre-trigger`
+  before `post-trigger`; native trigger reliability remains open.
+
 Pushing a tag matching `app-v*` runs the app workflow and publishes the built APK
 as a GitHub prerelease using the versioned filename
 `RootMyPoco-controller-<tag>.apk`. Example:
@@ -117,6 +136,7 @@ git push origin app-v0.1.0-alpha.1
 
 Before tagging, update `versionCode` and `versionName` in `app/build.gradle.kts` and
 the changelog. Current debug CI builds use runner-generated debug keys, so
-same-signature upgrades are not yet guaranteed; clean uninstall/reinstall may be
-required. A persistent release-signing key stored in Actions secrets is still a
-roadmap item.
+main-branch debug builds remain disposable. Tags `app-v*` decode the encrypted
+PKCS12 from `MUNCH_KEYSTORE_BASE64`/`MUNCH_KEYSTORE_PASSWORD`, build a signed release
+APK, verify it with `apksigner`, and publish it. Same-key tag upgrades are verified;
+debug-to-release requires one clean install.
