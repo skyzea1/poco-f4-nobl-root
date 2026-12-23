@@ -78,6 +78,7 @@
 #include <sys/stat.h>
 #include <sys/syscall.h>
 #include <sys/types.h>
+#include <sys/utsname.h>
 #include <sys/wait.h>
 #include <time.h>
 #include <unistd.h>
@@ -1368,6 +1369,111 @@ static int run_stage(uint64_t pc, uint64_t right)
 
 /* ---------------- main ---------------------------------------------- */
 
+/* ---------------- unified native orchestrator ----------------------- */
+
+static int auto_read_small(const char *path, char *buf, size_t cap)
+{
+    int fd = open(path, O_RDONLY);
+    ssize_t n;
+    if (fd < 0 || cap == 0) return -1;
+    n = read(fd, buf, cap - 1);
+    close(fd);
+    if (n <= 0) return -1;
+    buf[n] = 0;
+    while (n > 0 && (buf[n - 1] == '\n' || buf[n - 1] == '\r')) buf[--n] = 0;
+    return (int)n;
+}
+
+static int auto_child(const char *self, const char *mode)
+{
+    pid_t p = fork();
+    int st = 0;
+    if (p == 0) {
+        execl("/proc/self/exe", self, mode, (char *)0);
+        _exit(127);
+    }
+    if (p < 0) return -1;
+    if (waitpid(p, &st, 0) < 0) return -1;
+    if (WIFEXITED(st)) return WEXITSTATUS(st);
+    return 128 + WTERMSIG(st);
+}
+
+/* One command: preflight -> seldel -> realcred -> exec session.
+ * Child stages append to gl12.out and gl12.log; the final session keeps the
+ * caller's stdin/stdout contract so a Shizuku remote process can drive it. */
+static int orchestrator_auto(const char *self)
+{
+    struct utsname u;
+    char buf[128], boot[128], old[128];
+    int ofd, rc, efd;
+    ssize_t n;
+    const char *marker = "/data/local/tmp/munch-root.bootid";
+
+    ofd = open("/data/local/tmp/gl12.out", O_WRONLY | O_CREAT | O_TRUNC, 0644);
+    if (ofd >= 0) { dup2(ofd, 1); dup2(ofd, 2); if (ofd > 2) close(ofd); }
+    unlink("/data/local/tmp/gl12.log");
+    setenv("MUNCH_CHILD", "1", 1);
+    mark("auto-start");
+    printf("=== RootMyPoco munch orchestrator ===\n");
+
+    if (uname(&u) != 0 || strcmp(u.release, "4.19.157-perf-g1f9b135a6fcc") != 0) {
+        printf("[auto] unsupported kernel release: %s\n", uname(&u) == 0 ? u.release : "unknown");
+        mark("auto-refuse-kernel"); return 10;
+    }
+    if (getuid() != 2000) {
+        printf("[auto] must run as ADB/Shizuku shell uid 2000, got %d\n", (int)getuid());
+        mark("auto-refuse-uid"); return 11;
+    }
+    efd = open("/sys/fs/selinux/enforce", O_RDONLY);
+    if (efd < 0) { mark("auto-refuse-selinux-read"); return 12; }
+    n = read(efd, buf, 1); close(efd);
+    if (n != 1 || buf[0] != '1') {
+        printf("[auto] SELinux is not Enforcing - reboot first; refusing dirty boot\n");
+        mark("auto-refuse-not-enforcing"); return 13;
+    }
+    if (auto_read_small("/proc/sys/kernel/random/boot_id", boot, sizeof(boot)) <= 0) {
+        mark("auto-refuse-no-bootid"); return 14;
+    }
+    if (auto_read_small(marker, old, sizeof(old)) > 0 && !strcmp(old, boot)) {
+        printf("[auto] this boot already ran a stage - reboot before retrying\n");
+        mark("auto-refuse-dirty-boot"); return 15;
+    }
+    {
+        int m = open(marker, O_WRONLY | O_CREAT | O_TRUNC, 0644);
+        if (m < 0) { mark("auto-refuse-marker"); return 16; }
+        write(m, boot, strlen(boot)); write(m, "\n", 1); fsync(m); close(m);
+    }
+    printf("[auto] kernel=%s uid=%d boot=%s\n", u.release, (int)getuid(), boot);
+    mark("auto-preflight-ok");
+
+    rc = auto_child(self, "seldel");
+    if (rc != 3 && rc != 0) {
+        printf("[auto] stage1 child failed rc=%d\n", rc);
+        mark("auto-stage1-failed"); return 20;
+    }
+    efd = open("/sys/fs/selinux/enforce", O_RDONLY);
+    n = efd >= 0 ? read(efd, buf, 1) : -1;
+    if (efd >= 0) close(efd);
+    if (n != 1 || buf[0] != '0') {
+        printf("[auto] stage1 did not make SELinux permissive\n");
+        mark("auto-stage1-verify-failed"); return 21;
+    }
+    printf("[auto] stage1 verified: SELinux Permissive\n");
+    mark("auto-stage1-ok");
+
+    rc = auto_child(self, "realcred");
+    if (rc != 3 && rc != 0) {
+        printf("[auto] stage2 child failed rc=%d\n", rc);
+        mark("auto-stage2-failed"); return 22;
+    }
+    printf("[auto] stage2 returned; handing stdin/stdout to root session\n");
+    mark("auto-stage2-ok");
+    mark("auto-stage3-exec");
+    execl("/proc/self/exe", self, "session", (char *)0);
+    mark("auto-stage3-exec-failed");
+    return 23;
+}
+
 static void show_ids(const char *tag)
 {
     printf("[%s] uid=%d euid=%d gid=%d egid=%d\n", tag,
@@ -1380,8 +1486,11 @@ int main(int argc, char **argv)
     int r1, r2, i;
 
     setvbuf(stdout, NULL, _IONBF, 0);
+    if (argc > 1 && !strcmp(argv[1], "auto"))
+        return orchestrator_auto(argv[0]);
     {
-        int ofd = open("/data/local/tmp/gl12.out", O_WRONLY | O_CREAT | O_TRUNC, 0644);
+        int flags = O_WRONLY | O_CREAT | (getenv("MUNCH_CHILD") ? O_APPEND : O_TRUNC);
+        int ofd = open("/data/local/tmp/gl12.out", flags, 0644);
         if (ofd >= 0) { dup2(ofd, 1); dup2(ofd, 2); if (ofd > 2) close(ofd); }
     }
     if (argc > 1 && !strcmp(argv[1], "probe")) g_probe = 1;
