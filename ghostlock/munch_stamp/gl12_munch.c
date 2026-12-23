@@ -1713,14 +1713,16 @@ int main(int argc, char **argv)
         case 15: g_pc = g_my_cred;                     g_right = g_cur + TASK_CRED;  break;
         /* cred swap, but main stays in userspace afterwards: separates "the
          * new cred is broken" from "a syscall path is unhappy with it" */
-        case 17: g_pc = g_text + OFF_INIT_CRED;        g_right = g_cur + TASK_CRED;  break;
+        case 17: g_pc = g_text + OFF_INIT_CRED;        g_right = g_cur + TASK_CRED;
+                 g_lock = g_task + TASK_PI_WAITERS; break;
         /* real_cred first: tells us whether the two cred pointers disagreeing
          * is what breaks, or the value itself */
         case 18: g_pc = g_text + OFF_INIT_CRED;        g_right = g_cur + 0x7e0;     break;
         case 19: g_pc = g_text + OFF_INIT_CRED;        g_right = g_cur + TASK_CRED;  break;
         case 22: g_pc = g_text + OFF_INIT_CRED;        g_right = g_cur + TASK_CRED;  break;
         case 23: g_pc = g_text + OFF_INIT_CRED;        g_right = g_cur + TASK_CRED;  break;
-        case 24: g_pc = g_text + OFF_INIT_CRED;        g_right = g_cur + TASK_CRED;  break;
+        case 24: g_pc = g_text + OFF_INIT_CRED;        g_right = g_cur + TASK_CRED;
+                 g_lock = g_task + TASK_PI_WAITERS; break;
         case 25: g_pc = g_text + OFF_INIT_CRED;        g_right = g_cur + TASK_CRED;  break;
         case 26: g_pc = g_text + OFF_INIT_CRED;        g_right = g_cur + TASK_CRED;  break;
         /* disable SELinux: main write *(selinux_state) = init_stack, whose low
