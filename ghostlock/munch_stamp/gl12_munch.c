@@ -1261,7 +1261,9 @@ static int run_stage(uint64_t pc, uint64_t right)
     g_fake_lock = g_stack_base + 0x100;
     g_zero_val  = g_stack_base + 0x200;
     g_zero_tgt  = g_stack_base + 0x208;
-    g_lock = g_fake_lock;
+    /* Munch: VMAP stack low page is not guaranteed zero on reuse. init_task's
+     * empty PI fields form a stable zero rt_mutex for the fake lock. */
+    g_lock = g_task + TASK_PI_WAITERS;
 
     pthread_create(&thH, NULL, h_thr, NULL);
     pthread_create(&thT1, NULL, t1_thr, NULL);
@@ -1723,14 +1725,16 @@ int main(int argc, char **argv)
         case 26: g_pc = g_text + OFF_INIT_CRED;        g_right = g_cur + TASK_CRED;  break;
         /* disable SELinux: main write *(selinux_state) = init_stack, whose low
          * 16 bits are 0 so bytes 0 (initialized) and 1 (enforcing) become 0. */
-        case 27: g_pc = g_text + OFF_INIT_STACK;       g_right = g_text + OFF_SELINUX_STATE; break;
+        case 27: g_pc = g_text + OFF_INIT_STACK;       g_right = g_text + OFF_SELINUX_STATE;
+                 g_lock = g_task + TASK_PI_WAITERS; break;
         /* harmless oracle: *(boot_id alias)=pc, collateral stays in W stack scratch */
         case 99: g_pc = zval; g_right = MUNCH_BOOTID_ALIAS;
                  g_lock = g_task + TASK_PI_WAITERS; break;
         /* diagnostic only: both primary and collateral writes stay in W scratch */
         case 98: g_pc = zval; g_right = ztgt;
                  g_lock = g_task + TASK_PI_WAITERS; break;
-        case 28: g_pc = g_text + OFF_INIT_CRED;         g_right = g_cur + TASK_CRED;        break;
+        case 28: g_pc = g_text + OFF_INIT_CRED;         g_right = g_cur + TASK_CRED;
+                 g_lock = g_task + TASK_PI_WAITERS; break;
         default: g_pc = g_text + OFF_INIT_CRED; g_right = g_cur + TASK_CRED;        break;
         }
     }
