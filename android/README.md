@@ -37,6 +37,8 @@ workflow artifact. No local Gradle/Android build is required or used.
 - Source and APK build: **verified** in Actions run `51418404124` (success).
 - Previous MVP APK SHA-256: `7414b97cf679b444f670024c36d2942464eab204e1a34c65c4dc1ee5599d7585`.
   The APK is rebuilt automatically after bundling the hardened payload.
+- Hardened-payload APK rebuilt in Actions run `51420869153` (success), SHA-256:
+  `e67374c406560be3fcc94ba18b2b6d741da4e1b438069c9be92aa8e0d9d14a02`.
 - Phone installation: **not yet completed**. MIUI returned
   `INSTALL_FAILED_USER_RESTRICTED: Install canceled by user` for both `adb install`
   and device-local `pm install`. This usually requires approving installation or

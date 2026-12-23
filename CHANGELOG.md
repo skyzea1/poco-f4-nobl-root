@@ -53,7 +53,8 @@ development timeline. This project does not yet publish numbered releases.
 - Reliability trial 2 of the orchestrator panicked at stage 1 with weak stack
   sampling (`n=1593`). Added a fail-closed minimum-sample gate in `df32dfb` and
   rebundled the hardened payload in the Android app. First hardened clean-boot
-  trial succeeded (`AUTO_RC=0`, 43.4 s, final-stage `n=3060`).
+  trial succeeded (`AUTO_RC=0`, 43.4 s, final-stage `n=3060`). The app rebuilt
+  successfully in Actions run `51420869153`.
 
 ## 2026-12-22 — Research pivot and payload/oracle fix
 
