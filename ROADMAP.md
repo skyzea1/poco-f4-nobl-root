@@ -1,38 +1,172 @@
-# Roadmap
+# RootMyPoco — Clear Project Roadmap
 
-The core temporary-root milestone is verified. Remaining work is about making it
-cleaner, safer, and easier to use.
+**Current status:** Temporary in-memory root is verified on the POCO F4. It is not
+permanent root, and the native chain still needs hardening before a polished one-tap
+app.
 
-## Completed
+---
 
-- [x] Recover munch symbols and runtime stack geometry.
-- [x] Validate KASLR and current-task leaks on the connected phone.
-- [x] Confirm controlled kernel write through SELinux state change.
-- [x] Replace both credential pointers on one boot using distinct fake locks.
-- [x] Verify a uid-0 root child with full capabilities and a working shell child.
-- [x] Move builds to GitHub Actions with SHA-256 verification.
+## Phase 1 — Core exploit and verification ✅ Complete
 
-## Next — hardening and usability
+- [x] Confirm exact target: POCO F4 Global `munch`, HyperOS `V816.0.12.0.ULMMIXM`, kernel `4.19.157-perf-g1f9b135a6fcc`
+- [x] Recover munch kernel symbols and offsets from the supplied firmware image
+- [x] Move all builds to GitHub Actions; no local compilation or WSL
+- [x] Validate KASLR leak on the phone
+- [x] Validate current-task pointer leak and repeatability checks
+- [x] Measure actual runtime stack geometry
+- [x] Fix trigger instability by using zero `init_task` fields as fake locks
+- [x] Confirm controlled kernel write by changing SELinux from Enforcing to Permissive
+- [x] Complete three-stage same-boot chain:
+  - [x] Stage 1: SELinux Permissive
+  - [x] Stage 2: `real_cred = init_cred`
+  - [x] Stage 3: `cred = init_cred`
+- [x] Verify a root child reports `uid=0`, `euid=0`, full effective capabilities
+- [x] Verify a root shell child prints `ROOT_SHELL_OK` and exits successfully
+- [x] Confirm root is temporary and lost on reboot
+- [x] Add fail-closed checks for device identity, hashes, leaks, and boot state
+- [x] Merge verified source and documentation into GitHub `main`
+- [x] Add categorized documentation, changelog, roadmap, FAQ, policies, templates
 
-- [ ] Repair or avoid corrupting the supplementary gid field so common tools do not
-  emit gid warnings.
-- [ ] Replace the diagnostic long-lived parent with a controlled root-session helper
-  that exits cleanly and documents cleanup/reboot behavior.
-- [ ] Add a single orchestrator for the three stages with fail-closed gates and
-  per-stage evidence.
-- [ ] Add automated remote checks for source invariants and artifact reproducibility.
+---
 
-## Later — optional integrations
+## Phase 2 — Native stabilization 🔄 Next priority
 
-- [ ] Validate KernelSU late-load against a munch-built, ABI-matching module.
-- [ ] Evaluate an optional one-tap Android wrapper only after the native chain is
-  stable and well tested.
-- [ ] Expand compatibility only when exact firmware/build offsets and runtime
-  measurements have been independently derived.
+These are the critical prerequisites for a reliable one-tap app.
 
-## Out of scope
+### 2.1 Fix or safely handle the corrupted supplementary gid
 
-- Permanent bootloader unlock, partition flashing, or bypassing device ownership
-  protections.
-- Copying alioth/thyme/munch offsets between different kernel hashes.
-- Supporting untrusted third-party binaries or password-protected archives.
+- [ ] Understand exactly which credential fields the collateral store corrupts
+- [ ] Avoid corrupting `init_cred+8`, or repair the active process credentials safely
+- [ ] Verify normal tools such as `id`, package manager calls, and shell commands without gid warnings
+- [ ] Confirm behavior remains memory-only and reboot-restorable
+
+**Done when:** a root child has clean uid/gid behavior and common root commands work without warnings.
+
+### 2.2 Build a controlled root-session helper
+
+- [ ] Replace the current “fork validation children then pause forever” behavior
+- [ ] Provide a controlled command/session interface for root operations
+- [ ] Support clean shutdown or explicit session end
+- [ ] Report clear states: probing, staging, root active, failed, reboot required
+- [ ] Ensure leftover threads/processes cannot destabilize the phone
+
+**Done when:** the native process can perform useful root commands on request and exit or stop cleanly.
+
+### 2.3 Create one native orchestrator
+
+- [ ] One command runs all preflight checks and all three stages
+- [ ] Use separate fake-lock regions automatically
+- [ ] Refuse to run on a dirty boot or mismatched firmware/kernel
+- [ ] Verify artifact SHA-256 and expected root evidence
+- [ ] Emit stable machine-readable status markers for the app
+- [ ] Handle failure by reporting clearly and requiring reboot when needed
+
+**Done when:** one native entry point reliably reaches verified root on a clean boot and returns structured status.
+
+### 2.4 Reliability and safety testing
+
+- [ ] Repeat clean-boot tests multiple times
+- [ ] Record success rate and panic rate
+- [ ] Confirm behavior after normal reboot and after an intentional panic
+- [ ] Verify logs and cleanup behavior
+- [ ] Confirm no persistent partition changes
+
+**Done when:** root success is repeatable enough for a beta app and all limitations are documented.
+
+---
+
+## Phase 3 — Android one-tap controller app 🔜 After native stabilization
+
+Modeled on Root My Galaxy and Root My Pixel: normal Compose app + Shizuku-launched native helper.
+
+### 3.1 App foundation
+
+- [ ] Create Android app module using Kotlin + Jetpack Compose
+- [ ] Add exact-device compatibility screen: model, fingerprint, kernel string
+- [ ] Add clear unsupported-device fail-closed screen
+- [ ] Add warnings: temporary root, possible reboot, backup recommendation, reboot after use
+
+### 3.2 Shizuku integration
+
+- [ ] Detect whether Shizuku is running
+- [ ] Request and verify Shizuku permission
+- [ ] Execute native helper as uid 2000
+- [ ] Stage bundled payload to `/data/local/tmp`
+- [ ] Stream logs and process status back to the app
+
+### 3.3 Native payload integration
+
+- [ ] Bundle the munch native orchestrator as an app asset/native file
+- [ ] Verify its SHA-256 before execution
+- [ ] Start read-only preflight and display results
+- [ ] Run the three stages with progress UI
+- [ ] Verify final uid/euid and capabilities
+- [ ] Provide temporary-root actions through the root-session helper
+- [ ] Provide clear cleanup/reboot state
+
+### 3.4 Remote APK builds
+
+- [ ] Add GitHub Actions Gradle build workflow
+- [ ] Build debug APK remotely
+- [ ] Upload APK as Actions artifact
+- [ ] Verify APK metadata, package name, ABI, and signing certificate
+- [ ] Install on the connected phone and test end-to-end
+
+**Done when:** a debug APK runs the complete native chain through Shizuku on your exact phone and reports verified root.
+
+---
+
+## Phase 4 — Release polish 🔜 After working beta app
+
+- [ ] Improve UI: phase timeline, live logs, failure explanation, reboot button
+- [ ] Add install history / last-run result
+- [ ] Add version and payload hash display
+- [ ] Add update checks only if desired
+- [ ] Create stable signing keystore stored in GitHub Actions secrets
+- [ ] Build signed release APK in Actions
+- [ ] Publish GitHub release and changelog entry
+- [ ] Test update installation over previous version
+
+**Important:** a stable release needs one persistent signing key; CI-generated debug keys change every run and prevent normal app updates.
+
+---
+
+## Phase 5 — Optional integrations 🔜 Later, not required for first app
+
+### KernelSU / SukiSU late-load
+
+- [ ] Build or verify a munch-ABI-matching kernel module
+- [ ] Validate module loading from the verified root session
+- [ ] Validate `ksud` userspace packaging
+- [ ] Review SELinux-policy and stub limitations
+- [ ] Test stability and reboot behavior
+- [ ] Only then expose a manager/root-manager integration in the app
+
+### Broader compatibility
+
+- [ ] Only for exact new firmware/kernel hashes
+- [ ] Derive offsets and runtime geometry independently per build
+- [ ] Never copy alioth/thyme offsets
+
+---
+
+## Out of scope ❌
+
+- [ ] Permanent root
+- [ ] Bootloader unlock
+- [ ] Flashing or modifying partitions
+- [ ] Bypassing device ownership/security protections
+- [ ] Reusing other devices’ binaries or third-party password-protected archives
+
+---
+
+## Recommended order right now
+
+1. **Fix/handle gid corruption**
+2. **Build native root-session helper**
+3. **Create one native orchestrator**
+4. **Run repeat clean-boot reliability tests**
+5. **Build Compose + Shizuku controller app**
+6. **Build debug APK in GitHub Actions and test on phone**
+7. **Polish UI and release signing**
+8. **Optionally attempt KernelSU late-load afterward**
