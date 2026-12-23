@@ -2079,6 +2079,25 @@ int main(int argc, char **argv)
         int st = 0;
         char rb[128];
         mark("root-cred-pair-active");
+        errno = 0;
+        {
+            int gr = setgroups(0, (const gid_t *)0);
+            snprintf(rb, sizeof(rb), "repair-setgroups-ret=%d errno=%d", gr, errno);
+            mark(rb);
+        }
+        errno = 0;
+        {
+            int rr = setresgid(0, 0, 0);
+            snprintf(rb, sizeof(rb), "repair-setresgid-ret=%d errno=%d", rr, errno);
+            mark(rb);
+        }
+        errno = 0;
+        {
+            int ru = setresuid(0, 0, 0);
+            snprintf(rb, sizeof(rb), "repair-setresuid-ret=%d errno=%d", ru, errno);
+            mark(rb);
+        }
+        mark("repair-done");
         ch = fork();
         if (ch == 0) {
             execl("/system/bin/id", "id", (char *)0);
