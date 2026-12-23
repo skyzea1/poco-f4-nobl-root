@@ -271,3 +271,18 @@ are all 0 with full effective capabilities and a working root shell child. The
 supplementary gid is corrupted by the collateral store; uid-0 operations work, but
 gid-dependent userspace tools may warn. Root is lost on reboot; no partition or
 boot image was modified.
+
+## Round 9 — stabilization experiments (not yet verified as root session)
+
+- Credential field mapping from munch disassembly: `uid@0x04`, `gid@0x08`,
+  `suid@0x0c`, `sgid@0x10`, `euid@0x14`, `egid@0x18`, `fsuid@0x1c`, `fsgid@0x20`.
+  The rb-erase collateral store at `init_cred+8` corrupts gid/suid.
+- `setgroups(0,NULL)` after the credential pair is active panics before returning.
+- `setresgid(0,0,0)` also panics before returning; both repair attempts were gated
+  behind `MUNCH_TRY_REPAIR` so the default root path remains the verified one.
+- Added a prototype `session` mode that should expose line-oriented shell commands
+  over stdin and log results to `gl12.out`; its first build reached the trigger but
+  panicked at `pre-trigger`, so the session interface is **not yet device-verified**.
+- Trigger reliability varies across clean boots. The verified reference artifact
+  remains build `55b95a4` (`fa8a2dd4…`) which produced the root children documented
+  above. Repeatability testing is still required before an app should rely on it.

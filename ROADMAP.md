@@ -35,6 +35,10 @@ These are the critical prerequisites for a reliable one-tap app.
 
 ### 2.1 Fix or safely handle the corrupted supplementary gid
 
+**Status note:** collateral corruption mapped to `init_cred+8` (gid/suid).
+`setgroups()` and `setresgid()` both panicked when tried as repair paths and are
+gated behind an opt-in diagnostic flag; repair remains open.
+
 - [ ] Understand exactly which credential fields the collateral store corrupts
 - [ ] Avoid corrupting `init_cred+8`, or repair the active process credentials safely
 - [ ] Verify normal tools such as `id`, package manager calls, and shell commands without gid warnings
@@ -43,6 +47,9 @@ These are the critical prerequisites for a reliable one-tap app.
 **Done when:** a root child has clean uid/gid behavior and common root commands work without warnings.
 
 ### 2.2 Build a controlled root-session helper
+
+**Status note:** a prototype stdin command loop (`session`) has been added, but its
+first device run panicked before startup and it is not yet verified.
 
 - [ ] Replace the current “fork validation children then pause forever” behavior
 - [ ] Provide a controlled command/session interface for root operations

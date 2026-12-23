@@ -30,6 +30,15 @@ development timeline. This project does not yet publish numbered releases.
 - Added categorized repository documentation and templates.
 - Commit `e9b6718` records the verified root evidence.
 
+### Stabilization experiments
+
+- Published the full phased checkbox roadmap (`6c9e2c2`).
+- Confirmed collateral corruption lands in `init_cred+8` (gid/suid).
+- Tested `setgroups()` and `setresgid()` as repair paths; both panic on the
+  corrupted credential state and are now opt-in diagnostics only.
+- Added a prototype controlled `session` mode; it is not yet device-verified.
+- Clean-boot trigger reliability still varies and needs further hardening.
+
 ## 2026-12-22 — Research pivot and payload/oracle fix
 
 - Fixed unreachable direct FOPS payload setup and added a boot-ID write oracle
