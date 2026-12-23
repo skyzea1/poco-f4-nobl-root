@@ -1858,7 +1858,10 @@ int main(int argc, char **argv)
             mark(sb);
         }
     } else {
-        printf("[!] no stack leak, falling back to init_stack page\n");
+        printf("[!] no trusted stack leak - aborting stage without triggering\n");
+        mark("stage-abort-no-stack");
+        fflush(stdout);
+        _exit(2);
     }
     {
         uint64_t zlock = g_fake_lock ? g_fake_lock : (g_text + OFF_INIT_STACK + 0x1000);
