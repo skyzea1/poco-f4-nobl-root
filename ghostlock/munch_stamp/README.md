@@ -73,3 +73,26 @@ Leak-only probe build: Actions run `51181206590`, commit `4e1a3be`, artifact
 The public sibling success reports are maintainer claims, not munch validation. The
 low-trust December munch README was reviewed and rejected as a payload/trigger
 specification; see `research/poco-f4-nobl-root/munch-claim-review/REPORT.md`.
+
+## Device validation log — 2026-12-24
+
+- **Read-only perf leaks: PASS.** Remote-built probe recovered KASLR slide
+  `0x1210400000` / text `0xffffff9218480000` with 651 anchor hits versus 221
+  runner-up, and `current` with 57 `__schedule` hits and 40 `x25==x20` agreements.
+- **Port exact `leak` mode: PASS.** Hardened build `b695a42` returned before any
+  stamping. Two consecutive samples agreed on text `0xffffff9218480000` and
+  `current=0xffffffd008b6b3c0` (61/98 hits/agree34, then 79/114 hits/agree47).
+  Boot ID and enforcing state were unchanged.
+- **Write-oracle mode 99: kernel panic/reboot.** Durable markers reached
+  `r1-start`/`pre-trigger`; stack vote was strong; `setsockopt` returned expected
+  `-99` after the stack copy. The phone rebooted during the H_B trigger.
+- **Stack-only diagnostic mode 98: kernel panic/reboot.** All write targets were
+  inside W's leaked stack scratch page, yet the trigger still rebooted the phone.
+  Durable trace: `w-stack-votes=3297/3309`, base `0xffffff8034640000`,
+  `stamp-ret=-99`, reached `pre-trigger`. No oracle write was verified.
+
+Conclusion: the munch perf leaks are validated, but the inherited stamp/trigger
+geometry is not yet valid on munch. Do not run root mode28 again until the trigger
+panic is diagnosed (likely absolute stamp alignment or scratch-page contents).
+After both diagnostic reboots the phone recovered automatically and remained
+enforcing. No root was achieved on munch.
