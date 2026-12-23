@@ -598,7 +598,8 @@ static int leak_slide(void)
         if ((rs[i].ip >> 40) != 0xffffffULL) continue;
         for (h = 0; h < nhot; h++) {
             uint64_t c = (rs[i].ip - KIMAGE_TEXT_BASE - hot[h]) & ~0x1fffffULL;
-            if (c > 0x40000000ULL) continue;
+            /* c is the randomized slide (tens of GiB), not an image offset. */
+            if (c >= 0x4000000000ULL) continue;
             for (k = 0; k < nc; k++) if (cand[k] == c) break;
             if (k == nc) { if (nc >= 256) continue; cand[nc++] = c; }
         }

