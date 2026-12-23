@@ -39,12 +39,18 @@ workflow artifact. No local Gradle/Android build is required or used.
   The APK is rebuilt automatically after bundling the hardened payload.
 - Hardened-payload APK rebuilt in Actions run `51420869153` (success), SHA-256:
   `e67374c406560be3fcc94ba18b2b6d741da4e1b438069c9be92aa8e0d9d14a02`.
-- Phone installation: **not yet completed**. MIUI returned
-  `INSTALL_FAILED_USER_RESTRICTED: Install canceled by user` for both `adb install`
-  and device-local `pm install`. This usually requires approving installation or
-  enabling the relevant USB-install security setting on the phone.
-- Shizuku manager package is present, but its service was not running during the
-  check. End-to-end app execution on the phone is therefore not yet verified.
+- Phone installation: **verified**. After the user approved installation, the
+  hardened-payload APK installed successfully (`versionName=0.1.0`, arm64-v8a).
+- UI on phone: **verified by screenshot and UI hierarchy**. It displayed
+  `Supported exact build`, the exact kernel, Shizuku running, and after tapping
+  **Grant Shizuku** changed to `Running — permission granted`; the run button enabled.
+- First app-driven run: tapped **Run one-tap root test** on clean boot
+  `35a65619-…`. Native trace reached `auto-preflight-ok`, stage 1
+  `w-stack-votes=2784/2802 n=2802`, `stamp-ret=-99`, `pre-trigger`, then the kernel
+  panicked and rebooted. The app's result UI could not be observed because the phone
+  rebooted. End-to-end app success is **not yet verified**.
+- After that reboot, `shizuku_server` was no longer running. Shizuku must be
+  restarted/paird again before another app-driven trial.
 
 ## Next validation steps
 

@@ -337,3 +337,12 @@ boot image was modified.
   root children status 0, clean `session-shutdown`, no reboot. The weak-sample
   refusal itself has not yet been observed live; it is designed to avoid the panic
   pattern, not proven to eliminate all trigger failures.
+- Trial 4 (`df32dfb`) succeeded in 41.2 s with stack votes `3306/3331`, `2660/2668`,
+  `3358/3380`. Trial 5 sampled only `1680` and triggered the weak gate live
+  (`w-stack-weak-fail-closed`, `w-weak-spin-abort`) without panic, but that build
+  hung because W was parked; build `7445ed0` changes the generic path to terminate
+  the stage (`stage-abort-no-stack`) rather than falling back. The first validation
+  run of `7445ed0` panicked, so that build is not yet verified.
+- First app-driven run (bundled `df32dfb`) passed the sample gate with `n=2802` but
+  still panicked at stage 1 `pre-trigger`. Low sample count is therefore not the
+  only cause of trigger failures; the exact reliability rate remains unproven.

@@ -55,6 +55,10 @@ development timeline. This project does not yet publish numbered releases.
   rebundled the hardened payload in the Android app. First hardened clean-boot
   trial succeeded (`AUTO_RC=0`, 43.4 s, final-stage `n=3060`). The app rebuilt
   successfully in Actions run `51420869153`.
+- Android app installed successfully after user approval; UI showed exact supported
+  build and Shizuku permission was granted. First app-driven one-tap run reached
+  stage 1 `pre-trigger` with `n=2802` then panicked/rebooted; app success is not yet
+  verified. After reboot Shizuku was no longer running.
 
 ## 2026-12-22 — Research pivot and payload/oracle fix
 

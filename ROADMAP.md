@@ -116,10 +116,11 @@ Modeled on Root My Galaxy and Root My Pixel: normal Compose app + Shizuku-launch
 - [x] Add clear unsupported-device fail-closed screen
 - [x] Add warnings: temporary root, possible reboot, backup recommendation, reboot after use
 
-**Status note:** MVP source is in `android/` and debug APK assembly succeeded in
-Actions run `51418404124`. Compatibility uses `Build.DEVICE == munch` plus exact
-kernel release. Installation on the phone is still blocked by MIUI
-`INSTALL_FAILED_USER_RESTRICTED`; see `android/README.md`.
+**Status note:** MVP source is in `android/` and APK assembly succeeded. After the
+user approved installation and started Shizuku, the hardened-payload APK installed,
+showed `Supported exact build`, and obtained Shizuku permission. The first app-driven
+run panicked at stage 1 `pre-trigger`; end-to-end app success is not yet verified.
+See `android/README.md`.
 
 ### 3.2 Shizuku integration
 
@@ -150,12 +151,11 @@ pending installation and a running Shizuku service.
 - [ ] Verify APK metadata, package name, ABI, and signing certificate
 - [ ] Install on the connected phone and test end-to-end
 
-**Build evidence:** Actions run `51418404124` succeeded; artifact
-`munch-controller-debug` downloaded; APK SHA-256
-`7414b97cf679b444f670024c36d2942464eab204e1a34c65c4dc1ee5599d7585`.
-Installation returned `INSTALL_FAILED_USER_RESTRICTED: Install canceled by user`;
-Shizuku manager is present but its service was not running. End-to-end validation
-remains open.
+**Build evidence:** Actions runs `51418404124` and `51420869153` succeeded.
+Hardened-payload APK SHA-256
+`e67374c406560be3fcc94ba18b2b6d741da4e1b438069c9be92aa8e0d9d14a02`
+installed successfully as version 0.1.0. UI and Shizuku permission were verified on
+phone. First app-driven run panicked and rebooted; end-to-end validation remains open.
 
 **Done when:** a debug APK runs the complete native chain through Shizuku on your exact phone and reports verified root.
 
