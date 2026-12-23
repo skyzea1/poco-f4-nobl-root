@@ -119,3 +119,25 @@ enforcing. No root was achieved on munch.
 Phone recovered automatically and remained ADB shell uid 2000, SELinux Enforcing.
 The project is still not rooted; the next step is validating the leaked `current`
 task address and switching the credential stage to the proven generic trigger path.
+
+## Round 2 validation — 2026-12-24
+
+- Added a `getuid` perf probe that reads `x8` only at `__arm64_sys_getuid+0x04/+0x08`
+  (after `mrs x8, sp_el0`, before `x8` is replaced by the cred pointer). On boot
+  `f4631b35-…` it returned `current=0xffffffd4631c0000` with 16 hits, independently
+  agreeing with the `__schedule` `x25` result from the same run.
+- Confirmed `seldel` (generic SELinux stage) works on fresh boot `cf494c26-…`:
+  Enforcing → Permissive on the same boot ID.
+- **Fresh-boot `spincred` (mode17) survived and stayed alive.** It reached
+  `pre-trigger`, stamped with `stamp-ret=-99`, and the logger kept ticking; the
+  process was manually killed after inspection. Its `/proc/<pid>/status` still showed
+  Uid 2000, but that interface reads the original real credentials and mode17
+  deliberately makes no syscall after the swap, so `euid=0` was not independently
+  observed.
+- `sudo` (mode24) on a fresh boot still panicked before `post-trigger`. A second
+  stage on the same boot is invalid anyway because the first stage dirties the
+  `init_task.pi_waiters` fake lock.
+
+Next: gate the credential stage on agreement between the `__schedule` and `getuid`
+current leaks, and add a marker that observes `geteuid()` immediately after the
+cred-pointer write without executing a credential-commit syscall. No root is claimed.
