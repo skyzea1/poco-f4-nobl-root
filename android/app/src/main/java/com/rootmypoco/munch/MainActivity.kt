@@ -145,7 +145,7 @@ private fun ControllerScreen() {
 
         Text(
             "⚠ Experimental kernel research tool. It may panic and reboot the phone. " +
-                "Root is temporary and the supplementary gid is known to be corrupted. " +
+                "Root is temporary; fork children repair the collateral gid/suid before commands run. " +
                 "Use only on your own supported device; reboot after testing.",
             color = Color(0xFF8A3B12),
             fontSize = 13.sp,

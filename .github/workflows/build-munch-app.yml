@@ -33,20 +33,51 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
-      - name: Assemble debug APK
+      - name: Prepare persistent release signing key
+        if: startsWith(github.ref, 'refs/tags/app-v')
+        env:
+          KEYSTORE_BASE64: ${{ secrets.MUNCH_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.MUNCH_KEYSTORE_PASSWORD }}
+        run: |
+          set -euo pipefail
+          test -n "$KEYSTORE_BASE64"
+          test -n "$KEYSTORE_PASSWORD"
+          printf '%s' "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/rootmypoco-release.p12"
+          echo "MUNCH_KEYSTORE_PATH=$RUNNER_TEMP/rootmypoco-release.p12" >> "$GITHUB_ENV"
+          echo "MUNCH_KEYSTORE_PASSWORD=$KEYSTORE_PASSWORD" >> "$GITHUB_ENV"
+          echo "MUNCH_KEY_ALIAS=rootmypoco" >> "$GITHUB_ENV"
+          echo "MUNCH_KEY_PASSWORD=$KEYSTORE_PASSWORD" >> "$GITHUB_ENV"
+      - name: Assemble disposable debug APK
+        if: ${{ !startsWith(github.ref, 'refs/tags/app-v') }}
         working-directory: android
         run: gradle :app:assembleDebug --no-daemon --stacktrace
+      - name: Assemble persistently signed release APK
+        if: startsWith(github.ref, 'refs/tags/app-v')
+        working-directory: android
+        run: gradle :app:assembleRelease --no-daemon --stacktrace
       - name: Verify APK and payload
         working-directory: android
         run: |
-          APK=app/build/outputs/apk/debug/app-debug.apk
+          set -euo pipefail
+          mkdir -p dist
+          if [[ "$GITHUB_REF" == refs/tags/app-v* ]]; then
+            APK=app/build/outputs/apk/release/app-release.apk
+            OUT="dist/RootMyPoco-controller-${GITHUB_REF_NAME}.apk"
+          else
+            APK=app/build/outputs/apk/debug/app-debug.apk
+            OUT="dist/RootMyPoco-controller-debug.apk"
+          fi
           test -f "$APK"
-          ls -lh "$APK"
-          sha256sum "$APK" app/src/main/assets/munch-stamp
+          cp "$APK" "$OUT"
+          ls -lh "$OUT"
+          sha256sum "$OUT" app/src/main/assets/munch-stamp
+          if [[ "$GITHUB_REF" == refs/tags/app-v* ]]; then
+            "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose --print-certs "$OUT"
+          fi
       - uses: actions/upload-artifact@v4
         with:
-          name: munch-controller-debug
-          path: android/app/build/outputs/apk/debug/app-debug.apk
+          name: munch-controller-apk
+          path: android/dist/*.apk
           if-no-files-found: error
           retention-days: 14
       - name: Publish tagged GitHub prerelease
@@ -54,9 +85,8 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          APK=android/app/build/outputs/apk/debug/app-debug.apk
-          ASSET="RootMyPoco-controller-${GITHUB_REF_NAME}.apk"
-          cp "$APK" "$ASSET"
+          ASSET="android/dist/RootMyPoco-controller-${GITHUB_REF_NAME}.apk"
+          test -f "$ASSET"
           sha256sum "$ASSET"
           if gh release view "${GITHUB_REF_NAME}" >/dev/null 2>&1; then
             gh release upload "${GITHUB_REF_NAME}" "$ASSET" --clobber

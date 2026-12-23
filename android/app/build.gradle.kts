@@ -12,8 +12,27 @@ android {
         applicationId = "com.rootmypoco.munch"
         minSdk = 33
         targetSdk = 35
-        versionCode = 2
-        versionName = "0.2.0-alpha.1"
+        versionCode = 3
+        versionName = "0.2.0-alpha.2"
+    }
+    signingConfigs {
+        create("release") {
+            val path = System.getenv("MUNCH_KEYSTORE_PATH")
+            if (!path.isNullOrBlank()) {
+                storeFile = file(path)
+                storePassword = System.getenv("MUNCH_KEYSTORE_PASSWORD")
+                keyAlias = System.getenv("MUNCH_KEY_ALIAS") ?: "rootmypoco"
+                keyPassword = System.getenv("MUNCH_KEY_PASSWORD")
+                    ?: System.getenv("MUNCH_KEYSTORE_PASSWORD")
+            }
+        }
+    }
+    buildTypes {
+        getByName("release") {
+            val path = System.getenv("MUNCH_KEYSTORE_PATH")
+            signingConfig = if (!path.isNullOrBlank()) signingConfigs.getByName("release") else null
+            isMinifyEnabled = false
+        }
     }
     buildFeatures {
         compose = true
