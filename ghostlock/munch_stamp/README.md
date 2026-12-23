@@ -96,3 +96,26 @@ geometry is not yet valid on munch. Do not run root mode28 again until the trigg
 panic is diagnosed (likely absolute stamp alignment or scratch-page contents).
 After both diagnostic reboots the phone recovered automatically and remained
 enforcing. No root was achieved on munch.
+
+## Follow-up validation — runtime stack probe and first confirmed write
+
+- Remote-built perf depth probe measured actual munch addresses in the same thread:
+  waiter `0xffffff803541bcd8`, MCAST destination `0xffffff803541bc60`,
+  `waiter-dest=120` bytes. Static `+0x78` geometry is therefore runtime-confirmed.
+- Using `init_task + TASK_PI_WAITERS` (`0x2d9ca80`) as the fake zero `rt_mutex`
+  instead of W's reused VMAP stack page fixed the trigger panic in the generic path.
+- **First confirmed munch kernel write:** build `4303449`, mode `seldel` (generic
+  path mode27), on boot `efe906a5-…`. Durable trace reached `post-trigger`; the phone
+  stayed online on the same boot ID and `/sys/fs/selinux/enforce` changed from
+  `Enforcing` to `Permissive`. This validates the stamp → H_B chainwalk →
+  `rb_erase_cached` write primitive on munch.
+- Build `490dc47` repeated the SELinux write successfully on boot `51933dd0-…`.
+- The credential stage (`sudo` mode24, then a retry with `spincred` mode17 after a
+  reboot) still panicked/rebooted at the trigger. No `uid=0` was observed. Root-stage
+  path or leaked `current` task pointer remains to be diagnosed.
+- Post-panic `/data/local/tmp` copies can be corrupted; always re-push, `sync`, and
+  verify `sha256sum` before each run.
+
+Phone recovered automatically and remained ADB shell uid 2000, SELinux Enforcing.
+The project is still not rooted; the next step is validating the leaked `current`
+task address and switching the credential stage to the proven generic trigger path.
