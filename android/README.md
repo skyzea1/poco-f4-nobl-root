@@ -98,6 +98,14 @@ The attached versioned package is
 It is an experimental debug-signed prerelease; native end-to-end reliability is
 still under investigation.
 
+Clean-gid prerelease:
+[`app-v0.2.0-alpha.1`](https://github.com/skyzea1/poco-f4-nobl-root/releases/tag/app-v0.2.0-alpha.1),
+versionCode 2, attached package
+`RootMyPoco-controller-app-v0.2.0-alpha.1.apk` (SHA-256
+`3b7829624b490ac914e336f0aafb4c6d346c418e967056372467655694d0806b`).
+It bundles verified clean-gid payload `2a934e5`; it is still marked prerelease
+because repeated app-driven end-to-end trials and persistent release signing remain open.
+
 Pushing a tag matching `app-v*` runs the app workflow and publishes the built APK
 as a GitHub prerelease using the versioned filename
 `RootMyPoco-controller-<tag>.apk`. Example:

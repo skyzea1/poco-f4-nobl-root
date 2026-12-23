@@ -112,6 +112,9 @@ development timeline. This project does not yet publish numbered releases.
   `generic-cleanup-ok` for both effective stages. First trial: `AUTO_RC=0`, 30.1 s.
 - App version bumped to `0.2.0-alpha.1` (versionCode 2) with clean-gid payload
   SHA-256 `6337bc7300c5ce760236fd60da7d06398362b4320c582c9479c4153067b37377`.
+- Published GitHub prerelease `app-v0.2.0-alpha.1` with versioned asset
+  `RootMyPoco-controller-app-v0.2.0-alpha.1.apk` (SHA-256 `3b782962…`). Tag workflow
+  run `51444561154` succeeded.
 
 ## 2026-12-22 — Research pivot and payload/oracle fix
 
