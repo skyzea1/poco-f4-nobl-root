@@ -51,6 +51,16 @@ workflow artifact. No local Gradle/Android build is required or used.
   rebooted. End-to-end app success is **not yet verified**.
 - After that reboot, `shizuku_server` was no longer running. Shizuku must be
   restarted/paird again before another app-driven trial.
+- Shizuku was restarted successfully over USB ADB using the command shown by its
+  manager:
+  `PKG=$(pm path moe.shizuku.privileged.api | sed "s/package://"); LIB=${PKG%/base.apk}/lib/arm64/libshizuku.so; "$LIB"`.
+  The server reported `shizuku_starter exit with 0`, and the app was granted
+  "Allow all the time" permission.
+- Second app-driven run on clean boot `aec697b0-…` reached `auto-stage1-ok`
+  (SELinux became Permissive), then stage 2 sampled `n=3964`, stamped with
+  `stamp-ret=-99`, and panicked before stage 2 `post-trigger`. Phone rebooted to
+  `8f5e839a-…`. End-to-end app success remains unverified; trigger reliability is
+  still the blocker.
 
 ## Next validation steps
 

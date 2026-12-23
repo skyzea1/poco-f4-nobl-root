@@ -346,3 +346,7 @@ boot image was modified.
 - First app-driven run (bundled `df32dfb`) passed the sample gate with `n=2802` but
   still panicked at stage 1 `pre-trigger`. Low sample count is therefore not the
   only cause of trigger failures; the exact reliability rate remains unproven.
+- Second app-driven run (after restarting Shizuku via USB ADB) reached
+  `auto-stage1-ok`, then stage 2 stamped (`n=3964`, `stamp-ret=-99`) and panicked
+  before `post-trigger`. The phone rebooted. Multi-stage runs can still fail at
+  later stages even when sampling is strong; end-to-end app success is not verified.

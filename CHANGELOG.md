@@ -59,6 +59,9 @@ development timeline. This project does not yet publish numbered releases.
   build and Shizuku permission was granted. First app-driven one-tap run reached
   stage 1 `pre-trigger` with `n=2802` then panicked/rebooted; app success is not yet
   verified. After reboot Shizuku was no longer running.
+- Restarted Shizuku via its USB ADB `libshizuku.so` starter and granted app
+  permission. Second app-driven run reached stage 1 success, then panicked at
+  stage 2 with strong sampling (`n=3964`). End-to-end app root still not verified.
 
 ## 2026-12-22 — Research pivot and payload/oracle fix
 
