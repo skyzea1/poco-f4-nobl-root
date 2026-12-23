@@ -198,3 +198,20 @@ Phone recovered healthy; no root was achieved.
 - Next: test a credential-independent syscall after the write, then a single write
   targeting `real_cred`, and design a two-field credential update that does not reuse
   a dirtied fake lock. No root has been verified.
+
+## Round 6 — distinct fake locks and fail-closed leak gate
+
+- Added disjoint zero fake-lock regions for same-boot multi-stage root:
+  - stage r1 (`seldel`, mode27): `init_task + 0x8c0` (PI waiters, existing)
+  - stage real_cred (`realcred`, mode18): `init_task + 0x900`
+  - stage cred (`cred2`, mode97): `init_task + 0x940`
+- Build `cd795a3` was hash-verified and run on clean boot `e951dee3-…`.
+- The dual-leak gate **correctly refused all writes** (`current-dual-disagree-fail-closed`)
+  because the in-port `getuid` register leak found zero accepted candidates even
+  though the standalone probe had succeeded. SELinux stayed Enforcing and boot ID
+  was unchanged. No fake lock was dirtied.
+- This is a safe fail-closed outcome, not a root attempt. Next: debug why the port's
+  `collect(mode4)` yields no canonical `x8` candidates at `getuid+0x04/+0x08`
+  (instrument raw offsets/registers), then resume the three-stage same-boot chain.
+
+No root was achieved; phone stayed healthy and enforcing.
