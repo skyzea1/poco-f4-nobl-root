@@ -160,3 +160,19 @@ cred-pointer write without executing a credential-commit syscall. No root is cla
 Phone recovered automatically; no root was observed. The next concrete task is to
 integrate the validated `getuid` leak into `gl12_munch.c` and require both leaks to
 agree before any `current->cred` write.
+
+## Round 4 — dual-leak gate and remaining credential blocker
+
+- Build `084c478` integrates the `getuid` x8 leak and requires agreement with the
+  twice-confirmed `__schedule x25` result before any write.
+- Fresh-boot `credcheck` logged `current-dual-confirmed`, then reached `stamped`,
+  `stamp-ret=-99`, `pre-trigger`, and panicked with a plausible non-aligned target:
+  `pc=0xffffff949422be18` (`init_cred`), `target=0xfffffff3ce4f3ba8` (`current+0x7e8`).
+- Therefore the wrong-current hypothesis is ruled out. The remaining likely cause is
+  the write primitive's unavoidable collateral store at `pc+8 = init_cred+8`:
+  munch has `CONFIG_STRICT_KERNEL_RWX=y`, and `init_cred` may be in read-only
+  after-init data. r1 succeeds because its `pc=init_stack` is writable.
+- Next: verify `init_cred`'s section/permissions in the recovered ELF and choose a
+  writable credential target or a write shape without a read-only collateral store.
+
+Phone recovered healthy; no root was achieved.
