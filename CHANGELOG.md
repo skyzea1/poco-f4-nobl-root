@@ -62,6 +62,14 @@ development timeline. This project does not yet publish numbered releases.
 - Restarted Shizuku via its USB ADB `libshizuku.so` starter and granted app
   permission. Second app-driven run reached stage 1 success, then panicked at
   stage 2 with strong sampling (`n=3964`). End-to-end app root still not verified.
+- Roadmap clarification: 2.1 field mapping and memory-only/reboot restoration are
+  verified (2/4 checkboxes); repair and clean gid tool behavior remain open.
+- Persistent-change audit recorded AVB state green/locked, verity enforcing, locked
+  bootloader, read-only `/` and `/vendor`; only diagnostic `/data/local/tmp` files
+  are expected to persist. Reliability rate measurement remains open.
+- Further `7445ed0` trial panicked at stage 1 `pre-trigger` despite strong sampling
+  (`3921/3926 n=3926`). Recovered boot `74786aa0-…` remained AVB green with the
+  same vbmeta digest, uid 2000, SELinux Enforcing.
 
 ## 2026-12-22 — Research pivot and payload/oracle fix
 

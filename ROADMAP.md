@@ -35,14 +35,15 @@ These are the critical prerequisites for a reliable one-tap app.
 
 ### 2.1 Fix or safely handle the corrupted supplementary gid
 
-**Status note:** collateral corruption mapped to `init_cred+8` (gid/suid).
-`setgroups()` and `setresgid()` both panicked when tried as repair paths and are
-gated behind an opt-in diagnostic flag; repair remains open.
+**Status note (2 of 4 complete):** collateral corruption is mapped to
+`init_cred+8` (gid/suid). The process remains memory-only: every reboot restored
+SELinux Enforcing and uid 2000, with AVB still green. Repair remains open because
+`setgroups()` and `setresgid()` both panicked on the corrupted credential state.
 
-- [ ] Understand exactly which credential fields the collateral store corrupts
+- [x] Understand exactly which credential fields the collateral store corrupts
 - [ ] Avoid corrupting `init_cred+8`, or repair the active process credentials safely
 - [ ] Verify normal tools such as `id`, package manager calls, and shell commands without gid warnings
-- [ ] Confirm behavior remains memory-only and reboot-restorable
+- [x] Confirm behavior remains memory-only and reboot-restorable
 
 **Done when:** a root child has clean uid/gid behavior and common root commands work without warnings.
 
@@ -92,14 +93,29 @@ SHA-256 verification remains a caller/app responsibility before execution.
 - [ ] Record success rate and panic rate
 - [x] Confirm behavior after normal reboot and after an intentional panic
 - [x] Verify logs and cleanup behavior
-- [ ] Confirm no persistent partition changes
+- [x] Confirm no persistent boot/system partition changes (AVB audit; only diagnostic logs in `/data/local/tmp`)
 
-**Reliability evidence so far:** trials are too few to publish a stable rate.
-Trial 1 (`7868fb4`, boot `3644e979-…`) succeeded in 43.1 s. Trial 2 (`7868fb4`,
-boot `1d869f5a-…`) panicked at stage 1 `pre-trigger` with only `n=1593` stack
-samples. A conservative fail-closed gate (`n >= 2200`, majority votes `>= 2100`)
-was added in `df32dfb`; the next clean-boot trial succeeded in 43.4 s with
-`n=3060` in the final stage. Weak-sample refusal has not yet been observed live.
+**Reliability evidence so far:** trials are too few and mixed across builds to
+publish a stable rate. `7868fb4`: one success, one stage-1 panic with weak `n=1593`.
+The minimum-sample gate (`n >= 2200`, votes `>= 2100`) was added in `df32dfb`.
+Hardened `df32dfb`: direct trials had two successes (`43.4 s`, `41.2 s`), one live
+weak-sample refusal at `n=1680` without panic, and two app-driven panics (stage 1
+with `n=2802`; stage 2 after stage 1 success with `n=3964`). The weak-refusal build
+parked W and hung; `7445ed0` changes the generic path to terminate the stage
+instead of falling back. Its first validation run panicked, so `7445ed0` still
+needs verification. A further `7445ed0` trial on boot `8f5e839a-…` sampled
+`3921/3926 n=3926` but still panicked at stage 1 `pre-trigger` after 26.5 s. Strong
+sample counts therefore do not guarantee success; the trigger race itself still
+needs investigation before a success rate is meaningful.
+
+**Persistent-change audit (boot `8f5e839a-…`, after repeated tests):**
+`ro.boot.verifiedbootstate=green`, `ro.boot.vbmeta.device_state=locked`,
+`ro.boot.flash.locked=1`, `ro.boot.veritymode=enforcing`, vbmeta digest
+`b6d5e97009052ed78055dfa5aae1adf266d6f1b88977e9df5b7cb3eaf7dc39ec`;
+`/` and `/vendor` are read-only EROFS mounts. Expected persistent test output is
+limited to diagnostic files in `/data/local/tmp`.
+After the later panic, the recovered boot `74786aa0-…` was again AVB green with the
+same vbmeta digest.
 
 **Done when:** root success is repeatable enough for a beta app and all limitations are documented.
 

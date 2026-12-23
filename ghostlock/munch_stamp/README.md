@@ -350,3 +350,9 @@ boot image was modified.
   `auto-stage1-ok`, then stage 2 stamped (`n=3964`, `stamp-ret=-99`) and panicked
   before `post-trigger`. The phone rebooted. Multi-stage runs can still fail at
   later stages even when sampling is strong; end-to-end app success is not verified.
+- Build `7445ed0` (clean weak-sample termination) panicked on both validation runs.
+  The trial on boot `8f5e839a-…` recorded `w-stack-votes=3921/3926 n=3926`,
+  `stamp-ret=-99`, `pre-trigger`, then panic/reboot after 26.5 s. Recovered boot
+  `74786aa0-…` was healthy, AVB green with unchanged vbmeta digest. Strong sampling
+  is necessary evidence but not sufficient; the remaining failure is a trigger race
+  rather than simply low sample count.
