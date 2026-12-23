@@ -4,10 +4,11 @@ A research project exploring temporary, memory-only rooting of the user's own
 **POCO F4 (munch)** on its locked bootloader. The work targets the specific
 HyperOS V816.0.12.0 firmware and kernel `4.19.157-perf-g1f9b135a6fcc`.
 
-> **Current status: in progress — not rooted yet.** The project has validated
-> read-only kernel address leaks and a controlled kernel write on munch, but a
-> stable `uid=0` root has not yet been verified. Temporary experiments can reboot
-> the phone; no partition is modified.
+> **Current status: temporary in-memory root verified on munch.** The three-stage
+> chain sets SELinux permissive and replaces both credential pointers, producing a
+> working root child with uid/euid 0 and full capabilities. Root is lost on reboot;
+> no partition or boot image is modified. The supplementary gid is corrupted by the
+> write primitive, so some gid-dependent userspace tools may warn.
 
 ## Project goals
 
@@ -71,7 +72,7 @@ README intentionally stays a short overview and map.
 - Munch KASLR slide and current-task leaks have been observed and repeated on-device.
 - Runtime stack geometry has been measured and matches the static analysis.
 - A controlled kernel write has been confirmed by changing SELinux from Enforcing to Permissive on the same boot.
-- Credential replacement and usable root remain under investigation; see the current port notes for exact failure points.
+- Credential replacement and a working uid-0 shell child have been verified on a clean boot; see the current port notes for the exact evidence and limitations.
 
 ## Contributing and documentation rules
 

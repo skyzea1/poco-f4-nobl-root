@@ -240,3 +240,34 @@ No root was achieved; phone stayed healthy and enforcing.
 Status: **credential-level temporary root verified in-kernel; stable root shell still
 pending.** Next: bypass the panicking `setresgid` path, fork a child directly from
 the root-credential process, and validate `/system/bin/id` in that child.
+
+## Round 8 — usable temporary root verified
+
+Build `55b95a4` added a dedicated mode97 success path that skips the panicking
+`setresgid/setresuid` cleanup and forks children directly from the root-credential
+process. On clean boot `bde4b5e6-a712-464c-b2a8-4083c4b796ca`, the same three stages
+(`seldel` → `realcred` → `cred2`) succeeded without a reboot:
+
+```text
+post-trigger uid=0 euid=0 gid=1371875944 hb_ret=0 hb_done=0
+after-write
+root-cred-pair-active
+root-id-child=5507 status=0x0
+root-shell-start
+root-shell-child=5508 status=0x0
+root-shell-done
+
+uid=0(root) gid=0(root) egid=0(root) groups=1371875944(root) context=u:r:kernel:s0
+ROOT_SHELL_OK
+Permissive
+Uid: 0 0 0 0
+Gid: 1371875944 1371875944 1371875944 1371875944
+CapEff: 0000003fffffffff
+```
+
+Both root children exited with status 0. The parent process stayed alive on the same
+boot ID. This is a verified usable **temporary in-memory root**: uid/euid/suid/fsuid
+are all 0 with full effective capabilities and a working root shell child. The
+supplementary gid is corrupted by the collateral store; uid-0 operations work, but
+gid-dependent userspace tools may warn. Root is lost on reboot; no partition or
+boot image was modified.
