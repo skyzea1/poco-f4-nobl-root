@@ -2123,7 +2123,8 @@ int main(int argc, char **argv)
                 if (!strcmp(line, "exit")) break;
             }
             mark("session-eof");
-            for (;;) pause();
+            mark("session-shutdown");
+            _exit(0);
         }
         ch = fork();
         if (ch == 0) {
