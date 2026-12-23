@@ -36,8 +36,11 @@ development timeline. This project does not yet publish numbered releases.
 - Confirmed collateral corruption lands in `init_cred+8` (gid/suid).
 - Tested `setgroups()` and `setresgid()` as repair paths; both panic on the
   corrupted credential state and are now opt-in diagnostics only.
-- Added a prototype controlled `session` mode; it is not yet device-verified.
-- Clean-boot trigger reliability still varies and needs further hardening.
+- Added controlled `session` mode: build `8779a99` executed staged shell commands
+  as uid 0, reported `Uid: 0 0 0 0` and full effective capabilities, then exited
+  cleanly on `exit`/EOF with process status 0 and no leftover process.
+- Plain `id` still warns about the corrupted supplementary gid; repair remains open.
+- Clean-boot trigger reliability still varies and needs measurement/hardening.
 
 ## 2026-12-22 — Research pivot and payload/oracle fix
 

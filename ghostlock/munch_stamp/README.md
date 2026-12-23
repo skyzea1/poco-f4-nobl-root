@@ -286,3 +286,18 @@ boot image was modified.
 - Trigger reliability varies across clean boots. The verified reference artifact
   remains build `55b95a4` (`fa8a2dd4…`) which produced the root children documented
   above. Repeatability testing is still required before an app should rely on it.
+
+### Controlled root session verified
+
+- Build `8779a99` (SHA-256 `7fd1b3ee…`) was tested on clean boot
+  `7b72ad43-f171-4168-b56b-de7e21bec07c` using the three-stage chain on one boot.
+- The `session` mode read line-oriented shell commands from stdin, forked a shell
+  child for each, logged output to `/data/local/tmp/gl12.out`, and recorded durable
+  markers in `/data/local/tmp/gl12.log`.
+- Verified commands: `getenforce` → `Permissive`; `/proc/self/status` →
+  `Uid: 0 0 0 0`, `CapEff: 0000003fffffffff`; `echo SESSION_HELLO_FROM_ROOT`;
+  `exit`. All shell children reported `status=0x0`.
+- After `exit`, markers were `session-eof` then `session-shutdown`. The process
+  returned status 0 to ADB, the boot ID was unchanged, and no `munch-stamp` process
+  remained. Plain `id` returns an error for the corrupted gid; gid repair is still
+  open, but the root session itself is usable for uid-0 operations and clean exit.

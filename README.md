@@ -104,6 +104,7 @@ live in these documents; this README stays a short overview and map.
 - Runtime stack geometry has been measured and matches the static analysis.
 - A controlled kernel write has been confirmed by changing SELinux from Enforcing to Permissive on the same boot.
 - Credential replacement and a working uid-0 shell child have been verified on a clean boot; see the current port notes for exact evidence and limitations.
+- A controlled native root-session helper now executes staged shell commands as uid 0 and exits cleanly on `exit`/EOF; gid repair and the Android controller app remain in progress.
 
 ## Contributing and documentation rules
 

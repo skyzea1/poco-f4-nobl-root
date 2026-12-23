@@ -48,16 +48,21 @@ gated behind an opt-in diagnostic flag; repair remains open.
 
 ### 2.2 Build a controlled root-session helper
 
-**Status note:** a prototype stdin command loop (`session`) has been added, but its
-first device run panicked before startup and it is not yet verified.
+**Status: complete and device-verified (build `8779a99`).**
 
-- [ ] Replace the current “fork validation children then pause forever” behavior
-- [ ] Provide a controlled command/session interface for root operations
-- [ ] Support clean shutdown or explicit session end
-- [ ] Report clear states: probing, staging, root active, failed, reboot required
-- [ ] Ensure leftover threads/processes cannot destabilize the phone
+- [x] Replace the current “fork validation children then pause forever” behavior
+- [x] Provide a controlled command/session interface for root operations
+- [x] Support clean shutdown or explicit session end
+- [x] Report clear states: probing, staging, root active, failed, reboot required
+- [x] Ensure leftover threads/processes cannot destabilize the phone
 
 **Done when:** the native process can perform useful root commands on request and exit or stop cleanly.
+
+Evidence: on clean boot `7b72ad43-…`, `session` reached `session-ready`, executed five
+shell commands as uid 0 with `CapEff: 0000003fffffffff`, logged `session-eof` and
+`session-shutdown`, returned process status 0, and left no process behind. Plain `id`
+still warns about the corrupted gid; `getenforce`, `echo`, and `/proc/self/status`
+worked. The gid limitation remains tracked in 2.1.
 
 ### 2.3 Create one native orchestrator
 
