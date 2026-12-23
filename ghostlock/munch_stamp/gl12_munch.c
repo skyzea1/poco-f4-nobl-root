@@ -1479,13 +1479,11 @@ static int orchestrator_auto(const char *self)
     printf("[auto] stage1 verified: SELinux Permissive\n");
     mark("auto-stage1-ok");
 
-    rc = auto_child(self, "realcred");
-    if (rc != 3 && rc != 0) {
-        printf("[auto] stage2 child failed rc=%d\n", rc);
-        mark("auto-stage2-failed"); return 22;
-    }
-    printf("[auto] stage2 returned; handing stdin/stdout to root session\n");
-    mark("auto-stage2-ok");
+    /* The former realcred child could not affect this long-lived parent.
+     * Session mode writes current->cred; fork children receive a matched
+     * credential pair and repair gid/suid before exec. */
+    printf("[auto] skipping detached realcred child; handing stdin/stdout to root session\n");
+    mark("auto-realcred-skipped");
     mark("auto-stage3-exec");
     execl("/proc/self/exe", self, "session", (char *)0);
     mark("auto-stage3-exec-failed");
@@ -2298,6 +2296,21 @@ int main(int argc, char **argv)
                 fflush(stdout);
                 cp = fork();
                 if (cp == 0) {
+                    /* copy_creds() gave this child a fresh object with
+                     * real_cred == cred. Only this matched child may commit a
+                     * clean credential; the mismatched parent must never call
+                     * setresgid/setresuid. Clear the collateral gid/suid. */
+                    errno = 0;
+                    {
+                        long rg = syscall(__NR_setresgid, 0, 0, 0);
+                        int ge = errno;
+                        long ru = syscall(__NR_setresuid, 0, 0, 0);
+                        int ue = errno;
+                        char cb[128];
+                        snprintf(cb, sizeof(cb), "session-child-repair rg=%ld ge=%d ru=%ld ue=%d",
+                                 rg, ge, ru, ue);
+                        mark(cb);
+                    }
                     execl("/system/bin/sh", "sh", "-c", line, (char *)0);
                     _exit(127);
                 }
