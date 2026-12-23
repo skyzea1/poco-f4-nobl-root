@@ -2023,6 +2023,9 @@ int main(int argc, char **argv)
     }
     g_hb_go = 1;
     __sync_synchronize();
+    /* Durable boundary after releasing H_B: on a failed boot its presence or
+     * absence separates an immediate wakeup/chainwalk crash from a later one. */
+    mark("post-go");
     if (g_probe == 22 || g_probe == 23 || g_probe == 24 || g_probe == 25 || g_probe == 26) {
         /* the last value visible to the watcher is the last syscall that made it */
         mark("L0");
