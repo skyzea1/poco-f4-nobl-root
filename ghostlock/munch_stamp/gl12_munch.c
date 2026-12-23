@@ -1725,9 +1725,11 @@ int main(int argc, char **argv)
          * 16 bits are 0 so bytes 0 (initialized) and 1 (enforcing) become 0. */
         case 27: g_pc = g_text + OFF_INIT_STACK;       g_right = g_text + OFF_SELINUX_STATE; break;
         /* harmless oracle: *(boot_id alias)=pc, collateral stays in W stack scratch */
-        case 99: g_pc = zval; g_right = MUNCH_BOOTID_ALIAS; break;
+        case 99: g_pc = zval; g_right = MUNCH_BOOTID_ALIAS;
+                 g_lock = g_task + TASK_PI_WAITERS; break;
         /* diagnostic only: both primary and collateral writes stay in W scratch */
-        case 98: g_pc = zval; g_right = ztgt; break;
+        case 98: g_pc = zval; g_right = ztgt;
+                 g_lock = g_task + TASK_PI_WAITERS; break;
         case 28: g_pc = g_text + OFF_INIT_CRED;         g_right = g_cur + TASK_CRED;        break;
         default: g_pc = g_text + OFF_INIT_CRED; g_right = g_cur + TASK_CRED;        break;
         }
