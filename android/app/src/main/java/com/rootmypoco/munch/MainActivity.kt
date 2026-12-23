@@ -21,7 +21,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.lightColorScheme
+import androidx.compose.material3.darkColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -50,11 +50,26 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         setContent {
             MaterialTheme(
-                colorScheme = lightColorScheme(
-                    primary = Color(0xFF245C45),
-                    onPrimary = Color.White,
-                    background = Color(0xFFF7F4EE),
-                    surface = Color.White,
+                colorScheme = darkColorScheme(
+                    primary = Color(0xFF5FE3B3),
+                    onPrimary = Color(0xFF052E22),
+                    primaryContainer = Color(0xFF123D32),
+                    onPrimaryContainer = Color(0xFFA5F3D8),
+                    secondary = Color(0xFF65C7FF),
+                    onSecondary = Color(0xFF00344D),
+                    secondaryContainer = Color(0xFF12384A),
+                    onSecondaryContainer = Color(0xFFBCE7FF),
+                    tertiary = Color(0xFFFFB86B),
+                    onTertiary = Color(0xFF442B00),
+                    background = Color(0xFF0B1116),
+                    onBackground = Color(0xFFE6F1F5),
+                    surface = Color(0xFF121C24),
+                    onSurface = Color(0xFFE6F1F5),
+                    surfaceVariant = Color(0xFF1A2833),
+                    onSurfaceVariant = Color(0xFFB8CBD6),
+                    outline = Color(0xFF2D4350),
+                    error = Color(0xFFFF6B6B),
+                    onError = Color(0xFF3A0000),
                 )
             ) {
                 Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
@@ -113,7 +128,8 @@ private fun ControllerScreen() {
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
         Text("RootMyPoco", fontSize = 30.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
-        Text("POCO F4 munch · temporary in-memory root", fontSize = 14.sp)
+        Text("POCO F4 munch · temporary in-memory root", fontSize = 14.sp, color = MaterialTheme.colorScheme.secondary)
+        Text("v${BuildConfig.VERSION_NAME} · payload 2a934e5", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
 
         Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
             Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
@@ -124,12 +140,12 @@ private fun ControllerScreen() {
                 Text(
                     if (compatible) "Supported exact build" else "UNSUPPORTED — do not run",
                     fontWeight = FontWeight.Bold,
-                    color = if (compatible) Color(0xFF1B6B3A) else Color(0xFFB3261E),
+                    color = if (compatible) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error,
                 )
             }
         }
 
-        Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
+        Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)) {
             Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text("Privileged bridge", fontWeight = FontWeight.Bold)
                 Text(shizukuStatus)
@@ -147,7 +163,7 @@ private fun ControllerScreen() {
             "⚠ Experimental kernel research tool. It may panic and reboot the phone. " +
                 "Root is temporary; fork children repair the collateral gid/suid before commands run. " +
                 "Use only on your own supported device; reboot after testing.",
-            color = Color(0xFF8A3B12),
+            color = MaterialTheme.colorScheme.tertiary,
             fontSize = 13.sp,
         )
 
@@ -193,11 +209,11 @@ private fun ControllerScreen() {
 
         Text(status, fontWeight = FontWeight.Bold)
         if (log.isNotEmpty()) {
-            Card(colors = CardDefaults.cardColors(containerColor = Color(0xFF151B18))) {
+            Card(colors = CardDefaults.cardColors(containerColor = Color(0xFF060B0F))) {
                 Text(
                     log,
                     modifier = Modifier.fillMaxWidth().padding(12.dp),
-                    color = Color(0xFFB7F5D0),
+                    color = Color(0xFF9EF7C8),
                     fontFamily = FontFamily.Monospace,
                     fontSize = 11.sp,
                     lineHeight = 15.sp,
