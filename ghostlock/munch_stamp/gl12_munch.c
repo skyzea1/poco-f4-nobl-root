@@ -1132,6 +1132,15 @@ static void leak_own_stack(void)
                  best, ok, n, (unsigned long long)lo, (unsigned long long)g_stack_base);
         mark(sb);
     }
+    /* Reliability gate: low-sample boots have been observed to panic at the
+     * trigger (trial with n=1593). Successful stages sampled >=2700. Fail
+     * closed before creating any waiter when the evidence is too sparse. */
+    if (n < 2200 || best < 2100) {
+        printf("[!] W stack evidence too sparse (n=%d votes=%d) - aborting before trigger\n", n, best);
+        mark("w-stack-weak-fail-closed");
+        g_stack_base = 0;
+        return;
+    }
 }
 
 static void *w_thr(void *a)
@@ -1143,6 +1152,10 @@ static void *w_thr(void *a)
     (void)a;
     g_tid_w = tid_of();
     leak_own_stack();
+    if (!g_stack_base) {
+        mark("w-weak-spin-abort");
+        for (;;) pause();
+    }
     __sync_synchronize();
     lock_pi(&fs->Bf);            /* Bf stays owned by W: trigger target */
     g_w_owns_bf = 1;
