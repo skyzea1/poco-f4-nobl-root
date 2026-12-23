@@ -134,6 +134,9 @@ static volatile int g_t2_go, g_t2_owns_m1, g_t2_done, g_t2_ret;
 static volatile int g_w_owns_bf, g_w_owns_m2, g_w_queued, g_w_returned, g_w_ret;
 static volatile int g_stamp_go, g_w_stamped, g_stamp_ret;
 static volatile int g_hb_go, g_hb_started, g_hb_ret, g_hb_done;
+/* Arm T2's timed wait only after T1 is confirmed queued on M1. Starting the
+ * 1500 ms timer during setup made it expire before requeue under scheduling load. */
+static volatile int g_t2_arm_timer;
 static volatile int g_tid_w, g_tid_hb, g_tid_t1, g_tid_t2, g_t1_ret, g_t1_done;
 
 static int tid_of(void) { return (int)syscall(SYS_gettid); }
@@ -1053,6 +1056,7 @@ static void *t2_thr(void *a)
     g_t2_owns_m1 = 1;
     __sync_synchronize();
     ms(20);
+    waitv(&g_t2_arm_timer);
     /* timed on purpose: this waiter has to leave W's pi_waiters before the
      * trigger, otherwise rt_mutex_adjust_prio_chain() sets requeue = false
      * and never calls rt_mutex_dequeue(). */
@@ -1299,7 +1303,7 @@ static int run_stage(uint64_t pc, uint64_t right)
 
     g_h_locked = g_h_unlock = 0;
     g_t1_go = g_t1_owns_l = g_t1_blocked_m1 = 0; g_t1_ret = g_t1_done = 0;
-    g_t2_go = g_t2_owns_m1 = g_t2_done = 0; g_t2_ret = 0;
+    g_t2_go = g_t2_owns_m1 = g_t2_done = g_t2_arm_timer = 0; g_t2_ret = 0;
     g_w_owns_bf = g_w_owns_m2 = g_w_queued = g_w_returned = 0; g_w_ret = 0;
     g_stamp_go = g_w_stamped = 0; g_stamp_ret = 0;
     g_hb_go = g_hb_started = g_hb_ret = g_hb_done = 0;
@@ -1334,6 +1338,7 @@ static int run_stage(uint64_t pc, uint64_t right)
     if (!waitms(&g_t1_owns_l, 3000)) { printf("[!] stage: T1 did not take L\n"); return 1; }
     ms(150);
     waitv(&g_t1_blocked_m1);
+    g_t2_arm_timer = 1; __sync_synchronize();
     ms(250);
 
     g_w_queued = 1; __sync_synchronize();
@@ -1953,6 +1958,7 @@ int main(int argc, char **argv)
     if (!waitms(&g_t1_owns_l, 3000)) { printf("[!] T1 did not take L\n"); return 1; }
     ms(150);
     waitv(&g_t1_blocked_m1);
+    g_t2_arm_timer = 1; __sync_synchronize();
     ms(250);
     printf("[+] stage1 ready: T1 owns L, T2 owns M1, W owns M2/Bf\n");
 
