@@ -523,7 +523,7 @@ static int collect(struct prec *out, int max, int mode)
     } else if (mode == 4) {
         /* every iteration walks cred: a sample right after
          * `ldr x8, [x8, #0x7e8]` leaves the cred pointer in x8 */
-        for (long i = 0; i < 400000L; i++) syscall(SYS_getuid);
+        for (long i = 0; i < 1200000L; i++) syscall(SYS_getuid);
     } else if (mode == 2) {
         /* short sleeps: every iteration parks this thread in __schedule, so
          * samples land inside it instead of in the syscall prologue */
