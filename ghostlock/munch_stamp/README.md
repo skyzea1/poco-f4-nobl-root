@@ -215,3 +215,28 @@ Phone recovered healthy; no root was achieved.
   (instrument raw offsets/registers), then resume the three-stage same-boot chain.
 
 No root was achieved; phone stayed healthy and enforcing.
+
+## Round 7 — three-stage same-boot chain reaches uid=0/euid=0
+
+- Raw getuid-window samples proved that munch only reports getuid IPs at
+  `+0x00/+0x14/+0x18`, where `x8` is the IP itself or return value `0x7d0`.
+  The getuid leak is therefore diagnostic-only and disabled during writes; the
+  twice-confirmed `__schedule x25` leak is the authoritative gate.
+- Build `7c62dd9` (SHA-256 `1ab8e463…`) ran three sequential stages on boot
+  `b3124f3a-7547-4dd8-bf02-05ed2906e72e`:
+  1. `seldel` with fake lock `init_task+0x8c0`: Enforcing → Permissive, same boot.
+  2. `realcred` with fake lock `init_task+0x900`: wrote `init_cred` to
+     `current->real_cred`; survived and returned.
+  3. `cred2` with fake lock `init_task+0x940`: wrote `init_cred` to `current->cred`.
+     Durable trace recorded **`post-trigger uid=0 euid=0 gid=1414778088`** and
+     `after-write`.
+- This is the first verified munch credential-level root result: the kernel
+  reported real and effective uid 0. The gid is corrupted because the rb-erase
+  collateral store writes the target address into `init_cred+8`.
+- The process then panicked in the inherited generic path, which attempts
+  `setresgid/setresuid` after seeing euid 0. That commit/cleanup path is not yet
+  usable as a stable root shell. Phone rebooted automatically and remained healthy.
+
+Status: **credential-level temporary root verified in-kernel; stable root shell still
+pending.** Next: bypass the panicking `setresgid` path, fork a child directly from
+the root-credential process, and validate `/system/bin/id` in that child.
