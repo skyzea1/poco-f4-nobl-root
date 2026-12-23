@@ -22,8 +22,8 @@ munch native orchestrator. It is a research/debug app, not a public root release
 ## Bundled payload
 
 `app/src/main/assets/munch-stamp` is the reliability-hardened `auto` orchestrator
-build `df32dfb`, SHA-256
-`93bf43322b27510205df5ade13f3205ed4593bf9a580654677fd12d0367efe73`.
+build `28d31d7`, SHA-256
+`89f19ba9484fc9632b498448789b8fa678623ec7c196ae2c41f097e1a39883fc`.
 Do not replace it with another device's payload.
 
 ## Remote build

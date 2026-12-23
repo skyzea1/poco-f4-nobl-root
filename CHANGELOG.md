@@ -70,6 +70,16 @@ development timeline. This project does not yet publish numbered releases.
 - Further `7445ed0` trial panicked at stage 1 `pre-trigger` despite strong sampling
   (`3921/3926 n=3926`). Recovered boot `74786aa0-…` remained AVB green with the
   same vbmeta digest, uid 2000, SELinux Enforcing.
+- Instrumented trigger boundaries and hardened thread handshakes:
+  - `g_t2_arm_timer` arms T2's timed wait only after T1 is confirmed queued on M1,
+    preventing premature `-110` timeouts under scheduling load.
+  - Pre-stamp gate validates `r2 == 1`, `w_ret == 0`, `t2_ret == -110`, then
+    stamp result `-99`; mismatch aborts without releasing H_B.
+  - Root stages do priority/logging before stamping and release H_B immediately
+    after W signals completion, avoiding fsync/printf in the live-stack waiter
+    window.
+  - Build `28d31d7` completed all stages on clean boot `215dd4b6-…`, `AUTO_RC=0`
+    in 43.5 s, final uid/euid 0 and clean session shutdown. Rebundled into the app.
 
 ## 2026-12-22 — Research pivot and payload/oracle fix
 

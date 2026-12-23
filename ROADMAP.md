@@ -108,6 +108,14 @@ needs verification. A further `7445ed0` trial on boot `8f5e839a-…` sampled
 sample counts therefore do not guarantee success; the trigger race itself still
 needs investigation before a success rate is meaningful.
 
+**Reliability hardening round:** a controlled stage-2 timeout race was fixed by
+arming T2's timed wait only after T1 is confirmed queued (`e062094`, verified).
+Following an independent read-only review, root stages were changed to finish
+priority/logging work before stamping and release H_B immediately after W completes
+the stack stamp, with pre-stamp and stamp-result checks (`28d31d7`). First clean-boot
+trial of `28d31d7` succeeded (`AUTO_RC=0`, 43.5 s, all stages `post-trigger`, final
+uid/euid 0). More clean-boot trials are required before recording a rate.
+
 **Persistent-change audit (boot `8f5e839a-…`, after repeated tests):**
 `ro.boot.verifiedbootstate=green`, `ro.boot.vbmeta.device_state=locked`,
 `ro.boot.flash.locked=1`, `ro.boot.veritymode=enforcing`, vbmeta digest

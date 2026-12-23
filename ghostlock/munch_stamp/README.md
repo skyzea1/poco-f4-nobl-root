@@ -356,3 +356,24 @@ boot image was modified.
   `74786aa0-…` was healthy, AVB green with unchanged vbmeta digest. Strong sampling
   is necessary evidence but not sufficient; the remaining failure is a trigger race
   rather than simply low sample count.
+
+## Round 12 — handshake hardening and immediate H_B release
+
+- Trial with build `9e76997` produced a controlled stage-2 failure without reboot:
+  T2's 1500 ms timed wait on M2 expired before T1 was queued on M1 (`T2 lock M2 ->
+  -110`, `requeue#1=-3`, `AUTO_RC=22`).
+- Build `e062094` adds `g_t2_arm_timer`: T2 waits for main to confirm T1 is queued
+  on M1 before starting the 1500 ms timed lock. Clean-boot trial succeeded
+  (`AUTO_RC=0`, 44.7 s).
+- Independent read-only review identified the larger trigger hazard: after W stamps
+  the forged waiter on its live kernel stack, generic root modes performed printf,
+  fsync-based marks, and setpriority before releasing H_B. Interrupt/softirq activity
+  on W could overwrite the shallow waiter. The review also noted unchecked return
+  states and that `init_task+0x900/+0x940` are not PI fields and must be zero at
+  runtime.
+- Build `28d31d7` hardens root modes 27/18/96/97: do priority and logging before
+  stamping, release H_B immediately after `g_w_stamped`, check `r2==1`,
+  `g_w_ret==0`, `g_t2_ret==-110`, `g_stamp_ret==-99`, and abort before release on
+  mismatch. First clean-boot trial succeeded: `AUTO_RC=0`, 43.5 s, stack samples
+  `4544/4374/4562`, all stages reached `post-trigger`, final uid/euid 0, clean
+  session shutdown. This is one verified run; further trials are still needed.
