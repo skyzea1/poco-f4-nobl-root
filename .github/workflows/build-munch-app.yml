@@ -2,6 +2,8 @@ name: Build munch controller app
 
 on:
   push:
+    tags:
+      - 'app-v*'
     paths:
       - 'android/**'
       - '.github/workflows/build-munch-app.yml'
@@ -12,7 +14,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   build:
@@ -47,3 +49,13 @@ jobs:
           path: android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 14
+      - name: Publish tagged GitHub prerelease
+        if: startsWith(github.ref, 'refs/tags/app-v')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          APK=android/app/build/outputs/apk/debug/app-debug.apk
+          gh release view "${GITHUB_REF_NAME}" >/dev/null 2>&1 || \
+            gh release create "${GITHUB_REF_NAME}" "$APK#RootMyPoco-controller-${GITHUB_REF_NAME}.apk" \
+              --title "RootMyPoco Controller ${GITHUB_REF_NAME}" \
+              --prerelease --generate-notes

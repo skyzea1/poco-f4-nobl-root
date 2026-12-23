@@ -46,6 +46,14 @@ workflow artifact. No local Gradle/Android build is required or used.
   the lock screen returned `INSTALL_FAILED_USER_RESTRICTED: Install canceled by
   user`. The installed app therefore remains the previous hardened-payload build
   until the update is approved/unlocked and installed.
+- After unlocking, update installation returned `INSTALL_FAILED_UPDATE_INCOMPATIBLE`
+  because separate GitHub-hosted debug builds used different debug signing keys.
+  The old app was uninstalled, the new APK installed cleanly, and Shizuku permission
+  was granted again.
+- First app-driven run of the immediate-release `28d31d7` payload on boot
+  `45fe0c23-…`: stage 1 reached `post-trigger uid=2000`, recorded `after-write`, then
+  the phone rebooted before `auto-stage1-ok`. End-to-end app success remains
+  unverified. Shizuku was automatically restarted after reboot.
 - Phone installation: **verified**. After the user approved installation, the
   hardened-payload APK installed successfully (`versionName=0.1.0`, arm64-v8a).
 - UI on phone: **verified by screenshot and UI hierarchy**. It displayed
@@ -79,3 +87,19 @@ workflow artifact. No local Gradle/Android build is required or used.
    **Run one-tap root test**.
 5. Confirm the app reports `Root session verified` and inspect the shown trace.
 6. Reboot after testing.
+
+## GitHub releases
+
+Pushing a tag matching `app-v*` runs the app workflow and publishes the built APK
+as a GitHub prerelease. Example:
+
+```powershell
+git tag -a app-v0.1.0-alpha.1 -m "RootMyPoco controller alpha 1"
+git push origin app-v0.1.0-alpha.1
+```
+
+Before tagging, update `versionCode` and `versionName` in `app/build.gradle.kts` and
+the changelog. Current debug CI builds use runner-generated debug keys, so
+same-signature upgrades are not yet guaranteed; clean uninstall/reinstall may be
+required. A persistent release-signing key stored in Actions secrets is still a
+roadmap item.

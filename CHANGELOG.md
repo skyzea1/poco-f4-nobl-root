@@ -86,6 +86,11 @@ development timeline. This project does not yet publish numbered releases.
   DSH `trigger-review` findings.
 - Rebuilt hardened APK installed-update attempt was rejected while the phone was
   locked; the previously installed APK remains active.
+- After unlock, uninstalled the old differently-signed debug app and clean-installed
+  the `28d31d7` hardened-payload APK; granted Shizuku again. First app-driven run
+  reached stage 1 `post-trigger`/`after-write`, then rebooted before stage 1
+  completion. Added tag-triggered GitHub prerelease publishing and published the
+  first versioned app prerelease.
 
 ## 2026-12-22 — Research pivot and payload/oracle fix
 
