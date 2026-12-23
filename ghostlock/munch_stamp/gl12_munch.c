@@ -2079,12 +2079,8 @@ int main(int argc, char **argv)
         int st = 0;
         char rb[128];
         mark("root-cred-pair-active");
-        errno = 0;
-        {
-            int gr = setgroups(0, (const gid_t *)0);
-            snprintf(rb, sizeof(rb), "repair-setgroups-ret=%d errno=%d", gr, errno);
-            mark(rb);
-        }
+        /* setgroups() panics on the collateral-corrupted group_info state;
+         * leave supplementary groups alone in this experiment. */
         errno = 0;
         {
             int rr = setresgid(0, 0, 0);
