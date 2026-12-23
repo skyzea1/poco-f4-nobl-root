@@ -317,7 +317,13 @@ static int collect_cs_self(struct prec *out, int max, long iterations)
     }
     ioctl(fd, PERF_EVENT_IOC_RESET, 0);
     ioctl(fd, PERF_EVENT_IOC_ENABLE, 0);
-    for (long i = 0; i < iterations; i++) syscall(SYS_sched_yield);
+    {
+        struct timespec ts = { .tv_sec = 0, .tv_nsec = 1000 };
+        /* A bare sched_yield loop often performs no real context switch on an
+         * idle phone (observed: only 3 records). nanosleep guarantees each
+         * iteration leaves and re-enters the runqueue. */
+        for (long i = 0; i < iterations; i++) syscall(SYS_nanosleep, &ts, NULL);
+    }
     ioctl(fd, PERF_EVENT_IOC_DISABLE, 0);
     __sync_synchronize();
     head = *(volatile uint64_t *)(base + PERF_META_DATA_HEAD);
@@ -368,6 +374,12 @@ static int leak_current_cs(uint64_t g_text, uint64_t *g_cur)
     if (!rs) return 0;
     n = collect_cs_self(rs, N, 4000);
     if (n < 0) { free(rs); return 0; }
+    for (i = 0; i < n && i < 12; i++) {
+        printf("[cs-sample] ip_off=0x%llx x25=0x%llx x20=0x%llx\n",
+               (unsigned long long)(rs[i].ip - g_text),
+               (unsigned long long)rs[i].x25,
+               (unsigned long long)rs[i].x20);
+    }
     for (i = 0; i < n; i++) {
         uint64_t v;
         if (rs[i].ip < lo + 0x44 || rs[i].ip >= hi) continue;
