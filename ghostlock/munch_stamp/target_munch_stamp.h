@@ -24,6 +24,10 @@
 #define OFF_SCHEDULE               0x148e930ULL
 #define OFF_KALLSYMS_LOOKUP_NAME   0x1263a0ULL
 
+/* Direct-map alias of the random.boot_id data buffer (KASLR-independent P0
+ * alias), used only as a harmless readable 8-byte write oracle. */
+#define MUNCH_BOOTID_ALIAS         0xffffff8002eb5848ULL
+
 /* Lengths from adjacent symbols in the recovered munch symbol table. */
 #define LEN_SCHEDULE               0xdf8ULL
 #define LEN_SCHED_SETSCHED         0x38ULL
