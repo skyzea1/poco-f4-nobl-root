@@ -29,23 +29,31 @@ HyperOS V816.0.12.0 firmware and kernel `4.19.157-perf-g1f9b135a6fcc`.
 | `ghostlock/probes/` | Read-only diagnostic probes built through Actions. |
 | `firmware/` | Supplied munch kernel image/config and offset notes used for offline analysis. |
 | `kernelsu/` | KernelSU module artifact and integration notes; late-load is not yet validated. |
-| `pc-tool/` | Earlier host-side utility; its original fastboot route is documented as ineffective on this firmware. |
+| `pc-tool/` | Earlier host-side utility; its original fastboot route is ineffective on this firmware. |
 | `tools/` | Offset extraction, kernel build helpers, and munch porting utilities. |
 | `docs/` | Research, plans, test instructions, policies, and dated handoff notes. |
 | `.github/workflows/` | Remote GitHub Actions builds for probes and payloads. |
 
 ## Documentation index
 
-Technical details, historical logs, and commands live in the documents below. This
-README intentionally stays a short overview and map.
+Every Markdown file is listed below. Technical details, historical logs, and commands
+live in these documents; this README stays a short overview and map.
 
-### Start here — status and handoff
+### 1. Core project documentation
 
-- [`ghostlock/munch_stamp/README.md`](ghostlock/munch_stamp/README.md) — current munch port: what works, what panics, device evidence, and next steps.
-- [`docs/SESSION-2026-12-22-RESEARCH-HANDOFF.md`](docs/SESSION-2026-12-22-RESEARCH-HANDOFF.md) — dated research handoff, recovered constants, and the decision to pivot from pselect to stack stamping.
-- [`docs/BUILD-ENVIRONMENT-POLICY.md`](docs/BUILD-ENVIRONMENT-POLICY.md) — remote-only build/processing rule: GitHub Actions/Codespaces, no WSL or local builds.
+- [`README.md`](README.md) — project overview and this documentation index.
+- [`CHANGELOG.md`](CHANGELOG.md) — dated milestones, verified root result, and known limitations.
+- [`ARCHITECTURE.md`](ARCHITECTURE.md) — high-level stages, components, and build/trust boundaries.
+- [`ROADMAP.md`](ROADMAP.md) — completed work and next hardening/usability milestones.
+- [`FAQ.md`](FAQ.md) — common questions about scope, permanence, gid warning, and integrations.
 
-### Exploit research and porting
+### 2. Current status, handoff, and build policy
+
+- [`ghostlock/munch_stamp/README.md`](ghostlock/munch_stamp/README.md) — active port, device evidence, verified root result, and remaining limitations.
+- [`docs/SESSION-2026-12-22-RESEARCH-HANDOFF.md`](docs/SESSION-2026-12-22-RESEARCH-HANDOFF.md) — dated research handoff and pivot from pselect to stack stamping.
+- [`docs/BUILD-ENVIRONMENT-POLICY.md`](docs/BUILD-ENVIRONMENT-POLICY.md) — remote-only rule: GitHub Actions/Codespaces, no WSL or local builds.
+
+### 3. Research and porting
 
 - [`ghostlock/README.md`](ghostlock/README.md) — original GhostLock research source overview and safety notes.
 - [`docs/PORTING-F4.md`](docs/PORTING-F4.md) — munch porting notes and geometry.
@@ -55,16 +63,39 @@ README intentionally stays a short overview and map.
 - [`docs/ghostlock-app-evaluation.md`](docs/ghostlock-app-evaluation.md) — evaluation of the one-tap app model.
 - [`tools/munch_port/PATCH_LIST.md`](tools/munch_port/PATCH_LIST.md) — porting patch inventory.
 
-### Testing and device handoff
+### 4. Testing and device handoff
 
 - [`docs/STAGED-ADB-TEST-KIT.md`](docs/STAGED-ADB-TEST-KIT.md) — staged diagnostic kit and safety gates.
 - [`docs/ADB-HANDOFF.md`](docs/ADB-HANDOFF.md) — earlier ADB handoff notes; historical context only.
 - [`docs/NEXT-STAGE-PLAN.md`](docs/NEXT-STAGE-PLAN.md) — earlier next-stage plan; historical context only.
 
-### Integrations and tooling
+### 5. Integrations and tooling
 
 - [`kernelsu/README.md`](kernelsu/README.md) — KernelSU module build and late-load notes.
-- [`pc-tool/README.md`](pc-tool/README.md) — earlier PC utility and why its original fastboot injection route does not work on this firmware.
+- [`pc-tool/README.md`](pc-tool/README.md) — earlier PC utility and why its original fastboot route does not work on this firmware.
+
+### 6. Contributing, security, and support
+
+- [`CONTRIBUTING.md`](CONTRIBUTING.md) — contribution and evidence standards.
+- [`SECURITY.md`](SECURITY.md) — private reporting guidance and safety expectations.
+- [`SUPPORT.md`](SUPPORT.md) — where to ask for help in this private repository.
+
+### 7. Legal, attribution, and credits
+
+- [`LICENSE`](LICENSE) — Apache License 2.0 text (not Markdown; listed for completeness).
+- [`AUTHORS.md`](AUTHORS.md) — project maintainer, contributors, and upstream credit pointer.
+- [`NOTICE.md`](NOTICE.md) — third-party attribution and licensing notes.
+
+### 8. AI-agent instructions and GitHub templates
+
+- [`AGENTS.md`](AGENTS.md) — build, safety, evidence, and documentation rules for coding agents.
+- [`.github/copilot-instructions.md`](.github/copilot-instructions.md) — short GitHub Copilot guidance.
+- [`.github/PULL_REQUEST_TEMPLATE.md`](.github/PULL_REQUEST_TEMPLATE.md) — pull request safety and docs checklist.
+- [`.github/ISSUE_TEMPLATE/bug_report.md`](.github/ISSUE_TEMPLATE/bug_report.md) — reproducible problem template.
+- [`.github/ISSUE_TEMPLATE/feature_request.md`](.github/ISSUE_TEMPLATE/feature_request.md) — scoped improvement/research request template.
+
+> Governance, code-of-conduct, maintainer-roster, and public-profile README files are
+> intentionally omitted because this is a private, single-maintainer research repo.
 
 ## Verified progress at a glance
 
@@ -72,7 +103,7 @@ README intentionally stays a short overview and map.
 - Munch KASLR slide and current-task leaks have been observed and repeated on-device.
 - Runtime stack geometry has been measured and matches the static analysis.
 - A controlled kernel write has been confirmed by changing SELinux from Enforcing to Permissive on the same boot.
-- Credential replacement and a working uid-0 shell child have been verified on a clean boot; see the current port notes for the exact evidence and limitations.
+- Credential replacement and a working uid-0 shell child have been verified on a clean boot; see the current port notes for exact evidence and limitations.
 
 ## Contributing and documentation rules
 
