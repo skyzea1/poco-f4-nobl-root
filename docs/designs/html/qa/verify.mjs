@@ -247,32 +247,101 @@ const returnedDesign = await page.locator("#tab-a").getAttribute("aria-selected"
 record("interactions", "exitCompareReturnsToDesign", exitedCompare && returnedDesign === "true", { exitedCompare, returnedDesign });
 await page.setViewportSize({ width: 1440, height: 1180 });
 
-/* ---------- My Mix: one checkbox per design × screen ---------- */
+/* ---------- My Mix Studio: autosaving step-by-step customizer ---------- */
 await page.locator(".screen-button[data-screen='home']").click();
 await page.locator("#mix-toggle").click();
+await page.waitForFunction(() => document.querySelector(".review-stage")?.classList.contains("is-mix"));
 const mixOpen = await page.locator("#mix-dialog").isVisible();
-const mixRowsCount = await page.locator("#mix-rows .mix-row").count();
 const mixInputsCount = await page.locator("#mix-rows input[data-mix-screen]").count();
 const mixDefaultChecked = await page.locator("#mix-rows input:checked").count();
-const mixDefaultHome = await page.locator("#mix-rows input[data-mix-screen='home']:checked").inputValue();
-await page.screenshot({ path: path.join(screenshots, "mix-builder-default-1440.png") });
-record("interactions", "mixBuilderCheckboxMatrix", mixOpen && mixRowsCount === 7 && mixInputsCount === 63 && mixDefaultChecked === 7 && mixDefaultHome === "d", { mixOpen, mixRowsCount, mixInputsCount, mixDefaultChecked, mixDefaultHome });
+const mixStepButtons = await page.locator("#mix-stepper .mix-step-btn").count();
+const mixStepOneKicker = await page.locator("#mix-kicker").textContent();
+const mixCurrentRows = await page.locator("#mix-rows .mix-row.is-current").count();
+const mixCurrentRow = await page.locator("#mix-rows .mix-row.is-current").getAttribute("data-mix-row");
+const mixStudioLayout = await page.locator("#mix-dialog .mix-dialog").evaluate((dialog) => {
+  const d = dialog.getBoundingClientRect();
+  const phone = document.querySelector(".concept-pane:visible .app-shell").getBoundingClientRect();
+  return { dialogLeft: Math.round(d.left), phoneRight: Math.round(phone.right), sideBySide: d.left >= phone.right };
+});
+await page.screenshot({ path: path.join(screenshots, "mix-studio-step1-home-1440.png") });
+record("interactions", "mixStudioOpensAtStep1", mixOpen && mixInputsCount === 63 && mixDefaultChecked === 7 && mixStepButtons === 7 && mixStepOneKicker.includes("Step 1 of 7") && mixStepOneKicker.includes("Home") && mixCurrentRows === 1 && mixCurrentRow === "home" && mixStudioLayout.sideBySide, { mixOpen, mixInputsCount, mixDefaultChecked, mixStepButtons, mixStepOneKicker, mixCurrentRows, mixCurrentRow, mixStudioLayout });
 
-/* Customize: Home from Neon instead of default Bloom */
+/* Choose Home -> Neon; autosaves immediately and updates live preview */
 await page.locator(".mix-choice:has(input[data-mix-screen='home'][value='b']) .mix-choice-ui").click();
-const mixHomeAfter = await page.locator("#mix-rows input[data-mix-screen='home']:checked").inputValue();
+await page.waitForTimeout(120);
+const mixHomeChecked = await page.locator("#mix-rows input[data-mix-screen='home']:checked").inputValue();
 const mixHomeCheckedCount = await page.locator("#mix-rows input[data-mix-screen='home']:checked").count();
-const mixApplyLabel = await page.locator("#mix-apply").textContent();
-await page.locator("#mix-apply").click();
-await page.waitForFunction(() => document.querySelector(".review-stage")?.classList.contains("is-mix"));
-const mixBannerText = await page.locator("#mix-banner-title").textContent();
-const mixVisiblePanes = await page.locator(".concept-pane:visible").count();
-const mixFirstPane = await page.locator(".concept-pane:visible").getAttribute("id");
-const mixFirstScreen = await page.locator(".concept-pane:visible .app").getAttribute("data-active-screen");
-await page.screenshot({ path: path.join(screenshots, "mix-custom-home-1440.png") });
-record("interactions", "mixCustomizeHome", mixHomeAfter === "b" && mixHomeCheckedCount === 1 && mixApplyLabel === "Open my mix" && mixBannerText === "Home from Neon Pulse" && mixVisiblePanes === 1 && mixFirstPane === "concept-b" && mixFirstScreen === "home", { mixHomeAfter, mixHomeCheckedCount, mixApplyLabel, mixBannerText, mixVisiblePanes, mixFirstPane, mixFirstScreen });
+const mixSavedStatus1 = await page.locator("#mix-status").textContent();
+const mixBanner1 = await page.locator("#mix-banner-title").textContent();
+const mixPane1 = await page.locator(".concept-pane:visible").getAttribute("id");
+const mixHash1 = await page.evaluate(() => location.hash);
+const mixNextLabel = await page.locator("#mix-apply").textContent();
+record("interactions", "mixStep1AutosaveHome", mixHomeChecked === "b" && mixHomeCheckedCount === 1 && mixSavedStatus1.includes("Saved") && mixSavedStatus1.includes("Neon Pulse") && mixBanner1 === "Home from Neon Pulse" && mixPane1 === "concept-b" && mixHash1 === "#mix/b,e,f,g,h,i,c/home" && mixNextLabel === "Save & next: Live Root →", { mixHomeChecked, mixHomeCheckedCount, mixSavedStatus1, mixBanner1, mixPane1, mixHash1, mixNextLabel });
 
-/* Navigate the hybrid: Checks comes from Fluent, then History from Brick via Fluent's own rail */
+/* Save & next advances to step 2 with live preview of the saved first choice retained */
+await page.locator("#mix-apply").click();
+await page.waitForTimeout(160);
+const mixStepTwoKicker = await page.locator("#mix-kicker").textContent();
+const mixStepTwoRow = await page.locator("#mix-rows .mix-row.is-current").getAttribute("data-mix-row");
+const mixBanner2 = await page.locator("#mix-banner-title").textContent();
+const mixVisible2 = await page.locator(".concept-pane:visible").getAttribute("id");
+const mixHomeStill = await page.locator("#mix-rows input[data-mix-screen='home']:checked").inputValue();
+await page.screenshot({ path: path.join(screenshots, "mix-studio-step2-live-1440.png") });
+record("interactions", "mixAdvancesToStep2AndKeepsHome", mixStepTwoKicker.includes("Step 2 of 7") && mixStepTwoKicker.includes("Live Root") && mixStepTwoRow === "live" && mixBanner2 === "Live Root from Liquid Glass" && mixVisible2 === "concept-e" && mixHomeStill === "b", { mixStepTwoKicker, mixStepTwoRow, mixBanner2, mixVisible2, mixHomeStill });
+
+/* Customize step 2 -> Soft Clay, preview updates; Back returns to saved Home */
+await page.locator(".mix-choice:has(input[data-mix-screen='live'][value='i']) .mix-choice-ui").click();
+await page.waitForTimeout(120);
+const mixLiveSaved = await page.locator("#mix-rows input[data-mix-screen='live']:checked").inputValue();
+const mixBannerLiveClay = await page.locator("#mix-banner-title").textContent();
+const mixPaneLiveClay = await page.locator(".concept-pane:visible").getAttribute("id");
+const mixHashLive = await page.evaluate(() => location.hash);
+await page.locator("#mix-prev").click();
+await page.waitForTimeout(100);
+const mixBackStep = await page.locator("#mix-kicker").textContent();
+const mixBackPane = await page.locator(".concept-pane:visible").getAttribute("id");
+const mixBackBanner = await page.locator("#mix-banner-title").textContent();
+record("interactions", "mixStep2AutosaveAndBack", mixLiveSaved === "i" && mixBannerLiveClay === "Live Root from Soft Clay" && mixPaneLiveClay === "concept-i" && mixHashLive === "#mix/b,i,f,g,h,i,c/live" && mixBackStep.includes("Step 1 of 7") && mixBackPane === "concept-b" && mixBackBanner === "Home from Neon Pulse", { mixLiveSaved, mixBannerLiveClay, mixPaneLiveClay, mixHashLive, mixBackStep, mixBackPane, mixBackBanner });
+
+/* Persistence: close/reopen stays on current saved step; reload restores saved mix from localStorage */
+await page.locator("#mix-close").click();
+const mixStillActive = await page.locator(".review-stage").evaluate((el) => el.classList.contains("is-mix"));
+await page.locator("#mix-edit").click();
+const mixReopenKicker = await page.locator("#mix-kicker").textContent();
+const mixReopenHome = await page.locator("#mix-rows input[data-mix-screen='home']:checked").inputValue();
+const mixReopenLive = await page.locator("#mix-rows input[data-mix-screen='live']:checked").inputValue();
+await page.locator("#mix-close").click();
+await page.reload({ waitUntil: "load" });
+await page.waitForSelector(".review-stage.is-mix");
+await page.locator("#mix-edit").click();
+const mixReloadHome = await page.locator("#mix-rows input[data-mix-screen='home']:checked").inputValue();
+const mixReloadLive = await page.locator("#mix-rows input[data-mix-screen='live']:checked").inputValue();
+record("interactions", "mixAutosavePersistsAcrossReopenAndReload", mixStillActive && mixReopenKicker.includes("Step 1 of 7") && mixReopenHome === "b" && mixReopenLive === "i" && mixReloadHome === "b" && mixReloadLive === "i", { mixStillActive, mixReopenKicker, mixReopenHome, mixReopenLive, mixReloadHome, mixReloadLive });
+
+/* Preset aurora updates all saved choices; jump to step 7 and finish */
+await page.locator("[data-mix-preset='aurora']").click();
+await page.waitForTimeout(120);
+const mixAuroraChecked = await page.locator("#mix-rows input:checked").count();
+const mixAuroraValues = await page.locator("#mix-rows input:checked").evaluateAll((els) => [...new Set(els.map((el) => el.value))]);
+await page.locator("#mix-stepper [data-mix-step='recovery']").click();
+await page.waitForTimeout(120);
+const mixStepSevenKicker = await page.locator("#mix-kicker").textContent();
+const mixFinishLabel = await page.locator("#mix-apply").textContent();
+const mixStepSevenBanner = await page.locator("#mix-banner-title").textContent();
+await page.locator("#mix-apply").click();
+await page.waitForFunction(() => document.querySelector("#mix-dialog")?.hidden === true);
+const mixFinishedActive = await page.locator(".review-stage").evaluate((el) => el.classList.contains("is-mix"));
+const mixFinishedPane = await page.locator(".concept-pane:visible").getAttribute("id");
+const mixFinishedScreen = await page.locator(".concept-pane:visible .app").getAttribute("data-active-screen");
+const mixFinishedHash = await page.evaluate(() => location.hash);
+record("interactions", "mixPresetJumpAndFinish", mixAuroraChecked === 7 && mixAuroraValues.join(",") === "a" && mixStepSevenKicker.includes("Step 7 of 7") && mixStepSevenKicker.includes("Recovery") && mixFinishLabel === "Finish & view mix ✓" && mixStepSevenBanner === "Recovery from Aurora Command" && mixFinishedActive && mixFinishedPane === "concept-a" && mixFinishedScreen === "recovery" && mixFinishedHash === "#mix/a,a,a,a,a,a,a/recovery", { mixAuroraChecked, mixAuroraValues, mixStepSevenKicker, mixFinishLabel, mixStepSevenBanner, mixFinishedActive, mixFinishedPane, mixFinishedScreen, mixFinishedHash });
+
+/* Restore Example mix so Checks comes from Fluent and History from Brick, then test hybrid navigation */
+await page.locator("#mix-toggle").click();
+await page.locator("[data-mix-preset='example']").click();
+await page.waitForTimeout(120);
+await page.locator("#mix-apply").click();
+await page.waitForFunction(() => document.querySelector("#mix-dialog")?.hidden === true);
 await page.locator(".screen-button[data-screen='checks']").click();
 const mixChecksPane = await page.locator(".concept-pane:visible").getAttribute("id");
 const mixChecksBanner = await page.locator("#mix-banner-title").textContent();
@@ -282,23 +351,14 @@ const mixHistoryBanner = await page.locator("#mix-banner-title").textContent();
 await page.screenshot({ path: path.join(screenshots, "mix-hybrid-history-from-brick-1440.png") });
 record("interactions", "mixHybridNavigation", mixChecksPane === "concept-f" && mixChecksBanner === "Checks from Fluent Mica" && mixHistoryPane === "concept-h" && mixHistoryBanner === "History from Brick Pop", { mixChecksPane, mixChecksBanner, mixHistoryPane, mixHistoryBanner });
 
-/* Edit existing mix with preset, then exit */
-await page.locator("#mix-edit").click();
-const mixReopenChecked = await page.locator("#mix-rows input:checked").count();
-const mixUpdateLabel = await page.locator("#mix-apply").textContent();
-const mixExitVisible = await page.locator("#mix-exit").isVisible();
-await page.locator("[data-mix-preset='aurora']").click();
-const mixAuroraChecked = await page.locator("#mix-rows input:checked").count();
-const mixAuroraValues = await page.locator("#mix-rows input:checked").evaluateAll((els) => [...new Set(els.map((el) => el.value))]);
-await page.locator("#mix-apply").click();
-await page.waitForFunction(() => !document.querySelector("#mix-dialog") || document.querySelector("#mix-dialog").hidden);
-const mixAuroraPane = await page.locator(".concept-pane:visible").getAttribute("id");
-const mixAuroraBanner = await page.locator("#mix-banner-title").textContent();
+/* Exit My Mix returns to a normal direction */
 await page.locator("#mix-toggle").click();
 await page.locator("#mix-exit").click();
 const mixExited = await page.locator(".review-stage").evaluate((el) => !el.classList.contains("is-mix"));
 const mixBannerHidden = await page.locator("#mix-banner").isHidden();
-record("interactions", "mixPresetEditAndExit", mixReopenChecked === 7 && mixUpdateLabel === "Update my mix" && mixExitVisible && mixAuroraChecked === 7 && mixAuroraValues.join(",") === "a" && mixAuroraPane === "concept-a" && mixAuroraBanner === "History from Aurora Command" && mixExited && mixBannerHidden, { mixReopenChecked, mixUpdateLabel, mixExitVisible, mixAuroraChecked, mixAuroraValues, mixAuroraPane, mixAuroraBanner, mixExited, mixBannerHidden });
+record("interactions", "mixExitReturnsToDirection", mixExited && mixBannerHidden, { mixExited, mixBannerHidden });
+await page.locator("#tab-a").click();
+await page.locator(".screen-button[data-screen='home']").click();
 
 /* ---------- Deep link + mobile smoke tests ---------- */
 const deep = await context.newPage();

@@ -1468,6 +1468,57 @@ button:focus-visible { outline: 2px solid #f6f2e7; outline-offset: 3px; }
   .mix-dialog-actions { margin-left: auto; }
 }
 
+/* My Mix Studio: guided 7-step autosaving wizard with live preview */
+.mix-dialog { width: 430px; max-width: 100%; padding: 18px; }
+.mix-dialog-kicker { color: #ffd447; }
+.mix-dialog h2 { font-size: 24px; }
+.mix-dialog-intro { margin: 6px 0 11px; font-size: 12px; }
+.mix-stepper { display: grid; grid-template-columns: repeat(7,minmax(0,1fr)); gap: 4px; margin-bottom: 11px; }
+.mix-step-btn { position: relative; display: flex; flex-direction: column; align-items: center; gap: 2px; min-width: 0; min-height: 48px; padding: 5px 1px 4px; border-radius: 10px; border: 1px solid #34414b; background: rgba(8,13,18,.52); color: #aebbc3; cursor: pointer; }
+.mix-step-btn .step-no { font: 700 7px/1 "Cascadia Mono", Consolas, monospace; color: #7f8f9b; letter-spacing: .03em; }
+.mix-step-btn .step-name { font-size: 7.5px; line-height: 1.05; font-weight: 600; white-space: nowrap; }
+.mix-step-btn .step-choice { display: grid; place-items: center; width: 16px; height: 16px; border-radius: 5px; border: 1px solid #465662; font: 800 8px/1 "Cascadia Mono", Consolas, monospace; color: #8f9da7; margin-top: 1px; }
+.mix-step-btn.is-saved { border-color: #4d6370; color: #dbe6eb; }
+.mix-step-btn.is-saved .step-choice { border-color: var(--step-accent,#ffd447); color: var(--step-accent,#ffd447); background: color-mix(in srgb, var(--step-accent,#ffd447) 11%, transparent); }
+.mix-step-btn.is-active { border-color: #ffd447; background: rgba(255,212,71,.11); color: #fff; box-shadow: 0 0 0 1px rgba(255,212,71,.17); }
+.mix-step-btn.is-active .step-no { color: #ffd447; }
+.mix-step-btn:hover { border-color: #71838f; }
+.mix-rows { gap: 0; }
+.mix-rows .mix-row { display: none; grid-template-columns: 1fr; gap: 8px; padding: 10px; border-radius: 16px; background: rgba(255,255,255,.035); border: 1px solid #2d3942; }
+.mix-rows .mix-row.is-current { display: grid; }
+.mix-row-label { gap: 9px; }
+.mix-step { width: 30px; height: 30px; flex: 0 0 30px; border-radius: 10px; background: #252f37; color: #ffd447; font-size: 10px; }
+.mix-row-label strong { font-size: 15px; }
+.mix-row-label small { font-size: 10.5px; color: #b7c3cb; }
+.mix-choices { grid-template-columns: repeat(3,minmax(0,1fr)); gap: 7px; }
+.mix-choice-ui { flex-direction: row; justify-content: flex-start; align-items: center; gap: 8px; min-height: 51px; padding: 8px 9px; border-radius: 13px; position: relative; }
+.mix-choice-letter { width: 27px; height: 27px; flex: 0 0 27px; border-radius: 8px; font-size: 11px; }
+.mix-choice-name { font-size: 12px; line-height: 1.15; white-space: nowrap; }
+.mix-choice-check { top: 6px; right: 6px; width: 14px; height: 14px; border-radius: 4px; font-size: 9px; }
+.mix-dialog-foot { flex-direction: column; align-items: stretch; gap: 8px; margin-top: 11px; padding-top: 10px; }
+.mix-presets { justify-content: flex-start; }
+.mix-status { margin-left: 0; font-size: 11px; min-height: 15px; }
+.mix-status b { color: #ffd447; }
+.mix-dialog-actions { margin-left: 0; justify-content: space-between; gap: 7px; }
+.mix-exit { color: #d4c6a9; border-color: #5a5343; }
+.mix-prev { border: 1px solid #45525c; background: transparent; color: #d6e0e5; border-radius: 10px; padding: 9px 12px; font-size: 11.5px; font-weight: 600; cursor: pointer; }
+.mix-prev:hover:not(:disabled) { background: #25323c; color: #fff; }
+.mix-prev:disabled { opacity: .32; cursor: not-allowed; }
+.mix-apply { flex: 1 1 auto; min-height: 38px; font-size: 12.5px; }
+.mix-apply:disabled { opacity: .4; }
+@media (min-width: 1400px) {
+  .mix-dialog-backdrop { background: transparent; backdrop-filter: none; -webkit-backdrop-filter: none; place-items: stretch flex-end; padding: 92px 24px 24px; }
+  .mix-dialog { pointer-events: auto; max-height: calc(100vh - 116px); border-color: #5a5b4c; box-shadow: 0 28px 80px rgba(0,0,0,.7), 0 0 0 1px rgba(255,212,71,.12); }
+  .mix-dialog::before { content: "LIVE PREVIEW →"; position: absolute; margin-left: -150px; margin-top: 2px; color: #ffd447; font: 700 8px/1 "Cascadia Mono", Consolas, monospace; letter-spacing: .11em; opacity: .8; }
+}
+@media (max-width: 720px) {
+  .mix-dialog { width: 100%; padding: 15px; }
+  .mix-step-btn .step-name { font-size: 7px; }
+  .mix-choices { grid-template-columns: repeat(3,minmax(0,1fr)); }
+  .mix-status { flex: none; }
+  .mix-dialog-actions { flex-wrap: wrap; }
+}
+
 /* Bottom navigation for A, C, F, G, H — each keeps its own material language */
 /* A · Aurora Command: vertical rail becomes horizontal bottom command deck */
 .a-app { flex-direction: column; }
@@ -1562,10 +1613,11 @@ button:focus-visible { outline: 2px solid #f6f2e7; outline-offset: 3px; }
       </div>
       <div class="mix-dialog-backdrop" id="mix-dialog" hidden>
         <div class="mix-dialog" role="dialog" aria-modal="true" aria-labelledby="mix-dialog-title">
-          <div class="mix-dialog-head"><div><span class="mix-dialog-kicker">My Mix · 7 screens × 9 directions</span><h2 id="mix-dialog-title">Build your own RootMyPoco.</h2></div><button type="button" class="mix-close" id="mix-close" aria-label="Close My Mix builder">×</button></div>
-          <p class="mix-dialog-intro">Tick one design for each screen. Every checkbox is a real screen from that direction—mix all seven however you like. Your choices become a working hybrid preview and a shareable link.</p>
+          <div class="mix-dialog-head"><div><span class="mix-dialog-kicker" id="mix-kicker">My Mix · Step 1 of 7</span><h2 id="mix-dialog-title">Pick Home’s design.</h2></div><button type="button" class="mix-close" id="mix-close" aria-label="Close My Mix builder">×</button></div>
+          <p class="mix-dialog-intro" id="mix-intro">Choose one design for Home. It saves instantly and updates the live preview; then continue to the next screen.</p>
+          <div class="mix-stepper" id="mix-stepper" aria-label="Mix progress — seven screens"></div>
           <div class="mix-rows" id="mix-rows"></div>
-          <div class="mix-dialog-foot"><div class="mix-presets" aria-label="Mix presets"><button type="button" data-mix-preset="example">Example mix</button><button type="button" data-mix-preset="aurora">All Aurora</button><button type="button" data-mix-preset="random">Surprise me</button><button type="button" data-mix-preset="clear">Clear</button></div><span class="mix-status" id="mix-status"></span><div class="mix-dialog-actions"><button type="button" class="mix-exit" id="mix-exit" hidden>Exit My Mix</button><button type="button" class="mix-apply" id="mix-apply" disabled>Open my mix</button></div></div>
+          <div class="mix-dialog-foot"><div class="mix-presets" aria-label="Mix presets"><button type="button" data-mix-preset="example">Example mix</button><button type="button" data-mix-preset="aurora">All Aurora</button><button type="button" data-mix-preset="random">Surprise me</button><button type="button" data-mix-preset="clear">Clear</button></div><span class="mix-status" id="mix-status"></span><div class="mix-dialog-actions"><button type="button" class="mix-exit" id="mix-exit" hidden>Exit My Mix</button><button type="button" class="mix-prev" id="mix-prev">← Back</button><button type="button" class="mix-apply" id="mix-apply">Save &amp; next →</button></div></div>
         </div>
       </div>
     </div>
@@ -2841,7 +2893,15 @@ button:focus-visible { outline: 2px solid #f6f2e7; outline-offset: 3px; }
   const mixBannerTitle = document.getElementById("mix-banner-title");
   const mixBannerSub = document.getElementById("mix-banner-sub");
   const mixEdit = document.getElementById("mix-edit");
-  const state = { design: "a", screen: "home", compare: false, compareKeys: [], mixMode: false, mix: { ...DEFAULT_MIX } };
+  const mixStepper = document.getElementById("mix-stepper");
+  const mixKicker = document.getElementById("mix-kicker");
+  const mixTitle = document.getElementById("mix-dialog-title");
+  const mixIntro = document.getElementById("mix-intro");
+  const mixPrev = document.getElementById("mix-prev");
+  const MIX_STORE = "rootmypoco.mix.v1";
+  let savedMix = null;
+  try { savedMix = JSON.parse(localStorage.getItem(MIX_STORE) || "null"); } catch { savedMix = null; }
+  const state = { design: "a", screen: "home", compare: false, compareKeys: [], mixMode: false, mixStep: 0, mix: { ...DEFAULT_MIX, ...(savedMix && typeof savedMix === "object" ? savedMix : {}) } };
 
   /* Build the chooser from the A–I tabs so labels and colours stay in sync. */
   tabs.forEach((tab) => {
@@ -2891,6 +2951,14 @@ button:focus-visible { outline: 2px solid #f6f2e7; outline-offset: 3px; }
     mixRows.append(row);
   });
   const mixInputs = Array.from(mixRows.querySelectorAll("input[data-mix-screen]"));
+  SCREENS.forEach((screen, index) => {
+    const btn = document.createElement("button");
+    btn.type = "button"; btn.className = "mix-step-btn"; btn.dataset.mixStep = screen;
+    btn.setAttribute("aria-label", `Mix ${index + 1} of 7: ${SCREEN_META[screen][0]}`);
+    btn.innerHTML = `<span class="step-no">${String(index + 1).padStart(2, "0")}</span><span class="step-name">${SCREEN_META[screen][0]}</span><span class="step-choice" data-step-choice>·</span>`;
+    btn.addEventListener("click", () => goMixStep(index));
+    mixStepper.append(btn);
+  });
 
   function mixChecked() {
     const picked = {};
@@ -2901,17 +2969,38 @@ button:focus-visible { outline: 2px solid #f6f2e7; outline-offset: 3px; }
     return picked;
   }
 
+  function designName(key) { return tabs.find((tab) => tab.dataset.design === key)?.querySelector("strong").textContent || "Not chosen"; }
+  function saveMix() { try { localStorage.setItem(MIX_STORE, JSON.stringify(state.mix)); } catch { /* private mode: in-memory + URL still work */ } }
   function updateMixControls() {
-    const picked = mixChecked();
-    const count = Object.keys(picked).length;
-    mixApply.disabled = count !== SCREENS.length;
-    mixApply.textContent = count === SCREENS.length ? (state.mixMode ? "Update my mix" : "Open my mix") : `${count} of 7 chosen`;
-    mixExit.hidden = !state.mixMode;
-    mixStatus.innerHTML = count === SCREENS.length ? `<b>7 / 7</b> screens ready` : `<b>${count} / 7</b> chosen — one per screen`;
+    const picked = state.mix;
+    const current = SCREENS[state.mixStep];
+    const key = picked[current];
+    const count = SCREENS.filter((screen) => Boolean(picked[screen])).length;
+    mixRows.querySelectorAll(".mix-row").forEach((row) => row.classList.toggle("is-current", row.dataset.mixRow === current));
     SCREENS.forEach((screen) => {
       const small = mixRows.querySelector(`[data-mix-row="${screen}"] [data-mix-picked]`);
-      if (small) small.textContent = picked[screen] ? `${SHORT_NAMES[picked[screen]]} · ${tabs.find((t) => t.dataset.design === picked[screen]).querySelector("strong").textContent}` : "Needs a choice";
+      if (small) small.textContent = picked[screen] ? `Saved: ${designName(picked[screen])}` : "Pick one design";
     });
+    mixStepper.querySelectorAll(".mix-step-btn").forEach((btn, index) => {
+      const screen = SCREENS[index];
+      const chosen = picked[screen];
+      btn.classList.toggle("is-active", index === state.mixStep);
+      btn.classList.toggle("is-saved", Boolean(chosen));
+      btn.style.setProperty?.("--step-accent", chosen ? ACCENTS[chosen] : "#ffd447");
+      btn.style.setProperty("--step-accent", chosen ? ACCENTS[chosen] : "#ffd447");
+      const slot = btn.querySelector("[data-step-choice]");
+      if (slot) slot.textContent = chosen ? chosen.toUpperCase() : "·";
+    });
+    const n = state.mixStep + 1;
+    const next = SCREENS[state.mixStep + 1];
+    mixKicker.textContent = `My Mix · Step ${n} of 7 · ${SCREEN_META[current][0]}`;
+    mixTitle.textContent = `Pick ${SCREEN_META[current][0]}’s design.`;
+    mixIntro.textContent = key ? `Saved: ${SCREEN_META[current][0]} uses ${designName(key)}. Live preview updated.${next ? ` Continue to ${SCREEN_META[next][0]}.` : " Finish to view your complete mix."}` : `Choose one design for ${SCREEN_META[current][0]}. Your choice saves instantly and updates the live preview.`;
+    mixApply.disabled = !key;
+    mixApply.textContent = next ? `Save & next: ${SCREEN_META[next][0]} →` : "Finish & view mix ✓";
+    mixPrev.disabled = state.mixStep === 0;
+    mixExit.hidden = !state.mixMode;
+    mixStatus.innerHTML = key ? `<b>✓ Saved</b> ${SCREEN_META[current][0]} → ${designName(key)} · ${count}/7 saved` : `<b>${count}/7</b> saved · choose one for ${SCREEN_META[current][0]}`;
   }
 
   function syncMixFromState() {
@@ -2919,12 +3008,29 @@ button:focus-visible { outline: 2px solid #f6f2e7; outline-offset: 3px; }
     updateMixControls();
   }
 
+  function goMixStep(index) {
+    state.mixStep = Math.max(0, Math.min(SCREENS.length - 1, index));
+    state.screen = SCREENS[state.mixStep];
+    state.mixMode = true;
+    state.compare = false;
+    saveMix();
+    updateMixControls();
+    apply();
+  }
+
   function setMixDialog(open) {
     mixDialog.hidden = !open;
     mixToggle.setAttribute("aria-expanded", open ? "true" : "false");
+    document.body?.classList.toggle("mix-studio-open", open);
     if (open) {
+      state.mixMode = true;
+      state.compare = false;
+      setCompareMenu(false);
+      state.mixStep = Math.max(0, SCREENS.indexOf(state.screen));
       syncMixFromState();
-      const first = mixInputs.find((input) => input.checked) || mixInputs[0];
+      apply();
+      const current = SCREENS[state.mixStep];
+      const first = mixInputs.find((input) => input.dataset.mixScreen === current && input.checked) || mixInputs.find((input) => input.dataset.mixScreen === current);
       first?.focus({ preventScroll: true });
     }
   }
@@ -2969,6 +3075,7 @@ button:focus-visible { outline: 2px solid #f6f2e7; outline-offset: 3px; }
         }
       }
       if (parts[2] && SCREENS.includes(parts[2])) state.screen = parts[2];
+      state.mixStep = Math.max(0, SCREENS.indexOf(state.screen));
       return;
     }
     state.mixMode = false;
@@ -3009,7 +3116,7 @@ button:focus-visible { outline: 2px solid #f6f2e7; outline-offset: 3px; }
 
   function apply() {
     const mixSource = state.mix[state.screen];
-    root.style.setProperty("--active-accent", state.compare ? "#ece5d5" : state.mixMode ? ACCENTS[mixSource] : ACCENTS[state.design]);
+    root.style.setProperty("--active-accent", state.compare ? "#ece5d5" : state.mixMode ? (ACCENTS[mixSource] || "#ffd447") : ACCENTS[state.design]);
     document.body?.classList.toggle("is-comparing", state.compare);
     stageEl.classList.toggle("is-compare", state.compare);
     stageEl.classList.toggle("is-mix", state.mixMode);
@@ -3037,9 +3144,9 @@ button:focus-visible { outline: 2px solid #f6f2e7; outline-offset: 3px; }
     mixToggle.querySelector("small").textContent = state.mixMode ? "Edit 7-screen mix" : "Customize every screen";
     mixBanner.hidden = !state.mixMode;
     if (state.mixMode) {
-      const sourceName = tabs.find((tab) => tab.dataset.design === mixSource).querySelector("strong").textContent;
-      mixBannerTitle.textContent = `${SCREEN_META[state.screen][0]} from ${sourceName}`;
-      mixBannerSub.textContent = `Your hybrid preview · screen ${SCREEN_META[state.screen][1]} of 07 · ${Object.values(state.mix).length} screens assigned`;
+      const assigned = SCREENS.filter((screen) => Boolean(state.mix[screen])).length;
+      mixBannerTitle.textContent = mixSource ? `${SCREEN_META[state.screen][0]} from ${designName(mixSource)}` : `${SCREEN_META[state.screen][0]} still needs a design`;
+      mixBannerSub.textContent = `Your hybrid preview · screen ${SCREEN_META[state.screen][1]} of 07 · ${assigned}/7 screens saved`;
     }
 
     screenButtons.forEach((btn) => {
@@ -3171,12 +3278,21 @@ button:focus-visible { outline: 2px solid #f6f2e7; outline-offset: 3px; }
   mixClose.addEventListener("click", () => setMixDialog(false));
   mixInputs.forEach((input) => {
     input.addEventListener("change", () => {
+      const screen = input.dataset.mixScreen;
       if (input.checked) {
         mixInputs.forEach((other) => {
-          if (other !== input && other.dataset.mixScreen === input.dataset.mixScreen) other.checked = false;
+          if (other !== input && other.dataset.mixScreen === screen) other.checked = false;
         });
+        state.mix[screen] = input.value;
+      } else if (state.mix[screen] === input.value) {
+        delete state.mix[screen];
       }
+      state.mixMode = true;
+      state.compare = false;
+      state.mixStep = SCREENS.indexOf(screen);
+      saveMix();
       updateMixControls();
+      apply();
     });
   });
   mixDialog.querySelectorAll("[data-mix-preset]").forEach((btn) => {
@@ -3187,20 +3303,29 @@ button:focus-visible { outline: 2px solid #f6f2e7; outline-offset: 3px; }
       else if (preset === "aurora") keys = Object.fromEntries(SCREENS.map((screen) => [screen, "a"]));
       else if (preset === "random") keys = Object.fromEntries(SCREENS.map((screen) => [screen, DESIGNS[Math.floor(Math.random() * DESIGNS.length)]]));
       else keys = { ...DEFAULT_MIX };
+      state.mix = keys;
+      state.mixMode = true;
+      state.compare = false;
       mixInputs.forEach((input) => { input.checked = keys[input.dataset.mixScreen] === input.value; });
+      saveMix();
       updateMixControls();
+      apply();
     });
   });
   mixApply.addEventListener("click", () => {
-    const picked = mixChecked();
-    if (Object.keys(picked).length !== SCREENS.length) return;
-    state.mix = picked;
-    state.mixMode = true;
-    state.compare = false;
-    setCompareMenu(false);
-    setMixDialog(false);
-    apply();
+    const current = SCREENS[state.mixStep];
+    if (!state.mix[current]) return;
+    saveMix();
+    if (state.mixStep < SCREENS.length - 1) {
+      goMixStep(state.mixStep + 1);
+    } else {
+      state.mixMode = true;
+      state.compare = false;
+      setMixDialog(false);
+      apply();
+    }
   });
+  mixPrev.addEventListener("click", () => goMixStep(state.mixStep - 1));
   mixExit.addEventListener("click", () => {
     state.mixMode = false;
     setMixDialog(false);

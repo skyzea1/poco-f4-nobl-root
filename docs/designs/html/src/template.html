@@ -33,6 +33,8 @@
 
 {{MIX_CSS}}
 
+{{MIX_WIZARD_CSS}}
+
 {{BOTTOM_CSS}}
   </style>
 </head>
@@ -65,10 +67,11 @@
       </div>
       <div class="mix-dialog-backdrop" id="mix-dialog" hidden>
         <div class="mix-dialog" role="dialog" aria-modal="true" aria-labelledby="mix-dialog-title">
-          <div class="mix-dialog-head"><div><span class="mix-dialog-kicker">My Mix · 7 screens × 9 directions</span><h2 id="mix-dialog-title">Build your own RootMyPoco.</h2></div><button type="button" class="mix-close" id="mix-close" aria-label="Close My Mix builder">×</button></div>
-          <p class="mix-dialog-intro">Tick one design for each screen. Every checkbox is a real screen from that direction—mix all seven however you like. Your choices become a working hybrid preview and a shareable link.</p>
+          <div class="mix-dialog-head"><div><span class="mix-dialog-kicker" id="mix-kicker">My Mix · Step 1 of 7</span><h2 id="mix-dialog-title">Pick Home’s design.</h2></div><button type="button" class="mix-close" id="mix-close" aria-label="Close My Mix builder">×</button></div>
+          <p class="mix-dialog-intro" id="mix-intro">Choose one design for Home. It saves instantly and updates the live preview; then continue to the next screen.</p>
+          <div class="mix-stepper" id="mix-stepper" aria-label="Mix progress — seven screens"></div>
           <div class="mix-rows" id="mix-rows"></div>
-          <div class="mix-dialog-foot"><div class="mix-presets" aria-label="Mix presets"><button type="button" data-mix-preset="example">Example mix</button><button type="button" data-mix-preset="aurora">All Aurora</button><button type="button" data-mix-preset="random">Surprise me</button><button type="button" data-mix-preset="clear">Clear</button></div><span class="mix-status" id="mix-status"></span><div class="mix-dialog-actions"><button type="button" class="mix-exit" id="mix-exit" hidden>Exit My Mix</button><button type="button" class="mix-apply" id="mix-apply" disabled>Open my mix</button></div></div>
+          <div class="mix-dialog-foot"><div class="mix-presets" aria-label="Mix presets"><button type="button" data-mix-preset="example">Example mix</button><button type="button" data-mix-preset="aurora">All Aurora</button><button type="button" data-mix-preset="random">Surprise me</button><button type="button" data-mix-preset="clear">Clear</button></div><span class="mix-status" id="mix-status"></span><div class="mix-dialog-actions"><button type="button" class="mix-exit" id="mix-exit" hidden>Exit My Mix</button><button type="button" class="mix-prev" id="mix-prev">← Back</button><button type="button" class="mix-apply" id="mix-apply">Save &amp; next →</button></div></div>
         </div>
       </div>
     </div>

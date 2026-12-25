@@ -1,0 +1,50 @@
+/* My Mix Studio: guided 7-step autosaving wizard with live preview */
+.mix-dialog { width: 430px; max-width: 100%; padding: 18px; }
+.mix-dialog-kicker { color: #ffd447; }
+.mix-dialog h2 { font-size: 24px; }
+.mix-dialog-intro { margin: 6px 0 11px; font-size: 12px; }
+.mix-stepper { display: grid; grid-template-columns: repeat(7,minmax(0,1fr)); gap: 4px; margin-bottom: 11px; }
+.mix-step-btn { position: relative; display: flex; flex-direction: column; align-items: center; gap: 2px; min-width: 0; min-height: 48px; padding: 5px 1px 4px; border-radius: 10px; border: 1px solid #34414b; background: rgba(8,13,18,.52); color: #aebbc3; cursor: pointer; }
+.mix-step-btn .step-no { font: 700 7px/1 "Cascadia Mono", Consolas, monospace; color: #7f8f9b; letter-spacing: .03em; }
+.mix-step-btn .step-name { font-size: 7.5px; line-height: 1.05; font-weight: 600; white-space: nowrap; }
+.mix-step-btn .step-choice { display: grid; place-items: center; width: 16px; height: 16px; border-radius: 5px; border: 1px solid #465662; font: 800 8px/1 "Cascadia Mono", Consolas, monospace; color: #8f9da7; margin-top: 1px; }
+.mix-step-btn.is-saved { border-color: #4d6370; color: #dbe6eb; }
+.mix-step-btn.is-saved .step-choice { border-color: var(--step-accent,#ffd447); color: var(--step-accent,#ffd447); background: color-mix(in srgb, var(--step-accent,#ffd447) 11%, transparent); }
+.mix-step-btn.is-active { border-color: #ffd447; background: rgba(255,212,71,.11); color: #fff; box-shadow: 0 0 0 1px rgba(255,212,71,.17); }
+.mix-step-btn.is-active .step-no { color: #ffd447; }
+.mix-step-btn:hover { border-color: #71838f; }
+.mix-rows { gap: 0; }
+.mix-rows .mix-row { display: none; grid-template-columns: 1fr; gap: 8px; padding: 10px; border-radius: 16px; background: rgba(255,255,255,.035); border: 1px solid #2d3942; }
+.mix-rows .mix-row.is-current { display: grid; }
+.mix-row-label { gap: 9px; }
+.mix-step { width: 30px; height: 30px; flex: 0 0 30px; border-radius: 10px; background: #252f37; color: #ffd447; font-size: 10px; }
+.mix-row-label strong { font-size: 15px; }
+.mix-row-label small { font-size: 10.5px; color: #b7c3cb; }
+.mix-choices { grid-template-columns: repeat(3,minmax(0,1fr)); gap: 7px; }
+.mix-choice-ui { flex-direction: row; justify-content: flex-start; align-items: center; gap: 8px; min-height: 51px; padding: 8px 9px; border-radius: 13px; position: relative; }
+.mix-choice-letter { width: 27px; height: 27px; flex: 0 0 27px; border-radius: 8px; font-size: 11px; }
+.mix-choice-name { font-size: 12px; line-height: 1.15; white-space: nowrap; }
+.mix-choice-check { top: 6px; right: 6px; width: 14px; height: 14px; border-radius: 4px; font-size: 9px; }
+.mix-dialog-foot { flex-direction: column; align-items: stretch; gap: 8px; margin-top: 11px; padding-top: 10px; }
+.mix-presets { justify-content: flex-start; }
+.mix-status { margin-left: 0; font-size: 11px; min-height: 15px; }
+.mix-status b { color: #ffd447; }
+.mix-dialog-actions { margin-left: 0; justify-content: space-between; gap: 7px; }
+.mix-exit { color: #d4c6a9; border-color: #5a5343; }
+.mix-prev { border: 1px solid #45525c; background: transparent; color: #d6e0e5; border-radius: 10px; padding: 9px 12px; font-size: 11.5px; font-weight: 600; cursor: pointer; }
+.mix-prev:hover:not(:disabled) { background: #25323c; color: #fff; }
+.mix-prev:disabled { opacity: .32; cursor: not-allowed; }
+.mix-apply { flex: 1 1 auto; min-height: 38px; font-size: 12.5px; }
+.mix-apply:disabled { opacity: .4; }
+@media (min-width: 1400px) {
+  .mix-dialog-backdrop { background: transparent; backdrop-filter: none; -webkit-backdrop-filter: none; place-items: stretch flex-end; padding: 92px 24px 24px; }
+  .mix-dialog { pointer-events: auto; max-height: calc(100vh - 116px); border-color: #5a5b4c; box-shadow: 0 28px 80px rgba(0,0,0,.7), 0 0 0 1px rgba(255,212,71,.12); }
+  .mix-dialog::before { content: "LIVE PREVIEW →"; position: absolute; margin-left: -150px; margin-top: 2px; color: #ffd447; font: 700 8px/1 "Cascadia Mono", Consolas, monospace; letter-spacing: .11em; opacity: .8; }
+}
+@media (max-width: 720px) {
+  .mix-dialog { width: 100%; padding: 15px; }
+  .mix-step-btn .step-name { font-size: 7px; }
+  .mix-choices { grid-template-columns: repeat(3,minmax(0,1fr)); }
+  .mix-status { flex: none; }
+  .mix-dialog-actions { flex-wrap: wrap; }
+}
