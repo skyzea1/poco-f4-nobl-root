@@ -177,6 +177,23 @@ for (const key of ["d", "e", "f", "g", "h", "i"]) {
   record("interactions", `direction${key.toUpperCase()}InAppNavigation`, active === "history", { activeScreen: active });
 }
 
+/* ---------- Bottom navigation geometry for A, C, F, G, H ---------- */
+const bottomNavSelectors = { a: ".a-rail", c: ".c-bottom-nav", f: ".f-rail", g: ".g-tabs", h: ".h-tabs" };
+const bottomNavResults = {};
+for (const [key, selector] of Object.entries(bottomNavSelectors)) {
+  await page.locator(`#tab-${key}`).click();
+  await page.locator(".screen-button[data-screen='home']").click();
+  bottomNavResults[key] = await page.locator(`#concept-${key} .app`).evaluate((app, navSelector) => {
+    const appRect = app.getBoundingClientRect();
+    const nav = app.querySelector(navSelector);
+    const rect = nav?.getBoundingClientRect();
+    const buttons = nav ? Array.from(nav.querySelectorAll("button")) : [];
+    const pass = Boolean(rect) && rect.height > 30 && rect.width > appRect.width * 0.9 && rect.top >= appRect.top + appRect.height * 0.8 && rect.bottom <= appRect.bottom + 1 && buttons.length >= 5 && buttons.every((button) => button.getBoundingClientRect().height > 20);
+    return { pass, nav: navSelector, buttons: buttons.length, top: rect ? Math.round(rect.top - appRect.top) : null, bottom: rect ? Math.round(appRect.bottom - rect.bottom) : null, width: rect ? Math.round(rect.width) : null };
+  }, selector);
+}
+record("interactions", "bottomNavigationControls", Object.values(bottomNavResults).every((result) => result.pass), bottomNavResults);
+
 /* ---------- Custom comparison chooser ---------- */
 await page.locator("#tab-a").click();
 await page.locator(".screen-button[data-screen='checks']").click();

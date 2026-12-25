@@ -1,0 +1,55 @@
+/* Bottom navigation for A, C, F, G, H — each keeps its own material language */
+/* A · Aurora Command: vertical rail becomes horizontal bottom command deck */
+.a-app { flex-direction: column; }
+.a-workspace { order: 1; width: 100%; flex: 1 1 auto; min-height: 0; }
+.a-rail { order: 2; width: 100%; height: 56px; flex: 0 0 56px; flex-direction: row; border-right: 0; border-top: 1px solid var(--a-line); background: rgba(4,13,18,.94); padding: 0 6px; }
+.a-logo, .a-rail-foot { display: none; }
+.a-rail-nav { flex: 1; flex-direction: row; align-items: center; gap: 4px; padding: 0; }
+.a-rail-btn { flex: 1 1 0; width: auto; height: 42px; flex-direction: row; gap: 4px; }
+.a-rail-btn b { font-size: 9.5px; }
+.a-rail-btn i { font-size: 7.5px; opacity: .6; }
+.a-rail-btn.is-active::before { left: 8px; right: 8px; top: auto; bottom: -4px; width: auto; height: 2px; }
+.a-scroll { padding: 11px 13px 10px; }
+.a-head { margin-bottom: 9px; }
+.a-settings .a-panel { padding: 9px 11px; margin-bottom: 7px; }
+
+/* C · Obsidian Calm: editorial bottom chapter index */
+.c-masthead { height: 58px; padding: 14px 28px 0; }
+.c-app > article { top: 58px; bottom: 50px; padding: 12px 26px 12px; }
+.c-bottom-nav { position: absolute; z-index: 40; left: 0; right: 0; bottom: 0; height: 50px; display: grid; grid-template-columns: repeat(7,1fr); padding: 0 8px; background: rgba(248,243,233,.97); border-top: 1px solid var(--c-line); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); }
+.c-bottom-nav button { position: relative; border: 0; background: transparent; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; color: var(--c-soft); padding: 0; cursor: pointer; }
+.c-bottom-nav b { font: italic 400 11px/1 var(--c-serif); color: var(--c-terracotta); }
+.c-bottom-nav span { font: 600 8px/1 var(--c-sans); letter-spacing: .015em; white-space: nowrap; }
+.c-bottom-nav button:hover { color: var(--c-forest); }
+.c-bottom-nav button.is-active { color: var(--c-forest); }
+.c-bottom-nav button.is-active b { color: var(--c-forest); font-weight: 700; }
+.c-bottom-nav button.is-active::after { content: ""; position: absolute; bottom: 3px; left: 50%; transform: translateX(-50%); width: 15px; height: 1px; background: var(--c-forest); }
+
+/* F · Fluent Mica: NavigationView rail becomes bottom icon + label bar */
+.f-app { flex-direction: column; }
+.f-main { order: 1; width: 100%; flex: 1 1 auto; min-height: 0; }
+.f-rail { order: 2; width: 100%; height: 56px; flex: 0 0 56px; flex-direction: row; justify-content: space-around; gap: 4px; padding: 0 8px; border-right: 0; border-top: 1px solid var(--f-stroke); background: rgba(17,22,28,.92); }
+.f-ham, .f-mark, .f-rail-foot { display: none; }
+.f-rail button[data-nav] { flex: 1 1 0; width: auto; height: 49px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; border-radius: 6px; }
+.f-rail button[data-nav] svg { width: 18px; height: 18px; }
+.f-rail button[data-nav]::after { content: attr(aria-label); font: 600 8.5px/1 var(--f-sans); color: currentColor; opacity: .86; }
+.f-rail button[data-nav].is-active::before { left: 50%; top: auto; bottom: 3px; width: 22px; height: 2px; transform: translateX(-50%); border-radius: 2px; }
+.f-body > article { padding: 13px 14px 13px; }
+.f-head { margin-bottom: 9px; }
+.f-card { margin-bottom: 8px; }
+
+/* G · Glyph Matrix: top hardware keys move below the display */
+.g-top { order: 0; }
+.g-body { order: 1; }
+.g-tabs { order: 2; border-bottom: 0; border-top: 1px solid var(--g-line); padding: 5px 10px 6px; background: #080808; }
+.g-tabs button { min-height: 35px; padding: 3px 1px; gap: 1px; }
+.g-body > article { padding: 12px 16px 12px; }
+.g-box { margin-top: 8px; padding: 11px 12px; }
+
+/* H · Brick Pop: top folder strip becomes chunky bottom tray */
+.h-top { order: 0; }
+.h-body { order: 1; }
+.h-tabs { order: 2; border-top: 3px solid var(--h-ink); padding: 8px 12px 10px; background: var(--h-yellow); }
+.h-body > article { padding: 4px 16px 12px; }
+.h-card { margin-top: 10px; padding: 12px; }
+.h-btn { margin-top: 10px; }

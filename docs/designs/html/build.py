@@ -17,6 +17,7 @@ for key, name in {
     "{{TUNE_CSS}}": "tune.css",
     "{{COMPARE_CSS}}": "compare.css",
     "{{MIX_CSS}}": "mix.css",
+    "{{BOTTOM_CSS}}": "bottom.css",
     **{f"{{{{{k.upper()}_CSS}}}}": f"{k}.css" for k in keys},
     **{f"{{{{{k.upper()}_HTML}}}}": f"{k}.html" for k in keys},
     "{{APP_JS}}": "app.js",

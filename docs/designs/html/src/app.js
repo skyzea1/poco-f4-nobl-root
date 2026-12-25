@@ -269,6 +269,11 @@
           btn.classList.toggle("is-active", active);
           btn.setAttribute("aria-current", active ? "page" : "false");
         });
+        app.querySelectorAll(".c-bottom-nav [data-nav]").forEach((btn) => {
+          const active = btn.dataset.go === state.screen;
+          btn.classList.toggle("is-active", active);
+          btn.setAttribute("aria-current", active ? "page" : "false");
+        });
         if (app.classList.contains("menu-open")) setMenu(app, false);
       }
       if (Object.prototype.hasOwnProperty.call(NAV_ALIASES, app.dataset.app)) {
