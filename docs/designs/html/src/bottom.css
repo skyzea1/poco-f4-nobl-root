@@ -53,3 +53,11 @@
 .h-body > article { padding: 4px 16px 12px; }
 .h-card { margin-top: 10px; padding: 12px; }
 .h-btn { margin-top: 10px; }
+/* Codespace QA pass: keep Calm screens fitting above bottom chapter bar */
+.c-integrity .c-title{font-size:36px}
+.c-history .c-title,.c-settings .c-title{font-size:38px}
+.c-integrity .c-lead,.c-history .c-lead,.c-settings .c-lead{font-size:13px;line-height:1.48;margin-top:7px}
+.c-integrity .c-eyebrow,.c-history .c-eyebrow,.c-settings .c-eyebrow{margin-bottom:6px}
+.c-integrity .c-trust-section{margin-top:8px}.c-integrity .c-rule{margin:7px 0}.c-integrity .c-fact{padding:3px 0}.c-integrity .c-verdict{padding:3px 0}.c-integrity .c-prereq{margin-top:6px;padding:6px 9px}.c-integrity .c-btn{min-height:42px}.c-integrity .c-note{margin-top:4px}
+.c-history .c-journal{margin-top:10px}.c-history .c-entry.is-open{padding-top:7px;padding-bottom:6px}.c-history .c-entry:not(.is-open){padding-top:6px;padding-bottom:6px}.c-history .c-ledger--history{margin-top:9px;padding:8px 12px}.c-history-links{margin-top:8px}
+.c-settings .c-pref-section{margin-top:10px}.c-settings .c-pref-head{padding-bottom:5px}.c-settings .c-choice-row{margin-top:6px}.c-settings .c-choice-note{margin-top:4px}.c-settings .c-pref-row{padding:4px 0}.c-settings .c-colophon{margin-top:8px;padding-top:8px}

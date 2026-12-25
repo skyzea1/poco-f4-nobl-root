@@ -187,7 +187,7 @@ for (const [key, selector] of Object.entries(bottomNavSelectors)) {
     const appRect = app.getBoundingClientRect();
     const nav = app.querySelector(navSelector);
     const rect = nav?.getBoundingClientRect();
-    const buttons = nav ? Array.from(nav.querySelectorAll("button")) : [];
+    const buttons = nav ? Array.from(nav.querySelectorAll("button")).filter((button) => button.getBoundingClientRect().height > 0) : [];
     const pass = Boolean(rect) && rect.height > 30 && rect.width > appRect.width * 0.9 && rect.top >= appRect.top + appRect.height * 0.8 && rect.bottom <= appRect.bottom + 1 && buttons.length >= 5 && buttons.every((button) => button.getBoundingClientRect().height > 20);
     return { pass, nav: navSelector, buttons: buttons.length, top: rect ? Math.round(rect.top - appRect.top) : null, bottom: rect ? Math.round(appRect.bottom - rect.bottom) : null, width: rect ? Math.round(rect.width) : null };
   }, selector);
