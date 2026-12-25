@@ -5,12 +5,14 @@ name: Preview and QA HTML design proposals
 on:
   push:
     paths:
-      - 'docs/designs/html/**'
+      - 'docs/designs/html/src/**'
+      - 'docs/designs/html/build.py'
+      - 'docs/designs/html/qa/**'
       - '.github/workflows/design-qa.yml'
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 concurrency:
   group: design-qa-${{ github.ref }}
@@ -22,6 +24,8 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
+      - name: Assemble self-contained HTML on the remote runner
+        run: python3 docs/designs/html/build.py
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
@@ -40,3 +44,16 @@ jobs:
           path: design-qa/
           retention-days: 7
           if-no-files-found: error
+      - name: Commit remotely assembled HTML when QA passes
+        if: success()
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/designs/html/index.html
+          if git diff --cached --quiet; then
+            echo "Built HTML already current."
+          else
+            git commit -m "chore(design): assemble nine-direction interactive review on GitHub Actions [skip ci]"
+            git push
+          fi

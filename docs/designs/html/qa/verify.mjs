@@ -18,13 +18,19 @@ const designs = [
   { key: "a", name: "Aurora Command" },
   { key: "b", name: "Neon Pulse" },
   { key: "c", name: "Obsidian Calm" },
+  { key: "d", name: "M3 Bloom" },
+  { key: "e", name: "Liquid Glass" },
+  { key: "f", name: "Fluent Mica" },
+  { key: "g", name: "Glyph Matrix" },
+  { key: "h", name: "Brick Pop" },
+  { key: "i", name: "Soft Clay" },
 ];
 const screens = ["home", "live", "checks", "integrity", "history", "settings", "recovery"];
 const browserErrors = [];
 const report = {
   target: "docs/designs/html/index.html",
   generatedAt: new Date().toISOString(),
-  viewport: { width: 1440, height: 1120 },
+  viewport: { width: 1440, height: 1180 },
   screens: {},
   interactions: {},
   mobile: {},
@@ -36,7 +42,7 @@ function record(group, name, pass, detail = {}) {
 }
 
 const browser = await chromium.launch({ headless: true });
-const context = await browser.newContext({ viewport: { width: 1440, height: 1120 }, deviceScaleFactor: 1 });
+const context = await browser.newContext({ viewport: { width: 1440, height: 1180 }, deviceScaleFactor: 1 });
 const page = await context.newPage();
 page.on("pageerror", (error) => browserErrors.push(`pageerror: ${error.message}`));
 page.on("console", (message) => {
@@ -164,6 +170,13 @@ await page.locator("#concept-c .c-entry.warm .entry-arrow").click();
 const cRecoveryFromHistory = await page.locator("#concept-c .app").getAttribute("data-active-screen");
 record("interactions", "calmRecoveryFromJournal", cRecoveryFromHistory === "recovery", { activeScreen: cRecoveryFromHistory });
 
+for (const key of ["d", "e", "f", "g", "h", "i"]) {
+  await page.locator(`#tab-${key}`).click();
+  await page.locator(`#concept-${key} [data-nav][data-go="history"]`).click();
+  const active = await page.locator(`#concept-${key} .app`).getAttribute("data-active-screen");
+  record("interactions", `direction${key.toUpperCase()}InAppNavigation`, active === "history", { activeScreen: active });
+}
+
 /* ---------- Compare all three ---------- */
 await page.locator("#tab-a").click();
 await page.locator(".screen-button[data-screen='checks']").click();
@@ -173,7 +186,7 @@ const compareVisible = await page.locator(".concept-pane:visible").count();
 const compareScreens = await page.locator(".app[data-app]").evaluateAll((apps) => apps.map((app) => app.dataset.activeScreen));
 const compareLayout = await page.locator(".review-stage").evaluate((el) => ({ scrollWidth: el.scrollWidth, clientWidth: el.clientWidth }));
 const comparePressed = await page.locator("#compare-toggle").getAttribute("aria-pressed");
-await page.setViewportSize({ width: 1600, height: 1120 });
+await page.setViewportSize({ width: 1600, height: 1180 });
 await page.waitForTimeout(250);
 await page.screenshot({ path: path.join(screenshots, "compare-checks-1600.png") });
 await page.locator(".screen-button[data-screen='live']").click();
@@ -181,19 +194,23 @@ await page.waitForTimeout(300);
 const compareLiveScreens = await page.locator(".app[data-app]").evaluateAll((apps) => apps.map((app) => app.dataset.activeScreen));
 const compareActiveButton = await page.locator(".screen-button.is-active").getAttribute("data-screen");
 await page.screenshot({ path: path.join(screenshots, "compare-live-1600.png") });
-record("interactions", "compareAllThree", comparePressed === "true" && compareVisible === 3 && compareScreens.every((s) => s === "checks") && compareLiveScreens.every((s) => s === "live") && compareActiveButton === "live" && compareLayout.scrollWidth <= compareLayout.clientWidth + 1, { compareVisible, compareScreens, compareLiveScreens, compareActiveButton, comparePressed, compareLayout });
+record("interactions", "compareAllNine", comparePressed === "true" && compareVisible === 9 && compareScreens.every((s) => s === "checks") && compareLiveScreens.every((s) => s === "live") && compareActiveButton === "live", { compareVisible, compareScreens, compareLiveScreens, compareActiveButton, comparePressed, compareLayout });
+await page.setViewportSize({ width: 4200, height: 1180 });
+await page.waitForTimeout(250);
+await page.screenshot({ path: path.join(screenshots, "compare-all-nine-live-4200.png") });
+await page.setViewportSize({ width: 1600, height: 1180 });
 await page.locator("#compare-toggle").click();
 const exitedCompare = await page.locator(".review-stage").evaluate((el) => !el.classList.contains("is-compare"));
 const returnedDesign = await page.locator("#tab-a").getAttribute("aria-selected");
 record("interactions", "exitCompareReturnsToDesign", exitedCompare && returnedDesign === "true", { exitedCompare, returnedDesign });
-await page.setViewportSize({ width: 1440, height: 1120 });
+await page.setViewportSize({ width: 1440, height: 1180 });
 
 /* ---------- Deep link + mobile smoke tests ---------- */
 const deep = await context.newPage();
 await deep.goto(`${pageUrl}#compare/integrity`, { waitUntil: "load" });
 await deep.waitForSelector(".review-stage.is-compare");
 const deepState = await deep.locator(".app[data-app]").evaluateAll((apps) => apps.map((app) => app.dataset.activeScreen));
-record("interactions", "deepLinkCompareIntegrity", deepState.length === 3 && deepState.every((s) => s === "integrity"), { deepState });
+record("interactions", "deepLinkCompareIntegrity", deepState.length === 9 && deepState.every((s) => s === "integrity"), { deepState });
 await deep.close();
 
 const mobileContext = await browser.newContext({ viewport: { width: 390, height: 900 }, deviceScaleFactor: 1 });

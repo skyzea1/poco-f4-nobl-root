@@ -1,0 +1,341 @@
+      <section class="concept-pane is-active" id="concept-a" data-concept="a" role="tabpanel" aria-labelledby="tab-a">
+        <div class="compare-caption"><strong>A · Aurora Command</strong><span>Dense instrument console</span></div>
+        <div class="focus-layout">
+          <div class="app-shell shell-a">
+            <div class="a-app app" data-app="a" data-active-screen="home">
+              <aside class="a-rail" aria-label="Aurora Command navigation">
+                <div class="a-logo" aria-hidden="true">R<b>M</b></div>
+                <nav class="a-rail-nav" aria-label="Prototype screens">
+                  <button type="button" class="a-rail-btn is-active" data-go="home" title="Overview"><b>OV</b><i>01</i></button>
+                  <button type="button" class="a-rail-btn" data-go="live" title="Live root session"><b>RT</b><i>02</i></button>
+                  <button type="button" class="a-rail-btn" data-go="checks" title="Root and tamper checks"><b>CK</b><i>03</i></button>
+                  <button type="button" class="a-rail-btn" data-go="integrity" title="Integrity and attestation"><b>AT</b><i>04</i></button>
+                  <button type="button" class="a-rail-btn" data-go="history" title="Logs and history"><b>LG</b><i>05</i></button>
+                  <button type="button" class="a-rail-btn" data-go="settings" title="Settings and about"><b>ST</b><i>06</i></button>
+                  <button type="button" class="a-rail-btn" data-go="recovery" title="Session recovery"><b>RC</b><i>07</i></button>
+                </nav>
+                <div class="a-rail-foot">RMP·ALPHA.4</div>
+              </aside>
+              <div class="a-workspace">
+                <header class="a-topbar">
+                  <div class="a-brandline">RMP://MUNCH <span>/ tty0</span></div>
+                  <div class="a-online">SHIZUKU LINK ONLINE</div>
+                </header>
+                <div class="a-scroll">
+
+                  <!-- A01 · Home -->
+                  <article class="a-screen a-home" data-screen="home" aria-label="Aurora Command home overview">
+                    <div class="a-head">
+                      <div><div class="a-crumb"><b>OVERVIEW</b> // DEVICE</div><h2 class="a-title">Command overview</h2></div>
+                      <span class="a-tag">NODE 01</span>
+                    </div>
+                    <section class="a-panel a-session">
+                      <div class="a-session-top"><span class="a-label">SESSION STATE</span><span class="a-pill a-pill--ok">VERIFIED</span></div>
+                      <div class="a-session-main">
+                        <div><div class="a-session-kicker">uid 0 · euid 0 · gid 0</div><div class="a-session-big">ROOT <span>/ ACTIVE</span></div></div>
+                        <div class="a-stamp">OK</div>
+                      </div>
+                      <div class="a-metrics">
+                        <div><span>Privilege</span><strong class="mint">FULL CAPS</strong></div>
+                        <div><span>SELinux · live</span><strong>PERMISSIVE</strong></div>
+                        <div><span>Persistence</span><strong>MEMORY ONLY</strong></div>
+                      </div>
+                      <div class="a-chain">
+                        <div class="a-chain-top"><span class="a-label">SESSION CHAIN</span><strong>5 / 5 VERIFIED</strong></div>
+                        <div class="a-segments" aria-label="Five verified stages"><i></i><i></i><i></i><i></i><i></i></div>
+                      </div>
+                      <div class="a-session-foot"><span>fork children repaired gid/suid · clean shutdown</span><button type="button" class="a-inline-link" data-go="live">LIVE TRACE →</button></div>
+                    </section>
+                    <section class="a-device" aria-label="Device telemetry">
+                      <div class="a-device-head"><span class="a-label">DEVICE TELEMETRY</span><span>SUPPORTED EXACT BUILD</span></div>
+                      <dl class="a-kv">
+                        <div><dt>MODEL</dt><dd>POCO F4 / munch</dd></div>
+                        <div><dt>BUILD</dt><dd>22021211RG</dd></div>
+                        <div><dt>OS</dt><dd>Android 14 · API 34</dd></div>
+                        <div><dt>PAYLOAD</dt><dd class="ok">2a934e5 ✓</dd></div>
+                        <div class="a-kv-wide"><dt>KERNEL</dt><dd>4.19.157-perf-g1f9b135a6fcc</dd></div>
+                      </dl>
+                    </section>
+                    <section class="a-ops" aria-label="Operations">
+                      <button type="button" class="a-run" data-go="home"><span class="a-run-icon">↻</span><span><small>PRIMARY ACTION · SAFE EXIT</small><strong>Reboot to clean up</strong></span><span class="a-run-arrow">→</span></button>
+                      <div class="a-op-grid">
+                        <button type="button" class="a-op" data-go="checks"><small>DIAGNOSTICS</small><strong>Root checker</strong><span>7 / 7 checks · offline</span></button>
+                        <button type="button" class="a-op" data-go="integrity"><small>ATTESTATION</small><strong>Integrity</strong><span>Server not configured</span></button>
+                      </div>
+                    </section>
+                    <section class="a-terminal a-home-tail" aria-label="Latest verified session tail">
+                      <div class="a-term-head"><span><b>SESSION TAIL</b> / durable markers</span><span class="a-term-live">VERIFIED</span></div>
+                      <div class="a-log">
+                        <div class="a-log-row dim"><span>session-ready</span></div>
+                        <div class="a-log-row mint"><span>session-child-repair rg=0 ge=0 ru=0 ue=0</span></div>
+                        <div class="a-log-row mint"><span>5 children repaired · gid=0 groups=0</span></div>
+                        <div class="a-log-row sky"><span>session-eof -&gt; session-shutdown</span></div>
+                        <div class="a-log-row"><span>AUTO_RC=0 · elapsed 30.1 s</span></div>
+                      </div>
+                    </section>
+                    <div class="a-home-foot"><button type="button" class="a-inline-link" data-go="history">RUN HISTORY / 3 SAVED →</button><span>APP v0.2.0-alpha.4</span></div>
+                  </article>
+
+                  <!-- A02 · Live root -->
+                  <article class="a-screen a-live" data-screen="live" aria-label="Aurora Command live root session">
+                    <div class="a-head">
+                      <div><div class="a-crumb"><b>OPERATIONS</b> // LIVE ROOT</div><h2 class="a-title">Live root session</h2></div>
+                      <span class="a-tag a-tag--warn a-tag--live">STREAMING</span>
+                    </div>
+                    <section class="a-panel a-live-status">
+                      <div class="a-live-status-top"><span class="a-label">EXECUTION TELEMETRY</span><span class="a-live-running">RUNNING</span></div>
+                      <div class="a-live-main">
+                        <div class="a-live-num">03</div>
+                        <div class="a-live-copy"><strong>Credential write</strong><span>Replace effective credential · trigger window armed</span></div>
+                        <div class="a-live-elapsed"><span>ELAPSED</span><strong>00:18.4</strong></div>
+                      </div>
+                      <div class="a-phase-track" aria-label="Stage progress: preflight and SELinux complete, credential write active">
+                        <div class="a-phase done"><i></i><span>PREFLIGHT</span></div>
+                        <div class="a-phase done"><i></i><span>SELINUX</span></div>
+                        <div class="a-phase now"><i></i><span>CREDENTIAL</span></div>
+                        <div class="a-phase"><i></i><span>REPAIR</span></div>
+                      </div>
+                    </section>
+                    <div class="a-telemetry" aria-label="Live telemetry">
+                      <div><span>STACK N</span><strong>4260</strong></div>
+                      <div><span>AUTO PROCESS</span><strong>ALIVE</strong></div>
+                      <div><span>WINDOW</span><strong>ARMED</strong></div>
+                      <div><span>USER INPUT</span><strong>NONE</strong></div>
+                    </div>
+                    <section class="a-terminal" aria-label="Live root trace">
+                      <div class="a-term-head"><span><b>gl12.log</b> — tail -f</span><span class="a-term-live">LIVE</span></div>
+                      <div class="a-log">
+                        <div class="a-log-row dim"><time>12:19:02</time><span>auto-start</span></div>
+                        <div class="a-log-row mint"><time>12:19:02</time><span>auto-preflight-ok</span></div>
+                        <div class="a-log-row sky"><time>12:19:03</time><span>leak-start</span></div>
+                        <div class="a-log-row dim"><time>12:19:05</time><span>current-schedule-confirmed-twice</span></div>
+                        <div class="a-log-row sky"><time>12:19:06</time><span>w-stack-votes=4140/4170 n=4170</span></div>
+                        <div class="a-log-row dim"><time>12:19:07</time><span>stage1-ready</span></div>
+                        <div class="a-log-row amber"><time>12:19:08</time><span>pre-trigger</span></div>
+                        <div class="a-log-row"><time>12:19:08</time><span>post-trigger uid=2000 euid=2000</span></div>
+                        <div class="a-log-row mint"><time>12:19:09</time><span>cal-ret=-110  generic-cleanup-ok</span></div>
+                        <div class="a-log-row mint"><time>12:19:09</time><span>auto-stage1-ok</span></div>
+                        <div class="a-log-row sky"><time>12:19:10</time><span>auto-stage3-exec</span></div>
+                        <div class="a-log-row sky"><time>12:19:11</time><span>leak-start</span></div>
+                        <div class="a-log-row dim"><time>12:19:13</time><span>current-schedule-confirmed-twice</span></div>
+                        <div class="a-log-row sky"><time>12:19:14</time><span>w-stack-votes=4260/4291 n=4291</span></div>
+                        <div class="a-log-row dim"><time>12:19:15</time><span>stage1-ready</span></div>
+                        <div class="a-log-row amber"><time>12:19:15</time><span>pre-trigger</span></div>
+                        <div class="a-log-row"><time>12:19:16</time><span>waiting for post-trigger...</span></div>
+                        <div class="a-log-cursor"><span>polling durable marker</span><i></i></div>
+                      </div>
+                    </section>
+                    <div class="a-warning">
+                      <strong>SAFETY NOTICE</strong>
+                      <p>Do not unplug, force-stop, or launch another run. A kernel panic may reboot the phone. Root is memory-only.</p>
+                      <code>logs: /data/local/tmp/gl12.log</code>
+                    </div>
+                  </article>
+
+                  <!-- A03 · Checks -->
+                  <article class="a-screen a-checks" data-screen="checks" aria-label="Aurora Command root and tamper checks">
+                    <div class="a-head">
+                      <div><div class="a-crumb"><b>DIAGNOSTICS</b> // OFFLINE</div><h2 class="a-title">Root &amp; tamper check</h2></div>
+                      <span class="a-tag">NO NETWORK</span>
+                    </div>
+                    <section class="a-panel a-session-class">
+                      <div class="a-class-icon"><span>TEMP</span><span>ROOT</span></div>
+                      <div class="a-class-copy">
+                        <span class="a-label">SESSION CLASSIFICATION</span>
+                        <strong>Memory-only session detected</strong>
+                        <p>Native evidence: uid=0 euid=0 · clean gid · full caps</p>
+                        <p class="a-no-su">No su binary is installed by this project.</p>
+                      </div>
+                    </section>
+                    <div class="a-block-title"><span class="a-label"><b>[A]</b> SESSION EVIDENCE</span><span>TEMPORARY · UNTIL REBOOT</span></div>
+                    <section class="a-panel a-table" aria-label="Session evidence">
+                      <div class="a-table-row"><span class="a-table-name">Root child uid / euid</span><span class="a-table-val">0 / 0</span></div>
+                      <div class="a-table-row"><span class="a-table-name">Primary gid after matched-child repair</span><span class="a-table-val">0</span></div>
+                      <div class="a-table-row"><span class="a-table-name">Effective capabilities</span><span class="a-table-val">0000003fffffffff</span></div>
+                      <div class="a-table-row amber"><span class="a-table-name">SELinux while session active</span><span class="a-table-val">Permissive</span></div>
+                      <div class="a-table-row"><span class="a-table-name">Stage cleanup markers</span><span class="a-table-val">cal-ret=-110  OK</span></div>
+                      <div class="a-table-row"><span class="a-table-name">Root session lifecycle</span><span class="a-table-val">verified / shutdown</span></div>
+                    </section>
+                    <div class="a-block-title"><span class="a-label"><b>[B]</b> PERSISTENT ARTIFACT SCAN</span><span>ON DISK / PROPERTIES / BOOT</span></div>
+                    <section class="a-panel a-table" aria-label="Persistent artifact scan">
+                      <div class="a-table-row sky"><span class="a-table-name">su / magisk / kernelsu binaries</span><span class="a-table-val">none found</span></div>
+                      <div class="a-table-row sky"><span class="a-table-name">Root-manager properties</span><span class="a-table-val">none found</span></div>
+                      <div class="a-table-row"><span class="a-table-name">/system and /vendor mounts</span><span class="a-table-val">read-only EROFS</span></div>
+                      <div class="a-table-row"><span class="a-table-name">Bootloader state</span><span class="a-table-val">locked</span></div>
+                      <div class="a-table-row"><span class="a-table-name">Verified boot / AVB</span><span class="a-table-val">green</span></div>
+                      <div class="a-table-row"><span class="a-table-name">dm-verity mode</span><span class="a-table-val">enforcing</span></div>
+                      <div class="a-table-row dim"><span class="a-table-name">vbmeta digest</span><span class="a-table-val">b6d5e970...39ec</span></div>
+                    </section>
+                    <div class="a-note">
+                      <strong>READ BOTH SCOPES</strong>
+                      <p>A clean artifact scan does not cancel an active temporary root session. RootMyPoco lives only in kernel memory; it installs no su and changes no partition.</p>
+                    </div>
+                    <button type="button" class="a-btn">↻&nbsp; RE-RUN OFFLINE CHECKS</button>
+                  </article>
+
+                  <!-- A04 · Integrity -->
+                  <article class="a-screen a-integrity" data-screen="integrity" aria-label="Aurora Command integrity and attestation">
+                    <div class="a-head">
+                      <div><div class="a-crumb"><b>TRUST</b> // ATTESTATION</div><h2 class="a-title">Integrity &amp; attestation</h2></div>
+                      <span class="a-tag">LOCAL + SERVER</span>
+                    </div>
+                    <section class="a-panel a-int-card">
+                      <div class="a-int-top"><span class="a-label"><b>[01]</b> HARDWARE KEY ATTESTATION</span><span class="a-int-status">TEE VERIFIED</span></div>
+                      <div class="a-int-hero"><strong>Hardware proof</strong><span>X.509 chain</span></div>
+                      <p class="a-int-sub">Offline TEE / StrongBox attestation · no quota or network</p>
+                      <div class="a-cells">
+                        <div class="a-cell"><span>Bootloader</span><strong class="mint">LOCKED</strong></div>
+                        <div class="a-cell"><span>Verified boot</span><strong class="mint">GREEN</strong></div>
+                        <div class="a-cell"><span>dm-verity</span><strong class="mint">ENFORCING</strong></div>
+                        <div class="a-cell"><span>Attestation root</span><strong class="sky">TEE / STRONGBOX</strong></div>
+                        <div class="a-cell"><span>vbmeta digest</span><strong class="muted">b6d5e970...39ec</strong></div>
+                        <div class="a-cell"><span>Checked</span><strong class="muted">offline · just now</strong></div>
+                      </div>
+                    </section>
+                    <section class="a-panel a-int-card a-int-card--play">
+                      <div class="a-int-top"><span class="a-label"><b>[02]</b> PLAY INTEGRITY · OPTIONAL</span><span class="a-int-status">SERVER REQUIRED</span></div>
+                      <div class="a-int-hero"><strong>Not configured</strong></div>
+                      <p class="a-int-sub">A trusted backend is needed to request and decode Google verdicts. No Google credentials live in this APK.</p>
+                      <div class="a-verdict"><div class="a-verdict-copy"><strong>BASIC_INTEGRITY</strong><span>device meets basic Android integrity</span></div><span class="a-verdict-state">NOT CHECKED</span></div>
+                      <div class="a-verdict"><div class="a-verdict-copy"><strong>DEVICE_INTEGRITY</strong><span>device is genuine and passes policy</span></div><span class="a-verdict-state">NOT CHECKED</span></div>
+                      <div class="a-verdict"><div class="a-verdict-copy"><strong>STRONG_INTEGRITY</strong><span>strong integrity with hardware attestation</span></div><span class="a-verdict-state">NOT CHECKED</span></div>
+                      <ul class="a-prereq">
+                        <li>Google Cloud project with Play Integrity API enabled</li>
+                        <li>Play Console linkage for package and signing certificate</li>
+                        <li>Trusted verification server · return verdict only</li>
+                        <li>Prefer Play distribution for full verdict availability</li>
+                      </ul>
+                      <div class="a-int-foot"><span>NEVER DISPLAYS PASS WITHOUT SERVER RESPONSE</span></div>
+                      <button type="button" class="a-btn a-btn--amber">CONFIGURE BACKEND IN SETTINGS →</button>
+                    </section>
+                    <p class="a-int-smallnote">Hardware attestation is not a Play Integrity verdict.</p>
+                  </article>
+
+                  <!-- A05 · History -->
+                  <article class="a-screen a-history" data-screen="history" aria-label="Aurora Command logs and history">
+                    <div class="a-head">
+                      <div><div class="a-crumb"><b>RECORDS</b> // LOCAL RUNS</div><h2 class="a-title">Logs &amp; history</h2></div>
+                      <span class="a-tag">3 SAVED</span>
+                    </div>
+                    <div class="a-history-tools"><div class="a-filters"><span class="a-filter on">ALL 3</span><span class="a-filter">OK 1</span><span class="a-filter">PANIC 1</span><span class="a-filter">BLOCK 1</span></div><span class="a-export">EXPORT ALL ↓</span></div>
+                    <div class="a-run-list" aria-label="Saved runs">
+                      <div class="a-run-row is-selected"><div class="a-run-time"><strong>12:19:19</strong><span>TODAY</span></div><div class="a-run-copy"><strong>ROOT VERIFIED</strong><span>uid=0 euid=0 · clean gid · cleanup OK</span><small>v0.2.0-alpha.4 · payload 2a934e5 · 30.1 s</small></div><span class="a-run-chev">›</span></div>
+                      <div class="a-run-row warn"><div class="a-run-time"><strong>11:58:04</strong><span>TODAY</span></div><div class="a-run-copy"><strong>REBOOT AT STAGE 1</strong><span>Kernel panic safety stop · memory reset on boot</span><small>v0.2.0-alpha.4 · last marker pre-trigger · 14.2 s</small></div><span class="a-run-chev">›</span></div>
+                      <div class="a-run-row cool"><div class="a-run-time"><strong>11:52:10</strong><span>TODAY</span></div><div class="a-run-copy"><strong>FAIL-CLOSED · WEAK SAMPLES</strong><span>No trigger released · reboot required</span><small>v0.2.0-alpha.3 · n=1680 below evidence gate</small></div><span class="a-run-chev">›</span></div>
+                    </div>
+                    <section class="a-terminal" aria-label="Expanded trace for verified run">
+                      <div class="a-term-head"><span><b>RUN 01</b> / durable trace excerpt</span><span class="a-term-live">AUTO_RC=0</span></div>
+                      <div class="a-log">
+                        <div class="a-log-row dim"><span>auto-start</span></div>
+                        <div class="a-log-row mint"><span>auto-preflight-ok</span></div>
+                        <div class="a-log-row amber"><span>pre-trigger</span></div>
+                        <div class="a-log-row"><span>post-trigger uid=2000 euid=2000</span></div>
+                        <div class="a-log-row mint"><span>cal-ret=-110</span></div>
+                        <div class="a-log-row mint"><span>generic-cleanup-ok</span></div>
+                        <div class="a-log-row mint"><span>auto-stage1-ok</span></div>
+                        <div class="a-log-row sky"><span>auto-stage3-exec</span></div>
+                        <div class="a-log-row amber"><span>pre-trigger</span></div>
+                        <div class="a-log-row"><span>post-trigger uid=0 euid=0</span></div>
+                        <div class="a-log-row mint"><span>cal-ret=-110  generic-cleanup-ok</span></div>
+                        <div class="a-log-row mint"><span>session-child-repair rg=0 ge=0 ru=0 ue=0</span></div>
+                        <div class="a-log-row sky"><span>session-eof  -&gt;  session-shutdown</span></div>
+                        <div class="a-log-row"><span>AUTO_RC=0  ·  elapsed 30.1 s</span></div>
+                      </div>
+                    </section>
+                    <div class="a-trace-meta"><span>Stored locally · export as text before rebooting</span><b>5 CHILDREN REPAIRED</b></div>
+                    <div class="a-history-actions"><button type="button" class="a-btn a-btn--sky">COPY LAST TRACE</button><button type="button" class="a-btn a-btn--danger">CLEAR HISTORY</button></div>
+                  </article>
+
+                  <!-- A06 · Settings -->
+                  <article class="a-screen a-settings" data-screen="settings" aria-label="Aurora Command settings and about">
+                    <div class="a-head">
+                      <div><div class="a-crumb"><b>SYSTEM</b> // CONFIG</div><h2 class="a-title">Settings &amp; about</h2></div>
+                      <span class="a-tag">LOCAL PROFILE</span>
+                    </div>
+                    <section class="a-panel">
+                      <div class="a-label a-set-label"><span class="idx">01</span> APPEARANCE</div>
+                      <div class="a-theme-row"><div><strong>Theme</strong><small>Dark default · instrument palette</small></div><div class="a-seg" aria-label="Theme: dark selected"><span class="on">DARK</span><span>SYSTEM</span><span>LIGHT</span></div></div>
+                      <div class="a-accent-row"><span>ACCENT AURORA</span><i style="background:#65e6b7"></i><i style="background:#68c9f1"></i><i style="background:#ffc16b"></i></div>
+                    </section>
+                    <section class="a-panel">
+                      <div class="a-label a-set-label"><span class="idx">02</span> SAFETY INTERLOCKS</div>
+                      <div class="a-toggle-row"><div><strong>Require fresh Enforcing boot</strong><small><span class="a-locked">LOCKED</span> · always enforced</small></div><span class="a-toggle on" aria-label="On, locked"></span></div>
+                      <div class="a-toggle-row"><div><strong>Verify payload SHA-256</strong><small><span class="a-locked">LOCKED</span> · always enforced</small></div><span class="a-toggle on" aria-label="On, locked"></span></div>
+                      <div class="a-toggle-row"><div><strong>Abort on weak stack samples</strong><small>threshold n ≥ 2200</small></div><span class="a-toggle on" aria-label="On"></span></div>
+                      <div class="a-toggle-row"><div><strong>Auto-restart Shizuku after reboot</strong><small>optional convenience</small></div><span class="a-toggle on" aria-label="On"></span></div>
+                      <div class="a-toggle-row"><div><strong>Wipe logs automatically</strong><small>manual clear only</small></div><span class="a-toggle" aria-label="Off"></span></div>
+                    </section>
+                    <section class="a-panel">
+                      <div class="a-label a-set-label"><span class="idx">03</span> INTEGRITY</div>
+                      <div class="a-integrity-row"><div><strong>Offline Key Attestation</strong><small>TEE / StrongBox certificate chain</small></div><span class="a-toggle on" aria-label="On"></span></div>
+                      <div class="a-integrity-row"><div><strong>Play Integrity backend</strong><small>Server URL: not set · no Google credentials in APK</small></div><div class="a-backend"><span class="a-pill">NOT CONFIGURED</span></div></div>
+                    </section>
+                    <section class="a-panel">
+                      <div class="a-label a-set-label"><span class="idx">04</span> PAYLOAD &amp; BUILD</div>
+                      <div class="a-build-row"><span>App version</span><strong>v0.2.0-alpha.4</strong></div>
+                      <div class="a-build-row"><span>Payload build</span><strong class="mint">2a934e5 · 63.4 KB</strong></div>
+                      <div class="a-build-row"><span>Payload SHA-256</span><strong>6337bc73...b37377</strong></div>
+                      <div class="a-build-row"><span>Release signer</span><strong class="sky">6a4a3181...fa0d</strong></div>
+                      <div class="a-build-row"><span>Update checks</span><strong>off · manual releases</strong></div>
+                      <div class="a-build-row"><span>Minimum Android</span><strong>13 · API 33</strong></div>
+                    </section>
+                    <div class="a-about">
+                      <p>Experimental temporary in-memory research tool. Root is lost on reboot; no boot or system partition is modified.</p>
+                      <p>Portions follow GPL-2.0-only upstream research · see NOTICE · <button type="button" class="a-inline-link">LICENSES &amp; DOCS →</button></p>
+                    </div>
+                  </article>
+
+                  <!-- A07 · Recovery -->
+                  <article class="a-screen a-recovery" data-screen="recovery" aria-label="Aurora Command recovery report">
+                    <div class="a-head">
+                      <div><div class="a-crumb"><b>RECOVERY</b> // POST-REBOOT</div><h2 class="a-title">Session interrupted</h2></div>
+                      <span class="a-tag" style="color:var(--a-red);border-color:rgba(255,115,123,.45)">NOT VERIFIED</span>
+                    </div>
+                    <section class="a-panel a-alert">
+                      <div class="a-alert-top"><div class="a-alert-icon">!</div><div class="a-alert-copy"><small>KERNEL PANIC SAFETY STOP</small><strong>Root was not verified</strong><span>The phone rebooted automatically.</span></div></div>
+                      <div class="a-alert-tags"><span class="a-alert-tag">LAST MARKER <b>PRE-TRIGGER</b></span><span class="a-alert-tag">STAGE <b>1</b></span><span class="a-alert-tag">ELAPSED <b>14.2 S</b></span></div>
+                    </section>
+                    <section class="a-panel a-explanation">
+                      <p>The native trace stopped at pre-trigger before durable post-trigger evidence. The kernel panicked and rebooted.</p>
+                      <p class="safe">Temporary root, Permissive SELinux and kernel changes were cleared by the reboot. This is not a persistent brick.</p>
+                      <code>saved: /data/local/tmp/gl12.log + gl12.out</code>
+                    </section>
+                    <div class="a-block-title"><span class="a-label">DEVICE STATE // FRESH BOOT</span><span>AFTER REBOOT</span></div>
+                    <div class="a-snapshot" aria-label="Device state after reboot">
+                      <div class="a-snap-cell"><span>SELinux</span><strong>ENFORCING</strong></div>
+                      <div class="a-snap-cell"><span>VERIFIED BOOT / AVB</span><strong>GREEN</strong></div>
+                      <div class="a-snap-cell"><span>BOOTLOADER</span><strong>LOCKED</strong></div>
+                      <div class="a-snap-cell"><span>PAYLOAD SHA-256</span><strong>VERIFIED</strong></div>
+                      <div class="a-snap-cell"><span>RECOVERY STATE</span><strong>READY FOR FRESH ATTEMPT</strong></div>
+                      <div class="a-snap-cell"><span>KERNEL</span><strong class="text">4.19.157-perf-g1f9b135a6fcc</strong></div>
+                    </div>
+                    <ol class="a-recovery-steps">
+                      <li><b>01</b><span>Review the saved trace and last durable marker.</span></li>
+                      <li><b>02</b><span>Keep the phone on this fresh Enforcing boot.</span></li>
+                      <li><b>03</b><span>Confirm Shizuku is running and permission is granted.</span></li>
+                      <li><b>04</b><span>Retry only with healthy battery and thermal state.</span></li>
+                      <li><b>05</b><span>After success, reboot to restore stock state.</span></li>
+                    </ol>
+                    <div class="a-recovery-actions"><button type="button" class="a-btn a-btn--sky" data-go="history">VIEW SAVED TRACE</button><button type="button" class="a-btn a-btn--solid" data-go="home">TRY AGAIN ↗</button></div>
+                  </article>
+
+                </div>
+              </div>
+            </div>
+          </div>
+          <aside class="direction-sheet" style="--sheet-accent:#65e6b7">
+            <p class="sheet-overline">Direction A · Dark console</p>
+            <h2>Aurora Command</h2>
+            <p class="sheet-tagline">A pocket operations console for people who want the telemetry up front.</p>
+            <p class="sheet-desc">Built like an engineering instrument rather than a lifestyle app: every screen is a working surface with labels, readouts and a persistent command rail.</p>
+            <dl class="sheet-facts">
+              <div><dt>Layout</dt><dd>Persistent 48px vertical command rail, ruled data tables, terminal-first screens, almost no rounded cards.</dd></div>
+              <div><dt>Type</dt><dd>Cascadia/Consolas monospace for UI and data; Bahnschrift condensed caps for loud headings.</dd></div>
+              <div><dt>Spacing</dt><dd>Dense 8–14px rhythm, 1px borders, square 2–4px corners. Information over air.</dd></div>
+              <div><dt>Controls</dt><dd>Rectangular command buttons, hard ON/OFF blocks, status LEDs, blinking terminal cursor.</dd></div>
+            </dl>
+            <div class="sheet-swatches" aria-label="Aurora Command palette"><span style="background:#061117"></span><span style="background:#0b2028"></span><span style="background:#65e6b7"></span><span style="background:#68c9f1"></span><span style="background:#ffc16b"></span></div>
+            <p class="sheet-best"><strong>Best for:</strong> power users who value scan speed, exact values and a “real tool” personality.</p>
+          </aside>
+        </div>
+      </section>

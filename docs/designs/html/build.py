@@ -1,0 +1,24 @@
+"""Assemble the self-contained RootMyPoco HTML design review from modular sources."""
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+SRC = HERE / "src"
+OUT = HERE / "index.html"
+
+
+def read(name: str) -> str:
+    return (SRC / name).read_text(encoding="utf-8").strip()
+
+
+html = read("template.html")
+keys = ["a", "b", "c", "d", "e", "f", "g", "h", "i"]
+for key, name in {
+    "{{SHELL_CSS}}": "shell.css",
+    **{f"{{{{{k.upper()}_CSS}}}}": f"{k}.css" for k in keys},
+    **{f"{{{{{k.upper()}_HTML}}}}": f"{k}.html" for k in keys},
+    "{{APP_JS}}": "app.js",
+}.items():
+    html = html.replace(key, read(name))
+assert "{{" not in html, "unreplaced template token"
+OUT.write_text(html, encoding="utf-8", newline="\n")
+print(f"built {OUT.name}: {OUT.stat().st_size} bytes, {html.count(chr(10)) + 1} lines, {len(keys)} directions")

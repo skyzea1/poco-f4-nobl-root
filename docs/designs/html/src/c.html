@@ -1,0 +1,259 @@
+      <section class="concept-pane" id="concept-c" data-concept="c" role="tabpanel" aria-labelledby="tab-c" hidden>
+        <div class="compare-caption"><strong>C · Obsidian Calm</strong><span>Ivory editorial journal</span></div>
+        <div class="focus-layout">
+          <div class="app-shell shell-c">
+            <div class="c-app app" data-app="c" data-active-screen="home">
+              <header class="c-masthead">
+                <button type="button" class="c-wordmark" data-go="home" aria-label="RootMyPoco overview">RootMyPoco</button>
+                <div class="c-masthead-right"><span class="c-chapter" data-c-chapter>Ch. 01</span><button type="button" class="c-menu-btn" data-menu-toggle aria-expanded="false" aria-controls="c-contents"><span>Contents</span><span class="c-menu-glyph" aria-hidden="true"><i></i><i></i></span></button></div>
+              </header>
+
+              <!-- C01 · Home -->
+              <article class="c-screen c-home" data-screen="home" aria-label="Obsidian Calm home overview">
+                <p class="c-eyebrow">Overview · POCO F4 / munch</p>
+                <h2 class="c-title c-home-title">Session<br><em>verified.</em></h2>
+                <p class="c-lead">A temporary, <em>memory-only root session</em> is active on your phone. Restart to return to a clean stock state.</p>
+                <div class="c-triptych c-triptych" aria-label="Verified session facts">
+                  <div class="c-stat"><span>User / effective</span><strong>0<small>:</small>0</strong></div>
+                  <div class="c-stat"><span>Primary gid</span><strong>0</strong></div>
+                  <div class="c-stat"><span>Capabilities</span><strong>full</strong></div>
+                </div>
+                <section class="c-home-device" aria-label="Device">
+                  <div class="c-device-top"><span class="c-label">The device in focus</span><span class="folio">No. 01</span></div>
+                  <dl class="c-spec">
+                    <div><dt>Phone</dt><dd>POCO F4 · munch · 22021211RG</dd></div>
+                    <div><dt>Software</dt><dd>Android 14 · HyperOS</dd></div>
+                    <div><dt>Kernel</dt><dd class="mono">4.19.157-perf-g1f9b135a6fcc</dd></div>
+                    <div><dt>Payload</dt><dd><em>2a934e5</em> · SHA-256 verified · 63.4 KB</dd></div>
+                  </dl>
+                </section>
+                <button type="button" class="c-btn">Reboot to clean up <span class="arrow">↻</span></button>
+                <div class="c-home-links"><button type="button" class="c-textlink" data-go="checks">Root &amp; tamper checks →</button><button type="button" class="c-textlink" data-go="integrity">Integrity &amp; attestation →</button></div>
+                <div class="c-home-foot"><span>Root is lost on reboot. No boot or system partition is modified.</span><span>v0.2.0-alpha.4</span></div>
+              </article>
+
+              <!-- C02 · Live root -->
+              <article class="c-screen c-live" data-screen="live" aria-label="Obsidian Calm live root session">
+                <p class="c-eyebrow">Live root session · chapter 02</p>
+                <div class="c-live-head"><h2 class="c-title c-live-title">Credential<br><em>write.</em></h2><div class="c-live-timer"><span>ELAPSED</span><strong>00:18.4</strong></div></div>
+                <p class="c-lead">Stage three of four. The trigger window is armed; <em>no user input is required.</em></p>
+                <div class="c-progress" aria-label="Stages: preflight and SELinux complete, credential write active">
+                  <div class="c-prog done"><i></i><span>Preflight</span></div>
+                  <div class="c-prog done"><i></i><span>SELinux</span></div>
+                  <div class="c-prog now"><i></i><span>Credential</span></div>
+                  <div class="c-prog"><i></i><span>Repair</span></div>
+                </div>
+                <section class="c-ledger" aria-label="Live root field notes">
+                  <div class="c-ledger-head"><strong>Field notes, live</strong><span>STREAMING · 280 MS</span></div>
+                  <div class="c-log">
+                    <div class="c-log-row soft"><time>12:19:02</time><span>auto-start</span></div>
+                    <div class="c-log-row green"><time>12:19:02</time><span>auto-preflight-ok</span></div>
+                    <div class="c-log-row soft"><time>12:19:03</time><span>leak-start</span></div>
+                    <div class="c-log-row soft"><time>12:19:05</time><span>current-schedule-confirmed-twice</span></div>
+                    <div class="c-log-row green"><time>12:19:06</time><span>w-stack-votes=4140/4170 n=4170</span></div>
+                    <div class="c-log-row soft"><time>12:19:07</time><span>stage1-ready</span></div>
+                    <div class="c-log-row warm"><time>12:19:08</time><span>pre-trigger</span></div>
+                    <div class="c-log-row ink"><time>12:19:08</time><span>post-trigger uid=2000 euid=2000</span></div>
+                    <div class="c-log-row green"><time>12:19:09</time><span>cal-ret=-110  generic-cleanup-ok</span></div>
+                    <div class="c-log-row green"><time>12:19:09</time><span>auto-stage1-ok</span></div>
+                    <div class="c-log-row soft"><time>12:19:10</time><span>auto-stage3-exec</span></div>
+                    <div class="c-log-row soft"><time>12:19:11</time><span>leak-start</span></div>
+                    <div class="c-log-row green"><time>12:19:14</time><span>w-stack-votes=4260/4291 n=4291</span></div>
+                    <div class="c-log-row warm"><time>12:19:15</time><span>pre-trigger</span></div>
+                    <div class="c-log-row wait"><time>12:19:16</time><span>waiting for post-trigger...</span></div>
+                  </div>
+                </section>
+                <div class="c-calm-note"><strong>Please stay close.</strong><p>Do not unplug, force-stop, or launch another run. A kernel panic may reboot the phone; root exists only in memory.</p><code>Recovery log · /data/local/tmp/gl12.log</code></div>
+              </article>
+
+              <!-- C03 · Checks -->
+              <article class="c-screen c-checks" data-screen="checks" aria-label="Obsidian Calm root and tamper checks">
+                <p class="c-eyebrow">Offline diagnostics · chapter 03</p>
+                <h2 class="c-title">What the device<br><em>can tell us.</em></h2>
+                <p class="c-lead">Two separate questions: what is true <em>in memory now</em>, and what artifacts rest <em>on disk.</em></p>
+                <div class="c-duo">
+                  <section class="c-duo-col" aria-label="Session evidence">
+                    <div class="c-duo-head"><span class="c-label">01 · In memory</span><h3>Session evidence</h3></div>
+                    <div class="c-ev"><span>Root uid / euid</span><strong>0 / 0</strong></div>
+                    <div class="c-ev"><span>Primary gid after repair</span><strong>0</strong></div>
+                    <div class="c-ev"><span>Effective capabilities</span><strong class="mono">0000003fffffffff</strong></div>
+                    <div class="c-ev"><span>SELinux · while active</span><strong class="warm">Permissive</strong></div>
+                    <div class="c-ev"><span>Cleanup markers</span><strong class="mono">cal-ret=-110 · OK</strong></div>
+                    <div class="c-ev"><span>Lifecycle</span><strong>verified <small>/</small> shutdown</strong></div>
+                  </section>
+                  <section class="c-duo-col c-duo-col--warm" aria-label="Persistent artifact scan">
+                    <div class="c-duo-head"><span class="c-label">02 · On disk</span><h3>Artifact scan</h3></div>
+                    <div class="c-ev"><span>su / Magisk / KernelSU</span><strong>none found</strong></div>
+                    <div class="c-ev"><span>Root-manager props</span><strong>none found</strong></div>
+                    <div class="c-ev"><span>System / vendor mounts</span><strong>read-only EROFS</strong></div>
+                    <div class="c-ev"><span>Bootloader</span><strong>locked</strong></div>
+                    <div class="c-ev"><span>Verified boot · AVB</span><strong>green</strong></div>
+                    <div class="c-ev"><span>dm-verity</span><strong>enforcing</strong></div>
+                    <div class="c-ev"><span>vbmeta digest</span><strong class="mono soft">b6d5e970…39ec</strong></div>
+                  </section>
+                </div>
+                <div class="c-checks-note"><p><em>A clean disk does not mean “no root.”</em> RootMyPoco lives only in kernel memory, installs no su, and changes no partition. Traditional detectors look for persistent artifacts.</p></div>
+                <button type="button" class="c-btn c-btn--ghost">Re-run offline checks <span class="arrow">↻</span></button>
+              </article>
+
+              <!-- C04 · Integrity -->
+              <article class="c-screen c-integrity" data-screen="integrity" aria-label="Obsidian Calm integrity and attestation">
+                <p class="c-eyebrow">Integrity &amp; attestation · chapter 04</p>
+                <h2 class="c-title">Proof, not<br><em>promises.</em></h2>
+                <p class="c-lead">Hardware can prove what booted. Play Integrity needs a trusted server, so we <em>never invent one.</em></p>
+                <section class="c-trust-section">
+                  <div class="c-trust-head"><span class="c-label">01 · Hardware key attestation</span><span class="c-chip">TEE verified</span></div>
+                  <h3 class="c-trust-statement">The hardware agrees.</h3>
+                  <p class="c-trust-desc">Offline hardware-backed X.509 chain rooted in TEE / StrongBox. No network, no quota.</p>
+                  <div class="c-fact-grid">
+                    <div class="c-fact"><span>Bootloader</span><strong>locked</strong></div>
+                    <div class="c-fact"><span>Verified boot</span><strong>green</strong></div>
+                    <div class="c-fact"><span>dm-verity</span><strong>enforcing</strong></div>
+                    <div class="c-fact"><span>Attestation root</span><strong>TEE / StrongBox</strong></div>
+                    <div class="c-fact"><span>vbmeta digest</span><strong class="mono">b6d5e970…39ec</strong></div>
+                    <div class="c-fact"><span>Checked</span><strong class="soft">offline · just now</strong></div>
+                  </div>
+                </section>
+                <hr class="c-rule">
+                <section class="c-trust-section c-trust-section--warm" style="margin-top:0">
+                  <div class="c-trust-head"><span class="c-label">02 · Play Integrity · optional server check</span><span class="c-chip c-chip--warm">Server required</span></div>
+                  <h3 class="c-play-state">Not configured.</h3>
+                  <p class="c-trust-desc">A trusted backend requests and decodes the verdict. No credentials live in this APK.</p>
+                  <div class="c-verdict-list">
+                    <div class="c-verdict"><div><span>Basic integrity</span><small>device meets basic Android integrity</small></div><span class="c-verdict-status">not checked</span></div>
+                    <div class="c-verdict"><div><span>Device integrity</span><small>genuine device that passes policy</small></div><span class="c-verdict-status">not checked</span></div>
+                    <div class="c-verdict"><div><span>Strong integrity</span><small>strong integrity with hardware attestation</small></div><span class="c-verdict-status">not checked</span></div>
+                  </div>
+                  <div class="c-prereq"><strong>TO TURN THIS ON</strong><p>Google Cloud project with Play Integrity enabled · Play Console linkage for package and signing certificate · trusted server returning only the verdict · prefer Play distribution for full verdicts.</p></div>
+                  <button type="button" class="c-btn c-btn--warm">Configure backend in Settings <span class="arrow">→</span></button>
+                </section>
+                <p class="c-note">Hardware attestation is not a Play Integrity verdict. Never displays PASS without a real server response.</p>
+              </article>
+
+              <!-- C05 · History -->
+              <article class="c-screen c-history" data-screen="history" aria-label="Obsidian Calm logs and history">
+                <p class="c-eyebrow">Logs &amp; history · chapter 05</p>
+                <h2 class="c-title">Every run,<br><em>remembered.</em></h2>
+                <p class="c-lead">A local record of what happened, kept on the phone. <em>Export before rebooting.</em></p>
+                <div class="c-journal" aria-label="Saved runs">
+                  <div class="c-entry is-open"><div class="c-entry-top"><div class="c-entry-id"><span class="num">01</span><time>Today · 12:19:19</time></div><span class="c-entry-status">Verified</span></div><h3>Root verified.</h3><p>uid=0 euid=0 · clean gid · cleanup OK</p><p class="meta">v0.2.0-alpha.4 · payload 2a934e5 · 30.1 s · five children repaired</p></div>
+                  <div class="c-entry warm"><div class="c-entry-top"><div class="c-entry-id"><span class="num">02</span><time>Today · 11:58:04</time></div><span class="c-entry-status" style="color:var(--c-terracotta)">Rebooted</span></div><h3>Reboot at stage 1.</h3><p>Kernel panic safety stop · memory reset on boot · last marker pre-trigger · 14.2 s</p><button type="button" class="entry-arrow" data-go="recovery" aria-label="Open recovery report">→</button></div>
+                  <div class="c-entry cool"><div class="c-entry-top"><div class="c-entry-id"><span class="num">03</span><time>Today · 11:52:10</time></div><span class="c-entry-status" style="color:var(--c-gold)">Fail-closed</span></div><h3>Weak samples.</h3><p>No trigger released · reboot required · v0.2.0-alpha.3 · n=1680 below evidence gate</p></div>
+                </div>
+                <section class="c-ledger c-ledger--history" aria-label="Latest durable trace">
+                  <div class="c-ledger-head"><strong>Latest durable trace</strong><span>AUTO_RC=0</span></div>
+                  <div class="c-log">
+                    <div class="c-log-row soft"><time>01</time><span>auto-start</span></div>
+                    <div class="c-log-row green"><time>02</time><span>auto-preflight-ok</span></div>
+                    <div class="c-log-row warm"><time>03</time><span>pre-trigger</span></div>
+                    <div class="c-log-row ink"><time>04</time><span>post-trigger uid=2000 euid=2000</span></div>
+                    <div class="c-log-row green"><time>05</time><span>cal-ret=-110  generic-cleanup-ok</span></div>
+                    <div class="c-log-row green"><time>06</time><span>auto-stage1-ok → auto-stage3-exec</span></div>
+                    <div class="c-log-row warm"><time>07</time><span>pre-trigger</span></div>
+                    <div class="c-log-row ink"><time>08</time><span>post-trigger uid=0 euid=0</span></div>
+                    <div class="c-log-row green"><time>09</time><span>cal-ret=-110  generic-cleanup-ok</span></div>
+                    <div class="c-log-row green"><time>10</time><span>session-child-repair rg=0 ge=0 ru=0 ue=0</span></div>
+                    <div class="c-log-row soft"><time>11</time><span>session-eof → session-shutdown</span></div>
+                    <div class="c-log-row green"><time>12</time><span>AUTO_RC=0 · elapsed 30.1 s</span></div>
+                  </div>
+                </section>
+                <div class="c-history-links"><button type="button" class="c-textlink">Copy last trace</button><button type="button" class="c-textlink c-textlink--warm">Clear history</button></div>
+              </article>
+
+              <!-- C06 · Settings -->
+              <article class="c-screen c-settings" data-screen="settings" aria-label="Obsidian Calm settings and about">
+                <p class="c-eyebrow">Settings &amp; about · chapter 06</p>
+                <h2 class="c-title">Quiet details.</h2>
+                <p class="c-lead">Appearance, safeguards and the facts behind this build.</p>
+                <section class="c-pref-section">
+                  <div class="c-pref-head"><h3>Appearance</h3><span class="c-label">Paper theme · light-first concept</span></div>
+                  <div class="c-choice-row" aria-label="Theme: Paper selected"><span class="c-choice on">PAPER</span><span class="c-choice">DUSK</span><span class="c-choice">SYSTEM</span></div>
+                  <p class="c-choice-note">Warm ivory, forest ink and terracotta. The installed app remains dark by default.</p>
+                </section>
+                <section class="c-pref-section">
+                  <div class="c-pref-head"><h3>Safety</h3><span class="c-label">Quiet safeguards</span></div>
+                  <div class="c-pref-row"><div class="c-pref-copy"><strong>Require a fresh Enforcing boot</strong><small><em>Always on</em> · cannot be disabled</small></div><span class="c-switch on" aria-label="On, locked"></span></div>
+                  <div class="c-pref-row"><div class="c-pref-copy"><strong>Verify payload SHA-256</strong><small><em>Always on</em> · cannot be disabled</small></div><span class="c-switch on" aria-label="On, locked"></span></div>
+                  <div class="c-pref-row"><div class="c-pref-copy"><strong>Abort on weak stack samples</strong><small>threshold n ≥ 2200</small></div><span class="c-switch on" aria-label="On"></span></div>
+                  <div class="c-pref-row"><div class="c-pref-copy"><strong>Auto-restart Shizuku after reboot</strong><small>optional convenience</small></div><span class="c-switch on" aria-label="On"></span></div>
+                  <div class="c-pref-row"><div class="c-pref-copy"><strong>Wipe logs automatically</strong><small>off · manual clear only</small></div><span class="c-switch" aria-label="Off"></span></div>
+                </section>
+                <section class="c-pref-section">
+                  <div class="c-pref-head"><h3>Integrity</h3><span class="c-label">Local + optional server</span></div>
+                  <div class="c-pref-row"><div class="c-pref-copy"><strong>Offline Key Attestation</strong><small>TEE / StrongBox certificate chain</small></div><span class="c-switch on" aria-label="On"></span></div>
+                  <div class="c-pref-row"><div class="c-pref-copy"><strong>Play Integrity backend</strong><small>Server URL not set · credentials stay server-side</small></div><span class="c-chip c-chip--warm">Not configured</span></div>
+                </section>
+                <section class="c-colophon">
+                  <div class="c-colophon-grid">
+                    <div class="c-colophon-item"><span>App version</span><strong>v0.2.0-alpha.4</strong></div>
+                    <div class="c-colophon-item"><span>Payload build</span><strong class="green">2a934e5 · 63.4 KB</strong></div>
+                    <div class="c-colophon-item"><span>Payload SHA-256</span><strong class="mono">6337bc73…b37377</strong></div>
+                    <div class="c-colophon-item"><span>Release signer</span><strong class="mono">6a4a3181…fa0d</strong></div>
+                    <div class="c-colophon-item"><span>Update checks</span><strong>off · manual releases</strong></div>
+                    <div class="c-colophon-item"><span>Minimum Android</span><strong>13 · API 33</strong></div>
+                  </div>
+                  <div class="c-colophon-foot"><span>Experimental research tool · root is lost on reboot · no partition is modified. Portions follow GPL-2.0-only upstream research.</span><button type="button" class="c-textlink">Licenses →</button></div>
+                </section>
+              </article>
+
+              <!-- C07 · Recovery -->
+              <article class="c-screen c-recovery" data-screen="recovery" aria-label="Obsidian Calm recovery report">
+                <p class="c-eyebrow">Recovery · a note after reboot</p>
+                <h2 class="c-title">Not verified.<br><em>Still safe.</em></h2>
+                <p class="c-lead">The native trace stopped at <em>pre-trigger</em>. The kernel panicked and the phone rebooted before a root session could be verified.</p>
+                <section class="c-reassure">
+                  <span class="c-label">What this means</span>
+                  <h3>Nothing was bricked.</h3>
+                  <p>Temporary root, Permissive SELinux and kernel changes were <strong>cleared by the reboot.</strong> This is not a persistent modification. Saved logs: <span class="c-mono">/data/local/tmp/gl12.log + gl12.out</span></p>
+                </section>
+                <dl class="c-recovery-facts">
+                  <div><dt>Last durable marker</dt><dd class="warm">pre-trigger</dd></div>
+                  <div><dt>Elapsed · stage 1 of 4</dt><dd class="warm">14.2 s</dd></div>
+                  <div><dt>Fresh boot state</dt><dd>Enforcing · AVB green · locked</dd></div>
+                  <div><dt>Payload SHA-256</dt><dd>verified</dd></div>
+                </dl>
+                <div class="c-next-title"><span class="c-label">A gentle next chapter</span><span>five small steps</span></div>
+                <ol class="c-next-list">
+                  <li><b>i.</b><span>Review the saved trace and last durable marker.</span></li>
+                  <li><b>ii.</b><span>Keep the phone on this fresh Enforcing boot.</span></li>
+                  <li><b>iii.</b><span>Confirm Shizuku is running and permission granted.</span></li>
+                  <li><b>iv.</b><span>Retry only with healthy battery and thermal state.</span></li>
+                  <li><b>v.</b><span>After success, reboot to restore stock state.</span></li>
+                </ol>
+                <div class="c-recovery-actions"><button type="button" class="c-btn" data-go="home">Try again on a fresh boot <span class="arrow">↗</span></button><div class="c-recovery-links"><button type="button" class="c-textlink" data-go="history">Read the saved trace →</button></div></div>
+              </article>
+
+              <!-- C in-app chapter menu -->
+              <div class="c-menu" id="c-contents" role="dialog" aria-modal="true" aria-label="Prototype contents" aria-hidden="true">
+                <div class="c-menu-head"><button type="button" class="c-wordmark" data-go="home">RootMyPoco</button><button type="button" class="c-menu-close" data-menu-toggle>Close ×</button></div>
+                <p class="c-menu-kicker">Obsidian Calm · Contents</p>
+                <h2 class="c-menu-title">Seven quiet <em>chapters.</em></h2>
+                <nav class="c-menu-list" aria-label="Obsidian Calm screens">
+                  <button type="button" class="c-menu-item is-active" data-go="home"><span class="num">01</span><span><span class="name">Overview</span><span class="note">Device, session and first moves</span></span><span class="arrow">→</span></button>
+                  <button type="button" class="c-menu-item" data-go="live"><span class="num">02</span><span><span class="name">Live Root Session</span><span class="note">Field notes from the kernel</span></span><span class="arrow">→</span></button>
+                  <button type="button" class="c-menu-item" data-go="checks"><span class="num">03</span><span><span class="name">Root &amp; Tamper Checks</span><span class="note">In memory, and on disk</span></span><span class="arrow">→</span></button>
+                  <button type="button" class="c-menu-item" data-go="integrity"><span class="num">04</span><span><span class="name">Integrity &amp; Attestation</span><span class="note">Proof, not promises</span></span><span class="arrow">→</span></button>
+                  <button type="button" class="c-menu-item" data-go="history"><span class="num">05</span><span><span class="name">Logs &amp; History</span><span class="note">Every run, remembered</span></span><span class="arrow">→</span></button>
+                  <button type="button" class="c-menu-item" data-go="settings"><span class="num">06</span><span><span class="name">Settings &amp; About</span><span class="note">The quiet details</span></span><span class="arrow">→</span></button>
+                  <button type="button" class="c-menu-item" data-go="recovery"><span class="num">07</span><span><span class="name">Session Recovery</span><span class="note">A note after reboot</span></span><span class="arrow">→</span></button>
+                </nav>
+                <p class="c-menu-foot">A daylight-first editorial proposal. The installed app remains dark v0.2.0-alpha.4; all values shown are simulated.</p>
+              </div>
+            </div>
+          </div>
+          <aside class="direction-sheet" style="--sheet-accent:#e6b878">
+            <p class="sheet-overline">Direction C · Daylight editorial</p>
+            <h2>Obsidian Calm</h2>
+            <p class="sheet-tagline">An unhurried, magazine-like reading experience for the same sensitive operations.</p>
+            <p class="sheet-desc">Typography does the work instead of boxes and neon. This is intentionally light-first to explore a completely different mood from A and B; the shipped app remains dark unless this direction is chosen.</p>
+            <dl class="sheet-facts">
+              <div><dt>Layout</dt><dd>Masthead with an in-app chapter menu, oversized serif headlines, hairline editorial lists and a two-column diagnostic spread.</dd></div>
+              <div><dt>Type</dt><dd>Georgia display in regular and italic from 21–57px, Segoe UI humanist sans for reading, monospace only for technical values.</dd></div>
+              <div><dt>Spacing</dt><dd>Generous 28px margins, 15–22px section pauses, fine warm-grey rules, 14–19px soft corners, almost no shadow.</dd></div>
+              <div><dt>Controls</dt><dd>Full-width forest pills, underlined text actions, quiet olive switches, terracotta emphasis and a chapter-list overlay.</dd></div>
+            </dl>
+            <div class="sheet-swatches" aria-label="Obsidian Calm palette"><span style="background:#f4eee3"></span><span style="background:#e7eee6"></span><span style="background:#1f5e4d"></span><span style="background:#a65032"></span><span style="background:#96702e"></span></div>
+            <p class="sheet-best"><strong>Best for:</strong> calm readability, approachable explanations and a premium journal-like identity rather than a hacker console.</p>
+          </aside>
+        </div>
+      </section>

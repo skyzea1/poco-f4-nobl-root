@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta name="description" content="RootMyPoco interactive design proposals: Aurora Command, Neon Pulse and Obsidian Calm are three distinct seven-screen app directions with different layout, typography and spacing.">
+  <title>RootMyPoco · Three distinct app directions</title>
+  <style>
+{{SHELL_CSS}}
+
+{{A_CSS}}
+
+{{B_CSS}}
+
+{{C_CSS}}
+
+{{D_CSS}}
+
+{{E_CSS}}
+
+{{F_CSS}}
+
+{{G_CSS}}
+
+{{H_CSS}}
+
+{{I_CSS}}
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#design-tabs">Skip to design tabs</a>
+  <header class="review-header">
+    <div class="review-brand">
+      <div class="review-mark" aria-hidden="true">R</div>
+      <div><p class="review-kicker">RootMyPoco · Interactive design review</p><h1>Nine directions. <em>Not nine skins.</em></h1></div>
+    </div>
+    <div class="review-tabs-wrap">
+      <div class="review-tabs" id="design-tabs" role="tablist" aria-label="Design directions">
+        <button type="button" class="review-tab is-active" id="tab-a" role="tab" aria-selected="true" aria-controls="concept-a" data-design="a" style="--tab-accent:#62e6b5"><span class="tab-letter">A</span><span><strong>Aurora Command</strong><small>Dense instrument console</small></span></button>
+        <button type="button" class="review-tab" id="tab-b" role="tab" aria-selected="false" aria-controls="concept-b" data-design="b" tabindex="-1" style="--tab-accent:#39edff"><span class="tab-letter">B</span><span><strong>Neon Pulse</strong><small>Expressive cyber cockpit</small></span></button>
+        <button type="button" class="review-tab" id="tab-c" role="tab" aria-selected="false" aria-controls="concept-c" data-design="c" tabindex="-1" style="--tab-accent:#e6b878"><span class="tab-letter">C</span><span><strong>Obsidian Calm</strong><small>Ivory editorial journal</small></span></button>
+        <button type="button" class="review-tab" id="tab-d" role="tab" aria-selected="false" aria-controls="concept-d" data-design="d" tabindex="-1" style="--tab-accent:#cba8ff"><span class="tab-letter">D</span><span><strong>M3 Bloom</strong><small>Material 3 Expressive</small></span></button>
+        <button type="button" class="review-tab" id="tab-e" role="tab" aria-selected="false" aria-controls="concept-e" data-design="e" tabindex="-1" style="--tab-accent:#8cecff"><span class="tab-letter">E</span><span><strong>Liquid Glass</strong><small>Translucent depth</small></span></button>
+        <button type="button" class="review-tab" id="tab-f" role="tab" aria-selected="false" aria-controls="concept-f" data-design="f" tabindex="-1" style="--tab-accent:#62d4ff"><span class="tab-letter">F</span><span><strong>Fluent Mica</strong><small>Microsoft Fluent 2</small></span></button>
+        <button type="button" class="review-tab" id="tab-g" role="tab" aria-selected="false" aria-controls="concept-g" data-design="g" tabindex="-1" style="--tab-accent:#ff6259"><span class="tab-letter">G</span><span><strong>Glyph Matrix</strong><small>Hardware monochrome</small></span></button>
+        <button type="button" class="review-tab" id="tab-h" role="tab" aria-selected="false" aria-controls="concept-h" data-design="h" tabindex="-1" style="--tab-accent:#ffd447"><span class="tab-letter">H</span><span><strong>Brick Pop</strong><small>Neo-brutalist pop</small></span></button>
+        <button type="button" class="review-tab" id="tab-i" role="tab" aria-selected="false" aria-controls="concept-i" data-design="i" tabindex="-1" style="--tab-accent:#ffb9a5"><span class="tab-letter">I</span><span><strong>Soft Clay</strong><small>Pastel tactility</small></span></button>
+      </div>
+      <button type="button" class="compare-toggle" id="compare-toggle" aria-pressed="false"><span class="compare-icon" aria-hidden="true"><i></i><i></i><i></i></span><span><strong>Compare all three</strong><small>Side-by-side view</small></span></button>
+    </div>
+  </header>
+  <nav class="screen-nav" aria-label="Preview screen">
+    <span class="screen-nav-label">Preview screen</span>
+    <div class="screen-buttons">
+      <button type="button" class="screen-button is-active" data-screen="home" aria-pressed="true"><span>01</span>Home</button>
+      <button type="button" class="screen-button" data-screen="live" aria-pressed="false"><span>02</span>Live root</button>
+      <button type="button" class="screen-button" data-screen="checks" aria-pressed="false"><span>03</span>Checks</button>
+      <button type="button" class="screen-button" data-screen="integrity" aria-pressed="false"><span>04</span>Integrity</button>
+      <button type="button" class="screen-button" data-screen="history" aria-pressed="false"><span>05</span>History</button>
+      <button type="button" class="screen-button" data-screen="settings" aria-pressed="false"><span>06</span>Settings</button>
+      <button type="button" class="screen-button" data-screen="recovery" aria-pressed="false"><span>07</span>Recovery</button>
+    </div>
+    <div class="screen-step"><button type="button" data-step="-1" aria-label="Previous preview screen">←</button><output class="screen-position" aria-live="polite">01 / 07</output><button type="button" data-step="1" aria-label="Next preview screen">→</button></div>
+  </nav>
+  <main class="review-stage" id="main">
+{{A_HTML}}
+{{B_HTML}}
+{{C_HTML}}
+{{D_HTML}}
+{{E_HTML}}
+{{F_HTML}}
+{{G_HTML}}
+{{H_HTML}}
+{{I_HTML}}
+  </main>
+  <footer class="review-footer"><strong>Interactive design proposals only.</strong> All data and states are simulated · no app code changed · the installed signed app remains dark v0.2.0-alpha.4. Use the A–I tabs, the seven-screen rail, or Compare all nine.</footer>
+  <script>
+{{APP_JS}}
+  </script>
+</body>
+</html>
