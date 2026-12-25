@@ -1,5 +1,6 @@
 /* Custom comparison chooser + picked-tab indicators */
 .review-tabs-wrap { position: relative; }
+.concept-pane[hidden] { display: none !important; }
 .review-tabs { overflow: visible; }
 .review-tab.is-compare-picked { border-color: color-mix(in srgb, var(--tab-accent) 52%, transparent); background: color-mix(in srgb, var(--tab-accent) 9%, #12181e); }
 .review-tab.is-compare-picked .tab-letter { background: var(--tab-accent); color: #0b1115; border-color: transparent; }
