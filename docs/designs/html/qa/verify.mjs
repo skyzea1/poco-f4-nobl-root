@@ -120,8 +120,8 @@ await page.locator("#tab-a").focus();
 await page.keyboard.press("ArrowRight");
 const keyboardB = await page.locator("#tab-b").getAttribute("aria-selected");
 await page.keyboard.press("End");
-const keyboardC = await page.locator("#tab-c").getAttribute("aria-selected");
-record("interactions", "tabKeyboardArrowAndEnd", keyboardB === "true" && keyboardC === "true", { keyboardB, keyboardC });
+const keyboardLast = await page.locator("#tab-i").getAttribute("aria-selected");
+record("interactions", "tabKeyboardArrowAndEnd", keyboardB === "true" && keyboardLast === "true", { keyboardB, keyboardLast });
 
 await page.locator("#tab-c").click();
 await page.locator(".screen-button[data-screen='home']").click();

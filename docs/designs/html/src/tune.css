@@ -1,0 +1,10 @@
+/* Remote-QA vertical-fit refinements for new directions */
+.d-app>article[data-screen="settings"]{padding-top:17px;padding-bottom:96px}.d-settings .d-setting{margin-top:9px;padding:11px 14px}
+.e-app>article[data-screen="integrity"],.e-app>article[data-screen="settings"]{padding-top:16px;padding-bottom:95px}
+.e-proof{margin-top:10px;padding:13px 15px}.e-proof h3{font-size:30px;margin:8px 0 2px}.e-facts div{padding:5px 7px}
+.e-play{margin-top:9px;padding:13px 15px}.e-play h3{font-size:28px;margin:7px 0 2px}.e-verdict{padding:4px 0}.e-req{margin-top:7px;padding:7px 9px;font-size:9.5px;line-height:1.45}.e-integrity .e-glassbtn{margin-top:8px;min-height:44px}.e-small{margin-top:6px;font-size:9.5px}
+.e-set{margin-top:9px;padding:10px 13px}.e-toggle-row{padding:4px 0}.e-build div{padding:5px 8px}.e-about{margin-top:8px}
+.g-body>article[data-screen="settings"]{padding-bottom:16px}.g-body>article[data-screen="settings"] .g-box{margin-top:8px;padding:11px 12px}
+.i-app>article[data-screen="integrity"],.i-app>article[data-screen="settings"]{padding-top:16px;padding-bottom:94px}
+.i-integrity .i-clay{margin-top:10px!important;padding:13px 14px}.i-integrity .i-play{margin-top:9px;padding:12px 14px}.i-play h3{font-size:28px;margin:7px 0 2px}.i-verdict{padding:4px 0}.i-req{margin-top:7px;padding:7px 9px;font-size:9.5px;line-height:1.45}.i-integrity>.i-btn{margin-top:8px;min-height:44px}.i-small{margin-top:6px;font-size:9.5px}
+.i-settings .i-set{margin-top:9px;padding:11px 13px}.i-toggle{padding:4px 0}.i-build div{padding:5px 8px}.i-about{margin-top:8px}
