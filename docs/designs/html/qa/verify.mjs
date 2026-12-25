@@ -231,6 +231,7 @@ record("interactions", "exitCompareReturnsToDesign", exitedCompare && returnedDe
 await page.setViewportSize({ width: 1440, height: 1180 });
 
 /* ---------- My Mix: one checkbox per design × screen ---------- */
+await page.locator(".screen-button[data-screen='home']").click();
 await page.locator("#mix-toggle").click();
 const mixOpen = await page.locator("#mix-dialog").isVisible();
 const mixRowsCount = await page.locator("#mix-rows .mix-row").count();
