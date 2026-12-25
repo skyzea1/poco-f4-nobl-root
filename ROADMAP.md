@@ -276,12 +276,14 @@ optional history/reboot-button polish and native trigger reliability statistics 
 ### 5.4 Visual redesign
 
 - [x] Produce multiple dark-theme design proposals for user review
+- [x] Expand all three concepts into a complete annotated seven-screen book in a single PDF
 - [ ] User selects Design A, B, C, or combination
 - [ ] Implement chosen design without regressing verified root flow
 - [ ] Build persistently signed prerelease and validate on phone
 
 Design proposals and research: `docs/APP-DESIGN-PROPOSALS.md` and
-`docs/INTEGRITY-CHECKER-RESEARCH.md`.
+`docs/INTEGRITY-CHECKER-RESEARCH.md`. Full page-by-page mockup book:
+`docs/designs/RootMyPoco-Full-App-Design-Proposals.pdf` (24 pages).
 
 ---
 

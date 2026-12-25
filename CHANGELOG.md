@@ -132,6 +132,13 @@ development timeline. This project does not yet publish numbered releases.
 - Reviewed cited open-source projects and produced three dark design mockups
   (Aurora Command, Neon Pulse, Obsidian Calm). No app implementation changes were
   made; awaiting user design approval.
+- Expanded each concept to a complete seven-screen flow (Home, Live Root, Root &
+  Tamper Checks, Integrity & Attestation, Logs & History, Settings & About, and
+  Session Interrupted / Recovery). Published all 21 annotated phone screens plus
+  cover, information architecture, and decision guide in one 24-page PDF:
+  `docs/designs/RootMyPoco-Full-App-Design-Proposals.pdf`. Corrected illustrative
+  Play Integrity pass badges to `NOT CONFIGURED` / `NOT CHECKED`. Still mockups
+  only; no app implementation changes pending design selection.
 
 ## 2026-12-22 — Research pivot and payload/oracle fix
 
