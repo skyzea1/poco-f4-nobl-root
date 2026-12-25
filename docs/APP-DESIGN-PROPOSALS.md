@@ -249,3 +249,7 @@ The user requested no further local PC compute. Modular source files now live in
 The workflow assembles `index.html`, renders every screen, checks fit and
 interactions, uploads screenshots/report, then commits the built self-contained
 page back to `main` only when QA succeeds.
+
+### Bottom navigation pass
+
+Navigation controls for **A Aurora Command, C Obsidian Calm, F Fluent Mica, G Glyph Matrix and H Brick Pop** now sit at the bottom of every screen, restyled in each direction's own visual language. B Neon Pulse, D M3 Bloom, E Liquid Glass and I Soft Clay already used bottom navigation. Remote QA run 51741842207 passed all 63 screens and geometry checks for the five moved bars.
