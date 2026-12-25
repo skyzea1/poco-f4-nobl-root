@@ -174,11 +174,14 @@ const compareScreens = await page.locator(".app[data-app]").evaluateAll((apps) =
 const compareLayout = await page.locator(".review-stage").evaluate((el) => ({ scrollWidth: el.scrollWidth, clientWidth: el.clientWidth }));
 const comparePressed = await page.locator("#compare-toggle").getAttribute("aria-pressed");
 await page.setViewportSize({ width: 1600, height: 1120 });
+await page.waitForTimeout(250);
 await page.screenshot({ path: path.join(screenshots, "compare-checks-1600.png") });
 await page.locator(".screen-button[data-screen='live']").click();
+await page.waitForTimeout(300);
 const compareLiveScreens = await page.locator(".app[data-app]").evaluateAll((apps) => apps.map((app) => app.dataset.activeScreen));
+const compareActiveButton = await page.locator(".screen-button.is-active").getAttribute("data-screen");
 await page.screenshot({ path: path.join(screenshots, "compare-live-1600.png") });
-record("interactions", "compareAllThree", comparePressed === "true" && compareVisible === 3 && compareScreens.every((s) => s === "checks") && compareLiveScreens.every((s) => s === "live") && compareLayout.scrollWidth <= compareLayout.clientWidth + 1, { compareVisible, compareScreens, compareLiveScreens, comparePressed, compareLayout });
+record("interactions", "compareAllThree", comparePressed === "true" && compareVisible === 3 && compareScreens.every((s) => s === "checks") && compareLiveScreens.every((s) => s === "live") && compareActiveButton === "live" && compareLayout.scrollWidth <= compareLayout.clientWidth + 1, { compareVisible, compareScreens, compareLiveScreens, compareActiveButton, comparePressed, compareLayout });
 await page.locator("#compare-toggle").click();
 const exitedCompare = await page.locator(".review-stage").evaluate((el) => !el.classList.contains("is-compare"));
 const returnedDesign = await page.locator("#tab-a").getAttribute("aria-selected");

@@ -1,0 +1,136 @@
+{
+  "Aurora Command": {
+    "color": {
+      "surface-canvas": { "$value": "#061117", "$type": "color", "$description": "Deep navy console canvas" },
+      "surface-panel": { "$value": "#0B2028", "$type": "color", "$description": "Instrument module surface" },
+      "border-line": { "$value": "#1D4A50", "$type": "color", "$description": "Hairline teal module outline" },
+      "accent-primary": { "$value": "#65E6B7", "$type": "color", "$description": "Mint verified / primary command accent" },
+      "accent-info": { "$value": "#68C9F1", "$type": "color", "$description": "Sky telemetry and links" },
+      "accent-warning": { "$value": "#FFC16B", "$type": "color", "$description": "Amber running / attention state" },
+      "accent-danger": { "$value": "#FF737B", "$type": "color", "$description": "Coral recovery alert" },
+      "text-primary": { "$value": "#E8F5F2", "$type": "color", "$description": "High-emphasis cool white" },
+      "text-muted": { "$value": "#86A7AC", "$type": "color", "$description": "Secondary technical copy" },
+      "text-dim": { "$value": "#58777E", "$type": "color", "$description": "Micro-labels and tertiary metadata" }
+    },
+    "space": {
+      "1": { "$value": "4px", "$type": "dimension", "$description": "Hairline offset" },
+      "2": { "$value": "8px", "$type": "dimension", "$description": "Dense inline gap" },
+      "3": { "$value": "10px", "$type": "dimension", "$description": "Module stack gap" },
+      "4": { "$value": "12px", "$type": "dimension", "$description": "Compact card padding" },
+      "5": { "$value": "14px", "$type": "dimension", "$description": "Workspace horizontal padding" },
+      "6": { "$value": "16px", "$type": "dimension", "$description": "Roomy internal block padding" },
+      "7": { "$value": "20px", "$type": "dimension", "$description": "Section separation" }
+    },
+    "radius": {
+      "xs": { "$value": "2px", "$type": "dimension", "$description": "Status pill / tag corners" },
+      "sm": { "$value": "3px", "$type": "dimension", "$description": "Square command controls" },
+      "md": { "$value": "4px", "$type": "dimension", "$description": "Instrument panels" },
+      "lg": { "$value": "9px", "$type": "dimension", "$description": "Console shell corner" },
+      "pill": { "$value": "999px", "$type": "dimension", "$description": "Circular LEDs only" }
+    },
+    "font": {
+      "family-ui": { "$value": "Cascadia Mono, Consolas, Liberation Mono, monospace", "$type": "fontFamily", "$description": "Default UI and data readouts" },
+      "family-display": { "$value": "Bahnschrift, DIN Alternate, Arial Narrow, sans-serif", "$type": "fontFamily", "$description": "Condensed uppercase screen titles" },
+      "size-micro": { "$value": "8px", "$type": "dimension", "$description": "Tracked micro labels" },
+      "size-small": { "$value": "9.5px", "$type": "dimension", "$description": "Table rows and telemetry" },
+      "size-body": { "$value": "11px", "$type": "dimension", "$description": "Default console body" },
+      "size-title": { "$value": "25px", "$type": "dimension", "$description": "Screen titles" },
+      "size-hero": { "$value": "31px", "$type": "dimension", "$description": "Home session hero" },
+      "weight-regular": { "$value": "400", "$type": "fontWeight", "$description": "Readout text" },
+      "weight-bold": { "$value": "700", "$type": "fontWeight", "$description": "Data values and controls" }
+    }
+  },
+  "Neon Pulse": {
+    "color": {
+      "surface-canvas": { "$value": "#070313", "$type": "color", "$description": "Near-black violet cockpit" },
+      "surface-panel": { "$value": "#150A29", "$type": "color", "$description": "Luminous rounded module" },
+      "accent-cyan": { "$value": "#39EDFF", "$type": "color", "$description": "Electric cyan primary energy" },
+      "accent-magenta": { "$value": "#FF4BD8", "$type": "color", "$description": "Hot magenta counter-accent" },
+      "accent-lime": { "$value": "#C8FF58", "$type": "color", "$description": "Acid lime success and action" },
+      "accent-warning": { "$value": "#FFB14D", "$type": "color", "$description": "Warm amber warnings and server state" },
+      "accent-danger": { "$value": "#FF668F", "$type": "color", "$description": "Rose-red recovery alert" },
+      "text-primary": { "$value": "#FBF5FF", "$type": "color", "$description": "Bright orchid white" },
+      "text-muted": { "$value": "#B8A6D4", "$type": "color", "$description": "Soft lavender reading text" },
+      "text-dim": { "$value": "#8D76AD", "$type": "color", "$description": "Tertiary violet labels" }
+    },
+    "space": {
+      "1": { "$value": "6px", "$type": "dimension", "$description": "Pill and chip gap" },
+      "2": { "$value": "8px", "$type": "dimension", "$description": "Scanner grid gap" },
+      "3": { "$value": "10px", "$type": "dimension", "$description": "Module stack gap" },
+      "4": { "$value": "12px", "$type": "dimension", "$description": "Compact padding" },
+      "5": { "$value": "16px", "$type": "dimension", "$description": "Card padding" },
+      "6": { "$value": "20px", "$type": "dimension", "$description": "App side margins" },
+      "7": { "$value": "28px", "$type": "dimension", "$description": "Hero breathing space" }
+    },
+    "radius": {
+      "sm": { "$value": "12px", "$type": "dimension", "$description": "Small evidence chips" },
+      "md": { "$value": "21px", "$type": "dimension", "$description": "Archive bands" },
+      "lg": { "$value": "28px", "$type": "dimension", "$description": "Primary cards and stream" },
+      "xl": { "$value": "32px", "$type": "dimension", "$description": "Recovery alert hero" },
+      "shell": { "$value": "44px", "$type": "dimension", "$description": "Phone-like outer shell" },
+      "pill": { "$value": "999px", "$type": "dimension", "$description": "Buttons, dock and status pills" }
+    },
+    "font": {
+      "family-display": { "$value": "Bahnschrift, DIN Condensed, Arial Narrow, sans-serif", "$type": "fontFamily", "$description": "Oversized uppercase display voice" },
+      "family-body": { "$value": "Segoe UI Variable, Segoe UI, system-ui, sans-serif", "$type": "fontFamily", "$description": "Supporting labels and reading copy" },
+      "family-mono": { "$value": "Cascadia Mono, Consolas, monospace", "$type": "fontFamily", "$description": "Telemetry inside live feeds only" },
+      "size-micro": { "$value": "8px", "$type": "dimension", "$description": "Tracked caps and pills" },
+      "size-label": { "$value": "10px", "$type": "dimension", "$description": "Card labels" },
+      "size-body": { "$value": "13px", "$type": "dimension", "$description": "Default body copy" },
+      "size-title": { "$value": "48px", "$type": "dimension", "$description": "Screen headline" },
+      "size-gauge": { "$value": "68px", "$type": "dimension", "$description": "Radial status word" },
+      "size-index": { "$value": "96px", "$type": "dimension", "$description": "Oversized live stage numeral" },
+      "weight-regular": { "$value": "400", "$type": "fontWeight", "$description": "Reading copy" },
+      "weight-semibold": { "$value": "600", "$type": "fontWeight", "$description": "UI labels" },
+      "weight-extrabold": { "$value": "800", "$type": "fontWeight", "$description": "Display headings and values" }
+    }
+  },
+  "Obsidian Calm": {
+    "color": {
+      "surface-paper": { "$value": "#F4EEE3", "$type": "color", "$description": "Warm ivory page" },
+      "surface-paper-light": { "$value": "#FBF7EE", "$type": "color", "$description": "Raised soft paper highlight" },
+      "surface-paper-deep": { "$value": "#ECE4D5", "$type": "color", "$description": "Warm paper shading" },
+      "surface-sage": { "$value": "#E7EEE6", "$type": "color", "$description": "Quiet green-tinted ledger surface" },
+      "ink-primary": { "$value": "#1C2823", "$type": "color", "$description": "Forest-black editorial ink" },
+      "text-muted": { "$value": "#5F6C65", "$type": "color", "$description": "Secondary reading copy" },
+      "text-soft": { "$value": "#7C8780", "$type": "color", "$description": "Labels and tertiary notes" },
+      "accent-forest": { "$value": "#1F5E4D", "$type": "color", "$description": "Primary actions and positive states" },
+      "accent-forest-deep": { "$value": "#164437", "$type": "color", "$description": "Pressed action and emphasis" },
+      "accent-terracotta": { "$value": "#A65032", "$type": "color", "$description": "Warm warning and editorial emphasis" },
+      "accent-gold": { "$value": "#96702E", "$type": "color", "$description": "Archive and fail-closed accent" },
+      "border-line": { "$value": "#D9D0BF", "$type": "color", "$description": "Warm grey hairline divider" },
+      "border-soft": { "$value": "#E5DCCD", "$type": "color", "$description": "Subtle list divider" }
+    },
+    "space": {
+      "1": { "$value": "4px", "$type": "dimension", "$description": "Inline micro spacing" },
+      "2": { "$value": "8px", "$type": "dimension", "$description": "Compact inline gap" },
+      "3": { "$value": "10px", "$type": "dimension", "$description": "Tight row padding" },
+      "4": { "$value": "12px", "$type": "dimension", "$description": "Small block padding" },
+      "5": { "$value": "15px", "$type": "dimension", "$description": "Editorial section pause" },
+      "6": { "$value": "19px", "$type": "dimension", "$description": "Large block separation" },
+      "7": { "$value": "28px", "$type": "dimension", "$description": "Generous page side margins" },
+      "8": { "$value": "32px", "$type": "dimension", "$description": "Airy top/bottom rhythm" }
+    },
+    "radius": {
+      "sm": { "$value": "14px", "$type": "dimension", "$description": "Warm prerequisite inset" },
+      "md": { "$value": "19px", "$type": "dimension", "$description": "Sage ledger panel" },
+      "lg": { "$value": "21px", "$type": "dimension", "$description": "Soft warm blocks" },
+      "xl": { "$value": "32px", "$type": "dimension", "$description": "Paper app shell" },
+      "pill": { "$value": "999px", "$type": "dimension", "$description": "Forest action pills and chips" }
+    },
+    "font": {
+      "family-display": { "$value": "Georgia, Iowan Old Style, Palatino Linotype, serif", "$type": "fontFamily", "$description": "Large editorial serif and italic emphasis" },
+      "family-body": { "$value": "Segoe UI Variable, Aptos, Segoe UI, sans-serif", "$type": "fontFamily", "$description": "Humanist sans reading and controls" },
+      "family-mono": { "$value": "Cascadia Mono, Consolas, Liberation Mono, monospace", "$type": "fontFamily", "$description": "Technical values and field notes only" },
+      "size-micro": { "$value": "8.5px", "$type": "dimension", "$description": "Tracked labels" },
+      "size-small": { "$value": "10.5px", "$type": "dimension", "$description": "Supporting notes" },
+      "size-body": { "$value": "14px", "$type": "dimension", "$description": "Default reading copy" },
+      "size-title": { "$value": "46px", "$type": "dimension", "$description": "Chapter headline" },
+      "size-home-title": { "$value": "57px", "$type": "dimension", "$description": "Opening overview statement" },
+      "weight-regular": { "$value": "400", "$type": "fontWeight", "$description": "Serif display and reading copy" },
+      "weight-medium": { "$value": "500", "$type": "fontWeight", "$description": "Control labels and facts" },
+      "weight-semibold": { "$value": "600", "$type": "fontWeight", "$description": "Buttons and positive values" },
+      "weight-bold": { "$value": "700", "$type": "fontWeight", "$description": "Tiny tracked labels" }
+    }
+  }
+}

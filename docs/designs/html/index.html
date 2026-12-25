@@ -196,7 +196,7 @@ button:focus-visible { outline: 2px solid #f6f2e7; outline-offset: 3px; }
   .screen-nav-label { display: none; }
   .screen-step { order: 2; margin-left: auto; }
   .review-stage { padding: 6px 12px 26px; }
-  .app-shell { height: 860px; }
+  .app-shell { height: 880px; }
   .review-stage.is-compare { padding-left: 12px; padding-right: 12px; }
   .review-footer { padding: 0 16px 24px; }
 }
@@ -288,6 +288,7 @@ button:focus-visible { outline: 2px solid #f6f2e7; outline-offset: 3px; }
 .a-hr { height: 1px; background: var(--a-line-soft); margin: 10px 0; border: 0; }
 
 /* A · Home */
+.a-home { min-height: 100%; }
 .a-home .a-head { margin-bottom: 10px; }
 .a-session { padding: 12px 13px 11px; overflow: hidden; }
 .a-session::after { content: ""; position: absolute; right: -18px; top: -32px; width: 150px; height: 150px; background: repeating-linear-gradient(135deg, rgba(101,230,183,.06) 0 1px, transparent 1px 8px); pointer-events: none; }
@@ -337,7 +338,7 @@ button:focus-visible { outline: 2px solid #f6f2e7; outline-offset: 3px; }
 .a-op strong { display: block; color: var(--a-text); font: 700 10.5px/1.3 var(--a-mono); margin-bottom: 3px; }
 .a-op span { display: block; color: var(--a-sky); font: 600 8px/1.3 var(--a-mono); }
 .a-op:last-child span { color: var(--a-amber); }
-.a-home-foot { display: flex; justify-content: space-between; align-items: center; margin-top: 11px; padding-top: 8px; border-top: 1px solid var(--a-line-soft); color: var(--a-dim); font: 600 7.5px/1.2 var(--a-mono); letter-spacing: .06em; }
+.a-home-foot { display: flex; justify-content: space-between; align-items: center; margin-top: auto; padding-top: 10px; border-top: 1px solid var(--a-line-soft); color: var(--a-dim); font: 600 7.5px/1.2 var(--a-mono); letter-spacing: .06em; }
 .a-home-foot .a-inline-link { color: var(--a-sky); }
 
 /* A · Live root */
@@ -372,8 +373,8 @@ button:focus-visible { outline: 2px solid #f6f2e7; outline-offset: 3px; }
 .a-term-live { display: inline-flex; align-items: center; gap: 5px; color: var(--a-mint); font-weight: 700; font-size: 7px; letter-spacing: .1em; }
 .a-term-live::before { content: ""; width: 4px; height: 4px; background: var(--a-mint); border-radius: 50%; }
 .a-log { padding: 8px 9px 7px; display: flex; flex-direction: column; gap: 0; }
-.a-log-row { display: flex; align-items: baseline; gap: 8px; font: 500 9px/1.64 var(--a-mono); white-space: nowrap; }
-.a-log-row time { color: #3e626b; flex: 0 0 48px; font-size: 8px; }
+.a-log-row { display: flex; align-items: baseline; gap: 8px; font: 500 9.8px/1.7 var(--a-mono); white-space: nowrap; }
+.a-log-row time { color: #3e626b; flex: 0 0 48px; font-size: 8.4px; }
 .a-log-row span { color: var(--a-text); overflow: hidden; text-overflow: ellipsis; }
 .a-log-row.mint span { color: var(--a-mint); }
 .a-log-row.sky span { color: var(--a-sky); }
@@ -382,7 +383,8 @@ button:focus-visible { outline: 2px solid #f6f2e7; outline-offset: 3px; }
 .a-log-cursor { margin-top: 3px; display: flex; align-items: center; gap: 6px; color: var(--a-muted); font: 500 8.5px/1.4 var(--a-mono); }
 .a-log-cursor::before { content: ">"; color: var(--a-amber); }
 .a-log-cursor i { width: 6px; height: 10px; background: var(--a-mint); opacity: .78; }
-.a-warning { margin-top: 9px; border-left: 2px solid var(--a-amber); padding: 1px 0 1px 9px; }
+.a-live { min-height: 100%; }
+.a-warning { margin-top: auto; border-left: 2px solid var(--a-amber); padding: 1px 0 1px 9px; }
 .a-warning strong { display: block; color: var(--a-amber); font: 700 8px/1.3 var(--a-mono); letter-spacing: .11em; margin-bottom: 3px; }
 .a-warning p { margin: 0; color: #c6d7d7; font: 500 8.5px/1.55 var(--a-mono); }
 .a-warning code { display: block; color: var(--a-dim); font: 500 7.5px/1.6 var(--a-mono); }
@@ -474,7 +476,8 @@ button:focus-visible { outline: 2px solid #f6f2e7; outline-offset: 3px; }
 .a-history .a-terminal { margin-top: 9px; }
 .a-trace-meta { display: flex; justify-content: space-between; align-items: center; margin-top: 6px; color: var(--a-dim); font: 500 7.5px/1.3 var(--a-mono); }
 .a-trace-meta b { color: var(--a-mint); font-weight: 600; }
-.a-history-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
+.a-history { min-height: 100%; }
+.a-history-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: auto; }
 .a-history-actions .a-btn { min-height: 35px; font-size: 9px; }
 
 /* A · Settings */
@@ -551,7 +554,6 @@ button:focus-visible { outline: 2px solid #f6f2e7; outline-offset: 3px; }
    energy, generous round shapes, glowing pills and floating dock.
    ============================================================== */
 .shell-b { border-radius: 44px; border: 1px solid rgba(57,237,255,.34); background: #070313; box-shadow: 0 0 0 1px rgba(255,75,216,.16), 0 0 55px rgba(113,72,255,.25), 0 36px 90px rgba(0,0,0,.62); }
-.shell-b::after { content: ""; position: absolute; z-index: 30; top: 11px; left: 50%; transform: translateX(-50%); width: 72px; height: 19px; border-radius: 999px; background: #020105; border: 1px solid rgba(255,255,255,.06); pointer-events: none; }
 .b-app {
   --b-bg: #070313;
   --b-panel: #150a29;
@@ -659,7 +661,7 @@ button:focus-visible { outline: 2px solid #f6f2e7; outline-offset: 3px; }
 .b-scanner.tile-lime { --tile-color: var(--b-lime); --tile-glow: rgba(200,255,88,.17); border-color: rgba(200,255,88,.26); }
 .b-scanner.tile-pink { --tile-color: #ff8be5; --tile-glow: rgba(255,75,216,.2); border-color: rgba(255,75,216,.28); }
 .b-scanner.tile-amber { --tile-color: var(--b-amber); --tile-glow: rgba(255,177,77,.16); border-color: rgba(255,177,77,.3); }
-.b-scanner.tile-amber strong { font-size: 20px; letter-spacing: .025em; }
+.b-scanner.tile-amber strong { font-size: 17px; letter-spacing: .018em; line-height: 1.02; white-space: normal; }
 .b-home-foot { display: flex; justify-content: space-between; align-items: center; margin-top: 10px; color: var(--b-dim); font: 700 8px/1 var(--b-body); letter-spacing: .11em; }
 .b-home-foot button { border: 0; background: transparent; padding: 0; color: var(--b-cyan); font: 800 8px/1 var(--b-body); letter-spacing: .1em; }
 
@@ -669,7 +671,7 @@ button:focus-visible { outline: 2px solid #f6f2e7; outline-offset: 3px; }
 .b-live-copy { min-width: 0; }
 .b-live-copy .b-kicker { margin-bottom: 5px; color: var(--b-lime); }
 .b-live-copy .b-kicker::before { background: var(--b-lime); box-shadow: 0 0 8px rgba(200,255,88,.4); }
-.b-live-copy h2 { margin: 0; font: 800 46px/.84 var(--b-display); text-transform: uppercase; letter-spacing: -.005em; }
+.b-live-copy h2 { margin: 0; font: 800 42px/.86 var(--b-display); text-transform: uppercase; letter-spacing: -.005em; }
 .b-live-sub { margin: 9px 0 0; color: var(--b-muted); font-size: 12.5px; line-height: 1.45; }
 .b-live-timer { display: flex; align-items: center; justify-content: space-between; margin: 13px 2px 11px; }
 .b-live-timer strong { font: 800 32px/.9 var(--b-display); letter-spacing: .035em; color: var(--b-lime); text-shadow: 0 0 22px rgba(200,255,88,.2); }
@@ -881,6 +883,11 @@ button:focus-visible { outline: 2px solid #f6f2e7; outline-offset: 3px; }
 .b-recovery-actions { display: grid; grid-template-columns: .86fr 1.14fr; gap: 8px; align-items: stretch; }
 .b-recovery-actions .b-btn-ghost { min-height: 54px; font-size: 13px; }
 .b-recovery-actions .b-cta { min-height: 54px; font-size: 18px; }
+@media (max-width: 720px) {
+  .b-live-index { font-size: 84px; }
+  .b-live-copy h2 { font-size: 35px; }
+  .b-live-copy .b-kicker { font-size: 8.5px; letter-spacing: .12em; }
+}
 
 /* ============================================================
    C · OBSIDIAN CALM  ·  ivory editorial edition
@@ -1067,32 +1074,34 @@ button:focus-visible { outline: 2px solid #f6f2e7; outline-offset: 3px; }
 .c-checks .c-btn { margin-top: 13px; min-height: 48px; }
 
 /* C · Integrity */
-.c-integrity .c-title { font-size: 46px; }
-.c-integrity .c-lead { max-width: 360px; }
-.c-trust-section { margin-top: 16px; }
-.c-trust-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 6px; }
+.c-app > article.c-integrity { padding-top: 12px; padding-bottom: 18px; }
+.c-integrity .c-eyebrow { margin-bottom: 7px; }
+.c-integrity .c-title { font-size: 41px; line-height: 1; }
+.c-integrity .c-lead { max-width: 360px; margin-top: 8px; font-size: 13.5px; line-height: 1.55; }
+.c-trust-section { margin-top: 11px; }
+.c-trust-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 5px; }
 .c-trust-head .c-label { color: var(--c-forest); }
-.c-trust-statement { margin: 0 0 5px; color: var(--c-forest); font: italic 400 32px/1.08 var(--c-serif); letter-spacing: -.025em; }
-.c-trust-desc { margin: 0 0 9px; color: var(--c-muted); font: 400 12px/1.55 var(--c-sans); }
+.c-trust-statement { margin: 0 0 3px; color: var(--c-forest); font: italic 400 30px/1.06 var(--c-serif); letter-spacing: -.025em; }
+.c-trust-desc { margin: 0 0 7px; color: var(--c-muted); font: 400 11.5px/1.5 var(--c-sans); }
 .c-fact-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0 18px; }
-.c-fact { display: flex; justify-content: space-between; align-items: baseline; gap: 6px; padding: 5px 0; border-top: 1px solid var(--c-line); min-width: 0; }
+.c-fact { display: flex; justify-content: space-between; align-items: baseline; gap: 6px; padding: 4px 0; border-top: 1px solid var(--c-line); min-width: 0; }
 .c-fact span { color: var(--c-muted); font: 400 10.5px/1.4 var(--c-sans); white-space: nowrap; }
 .c-fact strong { color: var(--c-forest); font: 600 10px/1.4 var(--c-sans); white-space: nowrap; }
 .c-fact strong.mono { font: 600 8.5px/1.5 var(--c-mono); letter-spacing: -.025em; color: var(--c-ink); }
 .c-fact strong.soft { color: var(--c-muted); font-weight: 500; }
-.c-integrity .c-rule { margin: 16px 0 14px; }
+.c-integrity .c-rule { margin: 9px 0 8px; }
 .c-trust-section--warm .c-label { color: var(--c-terracotta); }
-.c-play-state { margin: 0 0 5px; color: var(--c-terracotta); font: italic 400 32px/1.08 var(--c-serif); letter-spacing: -.025em; }
-.c-verdict-list { margin-top: 8px; }
-.c-verdict { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; padding: 6px 0; border-top: 1px solid var(--c-line); }
+.c-play-state { margin: 0 0 3px; color: var(--c-terracotta); font: italic 400 29px/1.06 var(--c-serif); letter-spacing: -.025em; }
+.c-verdict-list { margin-top: 6px; }
+.c-verdict { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; padding: 4px 0; border-top: 1px solid var(--c-line); }
 .c-verdict span:first-child { color: var(--c-ink); font: 400 14px/1.3 var(--c-serif); letter-spacing: -.005em; }
 .c-verdict small { display: block; color: var(--c-soft); font: 400 10px/1.35 var(--c-sans); margin-top: 1px; }
 .c-verdict-status { color: var(--c-soft); font: italic 400 12px/1.3 var(--c-serif); white-space: nowrap; }
-.c-prereq { margin-top: 11px; padding: 10px 12px; border-radius: 14px; background: rgba(166,80,50,.065); border: 1px solid rgba(166,80,50,.18); }
-.c-prereq strong { display: block; color: var(--c-terracotta); font: 700 8px/1.3 var(--c-sans); letter-spacing: .15em; margin-bottom: 4px; }
-.c-prereq p { margin: 0; color: #6b5145; font: 400 11px/1.55 var(--c-sans); }
-.c-integrity .c-btn { margin-top: 11px; min-height: 47px; }
-.c-integrity .c-note { margin: 8px 0 0; color: var(--c-soft); font: italic 400 11.5px/1.45 var(--c-serif); text-align: center; }
+.c-prereq { margin-top: 8px; padding: 8px 11px; border-radius: 14px; background: rgba(166,80,50,.065); border: 1px solid rgba(166,80,50,.18); }
+.c-prereq strong { display: block; color: var(--c-terracotta); font: 700 8px/1.3 var(--c-sans); letter-spacing: .15em; margin-bottom: 3px; }
+.c-prereq p { margin: 0; color: #6b5145; font: 400 10.5px/1.5 var(--c-sans); }
+.c-integrity .c-btn { margin-top: 8px; min-height: 44px; }
+.c-integrity .c-note { margin: 6px 0 0; color: var(--c-soft); font: italic 400 11px/1.4 var(--c-serif); text-align: center; }
 
 /* C · History */
 .c-history .c-title { font-size: 46px; }
@@ -1125,9 +1134,10 @@ button:focus-visible { outline: 2px solid #f6f2e7; outline-offset: 3px; }
 .c-history-links .c-textlink--warm { border-bottom-color: rgba(166,80,50,.36); }
 
 /* C · Settings */
+.c-app > article.c-settings { padding-top: 12px; padding-bottom: 18px; }
 .c-settings .c-title { font-size: 48px; }
 .c-settings .c-lead { max-width: 345px; }
-.c-pref-section { margin-top: 15px; }
+.c-pref-section { margin-top: 14px; }
 .c-pref-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; padding-bottom: 6px; border-bottom: 1px solid var(--c-ink); }
 .c-pref-head h3 { margin: 0; color: var(--c-ink); font: italic 400 21px/1.1 var(--c-serif); letter-spacing: -.015em; }
 .c-pref-head .c-label { color: var(--c-terracotta); }
@@ -1138,7 +1148,7 @@ button:focus-visible { outline: 2px solid #f6f2e7; outline-offset: 3px; }
 .c-choice + .c-choice { border-left: 0; }
 .c-choice.on { background: var(--c-forest); border-color: var(--c-forest); color: #fbf6ec; }
 .c-choice-note { margin: 6px 0 0; color: var(--c-soft); font: italic 400 11.5px/1.4 var(--c-serif); }
-.c-pref-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 6px 0; border-bottom: 1px solid var(--c-line-soft); }
+.c-pref-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 5px 0; border-bottom: 1px solid var(--c-line-soft); }
 .c-pref-row:last-child { border-bottom: 0; padding-bottom: 1px; }
 .c-pref-copy strong { display: block; color: var(--c-ink); font: 500 12px/1.4 var(--c-sans); }
 .c-pref-copy small { display: block; color: var(--c-soft); font: 400 10.5px/1.4 var(--c-sans); margin-top: 1px; }
@@ -1148,7 +1158,7 @@ button:focus-visible { outline: 2px solid #f6f2e7; outline-offset: 3px; }
 .c-switch.on { background: var(--c-forest); }
 .c-switch.on::after { left: 18px; }
 .c-pref-note { margin: 4px 0 0; color: var(--c-soft); font: italic 400 11px/1.5 var(--c-serif); }
-.c-colophon { margin-top: 13px; padding-top: 10px; border-top: 1px solid var(--c-line); }
+.c-colophon { margin-top: 11px; padding-top: 10px; border-top: 1px solid var(--c-line); }
 .c-colophon-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 5px 20px; }
 .c-colophon-item span { display: block; color: var(--c-soft); font: 700 7px/1.3 var(--c-sans); letter-spacing: .12em; text-transform: uppercase; margin-bottom: 2px; }
 .c-colophon-item strong { display: block; color: var(--c-ink); font: 500 10px/1.45 var(--c-sans); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -1276,6 +1286,16 @@ button:focus-visible { outline: 2px solid #f6f2e7; outline-offset: 3px; }
                       <div class="a-op-grid">
                         <button type="button" class="a-op" data-go="checks"><small>DIAGNOSTICS</small><strong>Root checker</strong><span>7 / 7 checks · offline</span></button>
                         <button type="button" class="a-op" data-go="integrity"><small>ATTESTATION</small><strong>Integrity</strong><span>Server not configured</span></button>
+                      </div>
+                    </section>
+                    <section class="a-terminal a-home-tail" aria-label="Latest verified session tail">
+                      <div class="a-term-head"><span><b>SESSION TAIL</b> / durable markers</span><span class="a-term-live">VERIFIED</span></div>
+                      <div class="a-log">
+                        <div class="a-log-row dim"><span>session-ready</span></div>
+                        <div class="a-log-row mint"><span>session-child-repair rg=0 ge=0 ru=0 ue=0</span></div>
+                        <div class="a-log-row mint"><span>5 children repaired · gid=0 groups=0</span></div>
+                        <div class="a-log-row sky"><span>session-eof -&gt; session-shutdown</span></div>
+                        <div class="a-log-row"><span>AUTO_RC=0 · elapsed 30.1 s</span></div>
                       </div>
                     </section>
                     <div class="a-home-foot"><button type="button" class="a-inline-link" data-go="history">RUN HISTORY / 3 SAVED →</button><span>APP v0.2.0-alpha.4</span></div>
@@ -1899,11 +1919,11 @@ button:focus-visible { outline: 2px solid #f6f2e7; outline-offset: 3px; }
               <article class="c-screen c-integrity" data-screen="integrity" aria-label="Obsidian Calm integrity and attestation">
                 <p class="c-eyebrow">Integrity &amp; attestation · chapter 04</p>
                 <h2 class="c-title">Proof, not<br><em>promises.</em></h2>
-                <p class="c-lead">Hardware can prove what booted. Google’s Play verdict needs a trusted server, so we <em>never invent one.</em></p>
+                <p class="c-lead">Hardware can prove what booted. Play Integrity needs a trusted server, so we <em>never invent one.</em></p>
                 <section class="c-trust-section">
                   <div class="c-trust-head"><span class="c-label">01 · Hardware key attestation</span><span class="c-chip">TEE verified</span></div>
                   <h3 class="c-trust-statement">The hardware agrees.</h3>
-                  <p class="c-trust-desc">An offline, hardware-backed X.509 certificate chain rooted in TEE / StrongBox. No quota, no network.</p>
+                  <p class="c-trust-desc">Offline hardware-backed X.509 chain rooted in TEE / StrongBox. No network, no quota.</p>
                   <div class="c-fact-grid">
                     <div class="c-fact"><span>Bootloader</span><strong>locked</strong></div>
                     <div class="c-fact"><span>Verified boot</span><strong>green</strong></div>
@@ -1917,13 +1937,13 @@ button:focus-visible { outline: 2px solid #f6f2e7; outline-offset: 3px; }
                 <section class="c-trust-section c-trust-section--warm" style="margin-top:0">
                   <div class="c-trust-head"><span class="c-label">02 · Play Integrity · optional server check</span><span class="c-chip c-chip--warm">Server required</span></div>
                   <h3 class="c-play-state">Not configured.</h3>
-                  <p class="c-trust-desc">A trusted backend requests and decodes the verdict. No Google credentials live in this APK.</p>
+                  <p class="c-trust-desc">A trusted backend requests and decodes the verdict. No credentials live in this APK.</p>
                   <div class="c-verdict-list">
                     <div class="c-verdict"><div><span>Basic integrity</span><small>device meets basic Android integrity</small></div><span class="c-verdict-status">not checked</span></div>
                     <div class="c-verdict"><div><span>Device integrity</span><small>genuine device that passes policy</small></div><span class="c-verdict-status">not checked</span></div>
                     <div class="c-verdict"><div><span>Strong integrity</span><small>strong integrity with hardware attestation</small></div><span class="c-verdict-status">not checked</span></div>
                   </div>
-                  <div class="c-prereq"><strong>TO TURN THIS ON</strong><p>A Google Cloud project with Play Integrity enabled, Play Console linkage for the package and signing certificate, and a trusted verification server that returns verdict only. Prefer Play distribution for full verdict availability.</p></div>
+                  <div class="c-prereq"><strong>TO TURN THIS ON</strong><p>Google Cloud project with Play Integrity enabled · Play Console linkage for package and signing certificate · trusted server returning only the verdict · prefer Play distribution for full verdicts.</p></div>
                   <button type="button" class="c-btn c-btn--warm">Configure backend in Settings <span class="arrow">→</span></button>
                 </section>
                 <p class="c-note">Hardware attestation is not a Play Integrity verdict. Never displays PASS without a real server response.</p>
