@@ -1,0 +1,230 @@
+/*
+ * RootMyPoco HTML design proposals — remote browser QA.
+ * Runs only on the disposable GitHub Actions runner, never on the user's PC.
+ * Produces screenshots plus a machine-readable report in design-qa/.
+ */
+import { chromium } from "playwright";
+import fs from "node:fs/promises";
+import path from "node:path";
+import { pathToFileURL } from "node:url";
+
+const root = process.cwd();
+const pageUrl = pathToFileURL(path.join(root, "docs", "designs", "html", "index.html")).href;
+const out = path.join(root, "design-qa");
+const screenshots = path.join(out, "screens");
+await fs.mkdir(screenshots, { recursive: true });
+
+const designs = [
+  { key: "a", name: "Aurora Command" },
+  { key: "b", name: "Neon Pulse" },
+  { key: "c", name: "Obsidian Calm" },
+];
+const screens = ["home", "live", "checks", "integrity", "history", "settings", "recovery"];
+const browserErrors = [];
+const report = {
+  target: "docs/designs/html/index.html",
+  generatedAt: new Date().toISOString(),
+  viewport: { width: 1440, height: 1120 },
+  screens: {},
+  interactions: {},
+  mobile: {},
+  browserErrors,
+};
+
+function record(group, name, pass, detail = {}) {
+  report[group][name] = { pass: Boolean(pass), ...detail };
+}
+
+const browser = await chromium.launch({ headless: true });
+const context = await browser.newContext({ viewport: { width: 1440, height: 1120 }, deviceScaleFactor: 1 });
+const page = await context.newPage();
+page.on("pageerror", (error) => browserErrors.push(`pageerror: ${error.message}`));
+page.on("console", (message) => {
+  if (message.type() === "error") browserErrors.push(`console: ${message.text()}`);
+});
+await page.goto(`${pageUrl}#a/home`, { waitUntil: "load" });
+await page.waitForSelector("#concept-a.is-active");
+
+/* ---------- All 21 screens: navigation, DOM fit and screenshots ---------- */
+for (const design of designs) {
+  for (const screen of screens) {
+    const key = `${design.key}/${screen}`;
+    await page.locator(`#tab-${design.key}`).click();
+    await page.locator(`.screen-button[data-screen="${screen}"]`).click();
+    await page.waitForFunction(
+      ({ d, s }) => {
+        const pane = document.querySelector(`#concept-${d}`);
+        const app = pane?.querySelector(".app");
+        return pane?.classList.contains("is-active") && app?.dataset.activeScreen === s;
+      },
+      { d: design.key, s: screen },
+    );
+
+    const activePanes = await page.locator(".concept-pane:visible").count();
+    const visibleArticles = page.locator(`#concept-${design.key} .app > article[data-screen]:visible`);
+    const visibleCount = await visibleArticles.count();
+    const visibleScreen = visibleCount === 1 ? await visibleArticles.getAttribute("data-screen") : null;
+    const article = page.locator(`#concept-${design.key} .app > article[data-screen="${screen}"]`);
+
+    const metrics = await article.evaluate((el) => {
+      const appRect = el.closest(".app").getBoundingClientRect();
+      const rect = el.getBoundingClientRect();
+      const style = getComputedStyle(el);
+      let overflowRight = 0;
+      let overflowLeft = 0;
+      for (const node of el.querySelectorAll("*")) {
+        const cs = getComputedStyle(node);
+        if (cs.display === "none" || cs.visibility === "hidden" || Number(cs.opacity) === 0) continue;
+        const r = node.getBoundingClientRect();
+        if (r.width < 1 || r.height < 1) continue;
+        overflowRight = Math.max(overflowRight, r.right - appRect.right);
+        overflowLeft = Math.max(overflowLeft, appRect.left - r.left);
+      }
+      return {
+        scrollHeight: el.scrollHeight,
+        clientHeight: el.clientHeight,
+        verticalOverflow: el.scrollHeight - el.clientHeight,
+        scrollWidth: el.scrollWidth,
+        clientWidth: el.clientWidth,
+        horizontalOverflow: el.scrollWidth - el.clientWidth,
+        renderedBottomGap: Math.round(rect.bottom - Math.max(...Array.from(el.children).filter((c) => getComputedStyle(c).display !== "none").map((c) => c.getBoundingClientRect().bottom))),
+        overflowRight: Math.round(Math.max(0, overflowRight) * 10) / 10,
+        overflowLeft: Math.round(Math.max(0, overflowLeft) * 10) / 10,
+        fontFamily: style.fontFamily,
+        padding: `${style.paddingTop} ${style.paddingRight} ${style.paddingBottom} ${style.paddingLeft}`,
+      };
+    });
+
+    const pass = activePanes === 1 && visibleCount === 1 && visibleScreen === screen && metrics.verticalOverflow <= 1 && metrics.horizontalOverflow <= 1 && metrics.overflowRight <= 1 && metrics.overflowLeft <= 1;
+    record("screens", key, pass, {
+      activePanes,
+      visibleArticles: visibleCount,
+      visibleScreen,
+      ...metrics,
+      screenshot: `screens/${design.key}-${screen}-app.png`,
+    });
+
+    await page.screenshot({ path: path.join(screenshots, `${design.key}-${screen}-full.png`) });
+    await page.locator(`#concept-${design.key} .app-shell`).screenshot({ path: path.join(screenshots, `${design.key}-${screen}-app.png`) });
+  }
+}
+
+/* ---------- Keyboard tabs + screen stepper ---------- */
+await page.locator("#tab-a").focus();
+await page.keyboard.press("ArrowRight");
+const keyboardB = await page.locator("#tab-b").getAttribute("aria-selected");
+await page.keyboard.press("End");
+const keyboardC = await page.locator("#tab-c").getAttribute("aria-selected");
+record("interactions", "tabKeyboardArrowAndEnd", keyboardB === "true" && keyboardC === "true", { keyboardB, keyboardC });
+
+await page.locator("#tab-c").click();
+await page.locator(".screen-button[data-screen='home']").click();
+await page.locator(".screen-step [data-step='1']").click();
+const stepperState = {
+  position: await page.locator(".screen-position").textContent(),
+  screen: await page.locator("#concept-c .app").getAttribute("data-active-screen"),
+};
+record("interactions", "screenStepperNext", stepperState.position === "02 / 07" && stepperState.screen === "live", stepperState);
+
+/* ---------- In-app navigation: A rail, B dock + recovery band, C chapter menu ---------- */
+await page.locator("#tab-a").click();
+await page.locator("#concept-a .a-rail-btn[data-go='integrity']").click();
+const aRail = await page.locator("#concept-a .app").getAttribute("data-active-screen");
+record("interactions", "auroraVerticalRail", aRail === "integrity", { activeScreen: aRail });
+
+await page.locator("#tab-b").click();
+await page.locator("#concept-b .b-dock button[data-go='history']").click();
+const bDock = await page.locator("#concept-b .app").getAttribute("data-active-screen");
+await page.locator("#concept-b .b-run-band[data-go='recovery']").click();
+const bRecovery = await page.locator("#concept-b .app").getAttribute("data-active-screen");
+const bDockActive = await page.locator("#concept-b .b-dock button.is-active").getAttribute("data-go");
+record("interactions", "neonDockAndRecovery", bDock === "history" && bRecovery === "recovery" && bDockActive === "history", { bDock, bRecovery, bDockActive });
+
+await page.locator("#tab-c").click();
+await page.locator("#concept-c .c-masthead [data-menu-toggle]").click();
+const menuOpen = await page.locator("#concept-c .c-app").evaluate((el) => el.classList.contains("menu-open"));
+const menuAriaOpen = await page.locator("#concept-c .c-menu").getAttribute("aria-hidden");
+await page.screenshot({ path: path.join(screenshots, "c-contents-menu-full.png") });
+await page.locator("#concept-c .c-menu").screenshot({ path: path.join(screenshots, "c-contents-menu-app.png") });
+await page.locator("#concept-c .c-menu-item[data-go='settings']").click();
+const cAfterMenu = {
+  screen: await page.locator("#concept-c .app").getAttribute("data-active-screen"),
+  open: await page.locator("#concept-c .c-app").evaluate((el) => el.classList.contains("menu-open")),
+  aria: await page.locator("#concept-c .c-menu").getAttribute("aria-hidden"),
+};
+record("interactions", "calmContentsMenu", menuOpen && menuAriaOpen === "false" && cAfterMenu.screen === "settings" && !cAfterMenu.open && cAfterMenu.aria === "true", { menuOpen, menuAriaOpen, ...cAfterMenu });
+
+await page.locator("#concept-c .c-masthead [data-menu-toggle]").click();
+await page.keyboard.press("Escape");
+const escapeClosed = await page.locator("#concept-c .c-app").evaluate((el) => !el.classList.contains("menu-open"));
+record("interactions", "calmMenuEscape", escapeClosed, { escapeClosed });
+
+await page.locator(".screen-button[data-screen='history']").click();
+await page.locator("#concept-c .c-entry.warm .entry-arrow").click();
+const cRecoveryFromHistory = await page.locator("#concept-c .app").getAttribute("data-active-screen");
+record("interactions", "calmRecoveryFromJournal", cRecoveryFromHistory === "recovery", { activeScreen: cRecoveryFromHistory });
+
+/* ---------- Compare all three ---------- */
+await page.locator("#tab-a").click();
+await page.locator(".screen-button[data-screen='checks']").click();
+await page.locator("#compare-toggle").click();
+await page.waitForFunction(() => document.querySelector(".review-stage")?.classList.contains("is-compare"));
+const compareVisible = await page.locator(".concept-pane:visible").count();
+const compareScreens = await page.locator(".app[data-app]").evaluateAll((apps) => apps.map((app) => app.dataset.activeScreen));
+const compareLayout = await page.locator(".review-stage").evaluate((el) => ({ scrollWidth: el.scrollWidth, clientWidth: el.clientWidth }));
+const comparePressed = await page.locator("#compare-toggle").getAttribute("aria-pressed");
+await page.setViewportSize({ width: 1600, height: 1120 });
+await page.screenshot({ path: path.join(screenshots, "compare-checks-1600.png") });
+await page.locator(".screen-button[data-screen='live']").click();
+const compareLiveScreens = await page.locator(".app[data-app]").evaluateAll((apps) => apps.map((app) => app.dataset.activeScreen));
+await page.screenshot({ path: path.join(screenshots, "compare-live-1600.png") });
+record("interactions", "compareAllThree", comparePressed === "true" && compareVisible === 3 && compareScreens.every((s) => s === "checks") && compareLiveScreens.every((s) => s === "live") && compareLayout.scrollWidth <= compareLayout.clientWidth + 1, { compareVisible, compareScreens, compareLiveScreens, comparePressed, compareLayout });
+await page.locator("#compare-toggle").click();
+const exitedCompare = await page.locator(".review-stage").evaluate((el) => !el.classList.contains("is-compare"));
+const returnedDesign = await page.locator("#tab-a").getAttribute("aria-selected");
+record("interactions", "exitCompareReturnsToDesign", exitedCompare && returnedDesign === "true", { exitedCompare, returnedDesign });
+await page.setViewportSize({ width: 1440, height: 1120 });
+
+/* ---------- Deep link + mobile smoke tests ---------- */
+const deep = await context.newPage();
+await deep.goto(`${pageUrl}#compare/integrity`, { waitUntil: "load" });
+await deep.waitForSelector(".review-stage.is-compare");
+const deepState = await deep.locator(".app[data-app]").evaluateAll((apps) => apps.map((app) => app.dataset.activeScreen));
+record("interactions", "deepLinkCompareIntegrity", deepState.length === 3 && deepState.every((s) => s === "integrity"), { deepState });
+await deep.close();
+
+const mobileContext = await browser.newContext({ viewport: { width: 390, height: 900 }, deviceScaleFactor: 1 });
+const mobile = await mobileContext.newPage();
+mobile.on("pageerror", (error) => browserErrors.push(`mobile pageerror: ${error.message}`));
+mobile.on("console", (message) => {
+  if (message.type() === "error") browserErrors.push(`mobile console: ${message.text()}`);
+});
+for (const design of designs) {
+  await mobile.goto(`${pageUrl}#${design.key}/home`, { waitUntil: "load" });
+  await mobile.waitForSelector(`#concept-${design.key}.is-active`);
+  const size = await mobile.evaluate(() => ({ innerWidth: window.innerWidth, docScrollWidth: document.documentElement.scrollWidth, bodyScrollWidth: document.body.scrollWidth }));
+  const appMetrics = await mobile.locator(`#concept-${design.key} .app > article[data-screen="home"]`).evaluate((el) => ({ scrollHeight: el.scrollHeight, clientHeight: el.clientHeight, scrollWidth: el.scrollWidth, clientWidth: el.clientWidth }));
+  const pass = size.docScrollWidth <= size.innerWidth + 1 && size.bodyScrollWidth <= size.innerWidth + 1 && appMetrics.scrollWidth <= appMetrics.clientWidth + 1 && appMetrics.scrollHeight <= appMetrics.clientHeight + 1;
+  report.mobile[`${design.key}/home`] = { pass, ...size, ...appMetrics, screenshot: `screens/mobile-${design.key}-home.png` };
+  await mobile.screenshot({ path: path.join(screenshots, `mobile-${design.key}-home.png`) });
+}
+await mobileContext.close();
+
+await context.close();
+await browser.close();
+
+const failedScreens = Object.entries(report.screens).filter(([, v]) => !v.pass).map(([k]) => k);
+const failedInteractions = Object.entries(report.interactions).filter(([, v]) => !v.pass).map(([k]) => k);
+const failedMobile = Object.entries(report.mobile).filter(([, v]) => !v.pass).map(([k]) => k);
+report.summary = {
+  screens: Object.keys(report.screens).length,
+  passedScreens: Object.keys(report.screens).length - failedScreens.length,
+  failedScreens,
+  failedInteractions,
+  failedMobile,
+  browserErrorCount: browserErrors.length,
+  ok: failedScreens.length === 0 && failedInteractions.length === 0 && failedMobile.length === 0 && browserErrors.length === 0,
+};
+await fs.writeFile(path.join(out, "report.json"), JSON.stringify(report, null, 2) + "\n", "utf8");
+console.log(JSON.stringify(report.summary, null, 2));
+if (!report.summary.ok) process.exitCode = 1;

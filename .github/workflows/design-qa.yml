@@ -1,0 +1,42 @@
+name: Preview and QA HTML design proposals
+
+# All browser rendering happens on GitHub's disposable Ubuntu runner.
+# The workflow uploads screenshots and a JSON verification report as artifacts.
+on:
+  push:
+    paths:
+      - 'docs/designs/html/**'
+      - '.github/workflows/design-qa.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: design-qa-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  preview:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install Playwright and Chromium on the remote runner
+        run: |
+          set -euo pipefail
+          npm install --no-save --no-package-lock playwright@latest
+          npx playwright install --with-deps chromium
+      - name: Render all 21 screens and verify tabs, compare mode and mobile
+        run: node docs/designs/html/qa/verify.mjs
+      - name: Upload remote screenshots and QA report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: rootmypoco-html-design-qa
+          path: design-qa/
+          retention-days: 7
+          if-no-files-found: error
