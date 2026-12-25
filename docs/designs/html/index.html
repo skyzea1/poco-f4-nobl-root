@@ -1393,6 +1393,80 @@ button:focus-visible { outline: 2px solid #f6f2e7; outline-offset: 3px; }
   .compare-menu { position: fixed; top: 92px; left: 12px; right: 12px; width: auto; max-width: none; }
   .compare-options { grid-template-columns: 1fr 1fr; }
 }
+
+/* My Mix — choose one design independently for each of seven screens */
+.review-tabs-wrap { grid-template-columns: minmax(0, 1fr) auto auto; }
+.mix-toggle { display: flex; align-items: center; gap: 8px; min-height: 51px; padding: 6px 11px; border-radius: 15px; cursor: pointer; border: 1px solid #56483a; background: #1b1813; text-align: left; transition: background .18s ease, border-color .18s ease; }
+.mix-toggle:hover { background: #252017; border-color: #8b7350; }
+.mix-icon { width: 28px; height: 28px; flex: 0 0 28px; display: grid; place-items: center; border-radius: 9px; background: linear-gradient(135deg,#ffd447,#ffb86b 46%,#8cecff); color: #1a1610; font: 800 14px/1 Georgia, serif; }
+.mix-toggle strong { display: block; font-size: 11.5px; line-height: 1.2; font-weight: 650; white-space: nowrap; color: #fff3d9; }
+.mix-toggle small { display: block; margin-top: 2px; font-size: 9.5px; color: #bca67f; white-space: nowrap; }
+.mix-toggle[aria-pressed="true"] { background: linear-gradient(150deg,#ffd447,#ffc56d); border-color: #ffe09a; color: #20180b; }
+.mix-toggle[aria-pressed="true"] strong { color: #20180b; }
+.mix-toggle[aria-pressed="true"] small { color: #654b1c; }
+.mix-toggle[aria-pressed="true"] .mix-icon { background: #20180b; color: #ffd447; }
+.mix-banner { display: flex; align-items: center; justify-content: space-between; gap: 12px; max-width: 430px; margin: 0 auto 11px; padding: 10px 13px; border-radius: 15px; background: linear-gradient(135deg,#241e15,#16191c); border: 1px solid #66543a; color: #f8ebd0; box-shadow: 0 8px 24px rgba(0,0,0,.28); }
+.mix-banner[hidden] { display: none; }
+.mix-banner-copy { min-width: 0; }
+.mix-banner-copy span { display: block; color: #ffd447; font: 700 8.5px/1.2 "Cascadia Mono", Consolas, monospace; letter-spacing: .12em; text-transform: uppercase; margin-bottom: 3px; }
+.mix-banner-copy strong { display: block; font-size: 13px; line-height: 1.3; font-weight: 650; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mix-banner-copy small { display: block; margin-top: 2px; color: #b9aa90; font-size: 10px; line-height: 1.3; }
+.mix-banner button { flex: 0 0 auto; border: 1px solid #76613f; background: rgba(255,255,255,.06); color: #ffe6a5; border-radius: 10px; padding: 8px 11px; font-size: 11px; font-weight: 650; cursor: pointer; }
+.mix-banner button:hover { background: rgba(255,212,71,.13); border-color: #ffd447; }
+.review-stage.is-mix .focus-layout { grid-template-columns: minmax(0, 430px); gap: 0; }
+.review-stage.is-mix .direction-sheet { display: none; }
+.mix-dialog-backdrop { position: fixed; z-index: 300; inset: 0; display: grid; place-items: center; padding: 16px; background: rgba(4,7,10,.78); backdrop-filter: blur(7px); -webkit-backdrop-filter: blur(7px); }
+.mix-dialog-backdrop[hidden] { display: none; }
+.mix-dialog { width: 730px; max-width: 100%; max-height: calc(100vh - 32px); overflow-y: auto; border-radius: 24px; background: linear-gradient(155deg,#1c2229,#10151a); border: 1px solid #45515b; box-shadow: 0 32px 90px rgba(0,0,0,.7), inset 0 1px 0 rgba(255,255,255,.08); color: #edf1f2; padding: 20px; scrollbar-width: thin; scrollbar-color: #4a5862 transparent; }
+.mix-dialog-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 14px; margin-bottom: 6px; }
+.mix-dialog-kicker { display: block; color: #ffd447; font: 700 9px/1.2 "Cascadia Mono", Consolas, monospace; letter-spacing: .14em; text-transform: uppercase; margin-bottom: 5px; }
+.mix-dialog h2 { margin: 0; font-size: 26px; line-height: 1.08; letter-spacing: -.03em; font-weight: 650; color: #fff; }
+.mix-dialog-intro { margin: 7px 0 14px; color: #a5b1b9; font-size: 12.5px; line-height: 1.5; max-width: 610px; }
+.mix-close { width: 32px; height: 32px; flex: 0 0 32px; display: grid; place-items: center; border-radius: 50%; border: 1px solid #42515c; background: #151d24; color: #b3c0c8; font-size: 20px; line-height: 1; padding: 0; cursor: pointer; }
+.mix-close:hover { background: #25323c; color: #fff; }
+.mix-rows { display: grid; gap: 7px; }
+.mix-row { display: grid; grid-template-columns: 118px minmax(0, 1fr); gap: 10px; align-items: center; padding: 8px 10px; border-radius: 14px; background: rgba(255,255,255,.035); border: 1px solid #2d3942; }
+.mix-row-label { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.mix-step { width: 25px; height: 25px; flex: 0 0 25px; display: grid; place-items: center; border-radius: 8px; background: #252f37; color: #b9c6cd; font: 700 9px/1 "Cascadia Mono", Consolas, monospace; }
+.mix-row-label strong { display: block; font-size: 12.5px; line-height: 1.2; font-weight: 650; color: #fff; white-space: nowrap; }
+.mix-row-label small { display: block; color: #8f9da7; font-size: 9.5px; line-height: 1.3; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mix-choices { display: grid; grid-template-columns: repeat(9, minmax(0,1fr)); gap: 4px; }
+.mix-choice { position: relative; display: block; min-width: 0; cursor: pointer; }
+.mix-choice input { position: absolute; opacity: 0; width: 1px; height: 1px; pointer-events: none; }
+.mix-choice-ui { display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 5px 2px 4px; border-radius: 9px; border: 1px solid #34414b; background: rgba(8,13,18,.46); color: #aebbc3; min-height: 44px; }
+.mix-choice-letter { width: 20px; height: 20px; display: grid; place-items: center; border-radius: 6px; border: 1px solid color-mix(in srgb, var(--opt-accent) 42%, transparent); color: var(--opt-accent); font: 800 9.5px/1 "Cascadia Mono", Consolas, monospace; }
+.mix-choice-name { font-size: 8.5px; line-height: 1.1; font-weight: 600; white-space: nowrap; }
+.mix-choice-check { position: absolute; top: 2px; right: 2px; width: 11px; height: 11px; display: none; place-items: center; border-radius: 3px; background: var(--opt-accent); color: #11191d; font: 800 7px/1 "Segoe UI", sans-serif; }
+.mix-choice input:checked + .mix-choice-ui { border-color: var(--opt-accent); background: color-mix(in srgb, var(--opt-accent) 15%, #0d151a); color: #fff; box-shadow: 0 0 0 1px color-mix(in srgb, var(--opt-accent) 20%, transparent); }
+.mix-choice input:checked + .mix-choice-ui .mix-choice-letter { background: var(--opt-accent); color: #10181c; }
+.mix-choice input:checked + .mix-choice-ui .mix-choice-check { display: grid; }
+.mix-choice input:checked + .mix-choice-ui .mix-choice-check::after { content: "✓"; }
+.mix-choice:hover .mix-choice-ui { border-color: #566774; background: rgba(255,255,255,.055); }
+.mix-choice input:focus-visible + .mix-choice-ui { outline: 2px solid #f6f2e7; outline-offset: 2px; }
+.mix-dialog-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; margin-top: 13px; padding-top: 12px; border-top: 1px solid #2c3740; }
+.mix-presets { display: flex; flex-wrap: wrap; gap: 5px; }
+.mix-presets button { border: 1px solid #3a4955; background: transparent; color: #aebbc3; border-radius: 999px; padding: 6px 10px; font-size: 10px; line-height: 1.1; cursor: pointer; }
+.mix-presets button:hover { background: #25323c; color: #fff; }
+.mix-status { margin-left: auto; color: #a5b1b9; font-size: 11px; white-space: nowrap; }
+.mix-status b { color: #ffd447; font-weight: 700; }
+.mix-dialog-actions { display: flex; gap: 7px; align-items: center; margin-left: auto; }
+.mix-exit { border: 1px solid #45525c; background: transparent; color: #c4d0d7; border-radius: 10px; padding: 9px 12px; font-size: 11px; font-weight: 600; cursor: pointer; }
+.mix-exit[hidden] { display: none; }
+.mix-apply { border: 1px solid #ffe29a; background: linear-gradient(145deg,#ffd447,#ffbd65); color: #21180a; border-radius: 10px; padding: 9px 15px; font-size: 12px; font-weight: 750; cursor: pointer; }
+.mix-apply:hover:not(:disabled) { filter: brightness(1.06); }
+.mix-apply:disabled { opacity: .42; cursor: not-allowed; }
+@media (max-width: 720px) {
+  .review-tabs-wrap { flex-wrap: nowrap; }
+  .mix-toggle, .compare-toggle { min-height: 48px; padding: 5px 8px; }
+  .mix-toggle small, .compare-toggle small { display: none; }
+  .mix-dialog { padding: 16px; border-radius: 20px; }
+  .mix-dialog h2 { font-size: 23px; }
+  .mix-row { grid-template-columns: 1fr; gap: 6px; padding: 8px; }
+  .mix-row-label { gap: 6px; }
+  .mix-choices { grid-template-columns: repeat(5, minmax(0,1fr)); gap: 4px; }
+  .mix-status { margin-left: 0; flex: 1 1 100%; }
+  .mix-dialog-actions { margin-left: auto; }
+}
   </style>
 </head>
 <body>
@@ -1414,12 +1488,21 @@ button:focus-visible { outline: 2px solid #f6f2e7; outline-offset: 3px; }
         <button type="button" class="review-tab" id="tab-h" role="tab" aria-selected="false" aria-controls="concept-h" data-design="h" tabindex="-1" style="--tab-accent:#ffd447"><span class="tab-letter">H</span><span><strong>Brick Pop</strong><small>Neo-brutalist pop</small></span></button>
         <button type="button" class="review-tab" id="tab-i" role="tab" aria-selected="false" aria-controls="concept-i" data-design="i" tabindex="-1" style="--tab-accent:#ffb9a5"><span class="tab-letter">I</span><span><strong>Soft Clay</strong><small>Pastel tactility</small></span></button>
       </div>
+      <button type="button" class="mix-toggle" id="mix-toggle" aria-pressed="false" aria-haspopup="dialog" aria-controls="mix-dialog"><span class="mix-icon" aria-hidden="true">✦</span><span><strong>My Mix</strong><small>Customize every screen</small></span></button>
       <button type="button" class="compare-toggle" id="compare-toggle" aria-pressed="false" aria-haspopup="dialog" aria-expanded="false" aria-controls="compare-menu"><span class="compare-icon" aria-hidden="true"><i></i><i></i><i></i></span><span><strong>Compare designs</strong><small>Pick any designs</small></span></button>
       <div class="compare-menu" id="compare-menu" role="dialog" aria-modal="false" aria-labelledby="compare-menu-title" hidden>
         <div class="compare-menu-head"><div><strong id="compare-menu-title">Build your comparison</strong><small>Pick any two or more directions.</small></div><button type="button" class="compare-close" id="compare-close" aria-label="Close comparison chooser">×</button></div>
         <div class="compare-options" id="compare-options" role="group" aria-label="Designs to compare"></div>
         <div class="compare-presets" aria-label="Quick selections"><button type="button" data-compare-preset="original">Original three</button><button type="button" data-compare-preset="new">New six</button><button type="button" data-compare-preset="all">All nine</button><button type="button" data-compare-preset="clear">Clear</button></div>
         <div class="compare-menu-foot"><button type="button" class="compare-exit" id="compare-exit" hidden>Exit compare</button><button type="button" class="compare-apply" id="compare-apply" disabled>Pick at least 2</button></div>
+      </div>
+      <div class="mix-dialog-backdrop" id="mix-dialog" hidden>
+        <div class="mix-dialog" role="dialog" aria-modal="true" aria-labelledby="mix-dialog-title">
+          <div class="mix-dialog-head"><div><span class="mix-dialog-kicker">My Mix · 7 screens × 9 directions</span><h2 id="mix-dialog-title">Build your own RootMyPoco.</h2></div><button type="button" class="mix-close" id="mix-close" aria-label="Close My Mix builder">×</button></div>
+          <p class="mix-dialog-intro">Tick one design for each screen. Every checkbox is a real screen from that direction—mix all seven however you like. Your choices become a working hybrid preview and a shareable link.</p>
+          <div class="mix-rows" id="mix-rows"></div>
+          <div class="mix-dialog-foot"><div class="mix-presets" aria-label="Mix presets"><button type="button" data-mix-preset="example">Example mix</button><button type="button" data-mix-preset="aurora">All Aurora</button><button type="button" data-mix-preset="random">Surprise me</button><button type="button" data-mix-preset="clear">Clear</button></div><span class="mix-status" id="mix-status"></span><div class="mix-dialog-actions"><button type="button" class="mix-exit" id="mix-exit" hidden>Exit My Mix</button><button type="button" class="mix-apply" id="mix-apply" disabled>Open my mix</button></div></div>
+        </div>
       </div>
     </div>
   </header>
@@ -1437,6 +1520,7 @@ button:focus-visible { outline: 2px solid #f6f2e7; outline-offset: 3px; }
     <div class="screen-step"><button type="button" data-step="-1" aria-label="Previous preview screen">←</button><output class="screen-position" aria-live="polite">01 / 07</output><button type="button" data-step="1" aria-label="Next preview screen">→</button></div>
   </nav>
   <main class="review-stage" id="main">
+    <div class="mix-banner" id="mix-banner" hidden><div class="mix-banner-copy"><span>MY MIX · YOUR HYBRID</span><strong id="mix-banner-title"></strong><small id="mix-banner-sub"></small></div><button type="button" id="mix-edit">Edit mix</button></div>
 <section class="concept-pane is-active" id="concept-a" data-concept="a" role="tabpanel" aria-labelledby="tab-a">
         <div class="compare-caption"><strong>A · Aurora Command</strong><span>Dense instrument console</span></div>
         <div class="focus-layout">
@@ -2665,6 +2749,9 @@ button:focus-visible { outline: 2px solid #f6f2e7; outline-offset: 3px; }
     f: { integrity: "checks", recovery: "history" }, g: {},
     h: { integrity: "checks", recovery: "history" }, i: { integrity: "checks", recovery: "history" },
   };
+  const SCREEN_META = { home: ["Home", "01"], live: ["Live Root", "02"], checks: ["Checks", "03"], integrity: ["Integrity", "04"], history: ["History", "05"], settings: ["Settings", "06"], recovery: ["Recovery", "07"] };
+  const SHORT_NAMES = { a: "Aurora", b: "Neon", c: "Calm", d: "Bloom", e: "Glass", f: "Fluent", g: "Glyph", h: "Brick", i: "Clay" };
+  const DEFAULT_MIX = { home: "d", live: "e", checks: "f", integrity: "g", history: "h", settings: "i", recovery: "c" };
   const root = document.documentElement;
   const stageEl = document.querySelector(".review-stage");
   const tabs = Array.from(document.querySelectorAll(".review-tab"));
@@ -2677,7 +2764,18 @@ button:focus-visible { outline: 2px solid #f6f2e7; outline-offset: 3px; }
   const compareApply = document.getElementById("compare-apply");
   const compareExit = document.getElementById("compare-exit");
   const compareClose = document.getElementById("compare-close");
-  const state = { design: "a", screen: "home", compare: false, compareKeys: [] };
+  const mixToggle = document.getElementById("mix-toggle");
+  const mixDialog = document.getElementById("mix-dialog");
+  const mixRows = document.getElementById("mix-rows");
+  const mixApply = document.getElementById("mix-apply");
+  const mixExit = document.getElementById("mix-exit");
+  const mixClose = document.getElementById("mix-close");
+  const mixStatus = document.getElementById("mix-status");
+  const mixBanner = document.getElementById("mix-banner");
+  const mixBannerTitle = document.getElementById("mix-banner-title");
+  const mixBannerSub = document.getElementById("mix-banner-sub");
+  const mixEdit = document.getElementById("mix-edit");
+  const state = { design: "a", screen: "home", compare: false, compareKeys: [], mixMode: false, mix: { ...DEFAULT_MIX } };
 
   /* Build the chooser from the A–I tabs so labels and colours stay in sync. */
   tabs.forEach((tab) => {
@@ -2697,6 +2795,73 @@ button:focus-visible { outline: 2px solid #f6f2e7; outline-offset: 3px; }
     compareOptions.append(label);
   });
   const compareInputs = Array.from(compareOptions.querySelectorAll("input[data-compare-key]"));
+
+  /* Build the My Mix matrix: one row per screen, one checkbox per design. */
+  SCREENS.forEach((screen) => {
+    const row = document.createElement("div");
+    row.className = "mix-row";
+    row.dataset.mixRow = screen;
+    const label = document.createElement("div");
+    label.className = "mix-row-label";
+    label.innerHTML = `<span class="mix-step">${SCREEN_META[screen][1]}</span><span><strong>${SCREEN_META[screen][0]}</strong><small data-mix-picked>Choose a direction</small></span>`;
+    const choices = document.createElement("div");
+    choices.className = "mix-choices";
+    DESIGNS.forEach((key) => {
+      const choice = document.createElement("label");
+      choice.className = "mix-choice";
+      choice.style.setProperty("--opt-accent", ACCENTS[key]);
+      const input = document.createElement("input");
+      input.type = "checkbox";
+      input.dataset.mixScreen = screen;
+      input.value = key;
+      input.setAttribute("aria-label", `${SCREEN_META[screen][0]} from ${tabs.find((t) => t.dataset.design === key).querySelector("strong").textContent}`);
+      const ui = document.createElement("span");
+      ui.className = "mix-choice-ui";
+      ui.innerHTML = `<span class="mix-choice-letter">${key.toUpperCase()}</span><span class="mix-choice-name">${SHORT_NAMES[key]}</span><span class="mix-choice-check" aria-hidden="true"></span>`;
+      choice.append(input, ui);
+      choices.append(choice);
+    });
+    row.append(label, choices);
+    mixRows.append(row);
+  });
+  const mixInputs = Array.from(mixRows.querySelectorAll("input[data-mix-screen]"));
+
+  function mixChecked() {
+    const picked = {};
+    SCREENS.forEach((screen) => {
+      const input = mixInputs.find((candidate) => candidate.dataset.mixScreen === screen && candidate.checked);
+      if (input) picked[screen] = input.value;
+    });
+    return picked;
+  }
+
+  function updateMixControls() {
+    const picked = mixChecked();
+    const count = Object.keys(picked).length;
+    mixApply.disabled = count !== SCREENS.length;
+    mixApply.textContent = count === SCREENS.length ? (state.mixMode ? "Update my mix" : "Open my mix") : `${count} of 7 chosen`;
+    mixExit.hidden = !state.mixMode;
+    mixStatus.innerHTML = count === SCREENS.length ? `<b>7 / 7</b> screens ready` : `<b>${count} / 7</b> chosen — one per screen`;
+    SCREENS.forEach((screen) => {
+      const small = mixRows.querySelector(`[data-mix-row="${screen}"] [data-mix-picked]`);
+      if (small) small.textContent = picked[screen] ? `${SHORT_NAMES[picked[screen]]} · ${tabs.find((t) => t.dataset.design === picked[screen]).querySelector("strong").textContent}` : "Needs a choice";
+    });
+  }
+
+  function syncMixFromState() {
+    mixInputs.forEach((input) => { input.checked = state.mix[input.dataset.mixScreen] === input.value; });
+    updateMixControls();
+  }
+
+  function setMixDialog(open) {
+    mixDialog.hidden = !open;
+    mixToggle.setAttribute("aria-expanded", open ? "true" : "false");
+    if (open) {
+      syncMixFromState();
+      const first = mixInputs.find((input) => input.checked) || mixInputs[0];
+      first?.focus({ preventScroll: true });
+    }
+  }
 
   function checkedKeys() {
     return DESIGNS.filter((key) => compareInputs.some((input) => input.value === key && input.checked));
@@ -2728,6 +2893,19 @@ button:focus-visible { outline: 2px solid #f6f2e7; outline-offset: 3px; }
     const raw = decodeURIComponent((window.location.hash || "").replace(/^#/, "")).trim().toLowerCase();
     if (!raw) return;
     const parts = raw.split("/").filter(Boolean);
+    if (parts[0] === "mix") {
+      state.mixMode = true;
+      state.compare = false;
+      if (parts[1]) {
+        const keys = parts[1].split(",");
+        if (keys.length === SCREENS.length && keys.every((key) => DESIGNS.includes(key))) {
+          SCREENS.forEach((screen, index) => { state.mix[screen] = keys[index]; });
+        }
+      }
+      if (parts[2] && SCREENS.includes(parts[2])) state.screen = parts[2];
+      return;
+    }
+    state.mixMode = false;
     if (parts[0] === "compare") {
       state.compare = true;
       let screenIndex = 1;
@@ -2746,6 +2924,7 @@ button:focus-visible { outline: 2px solid #f6f2e7; outline-offset: 3px; }
   }
 
   function hashForState() {
+    if (state.mixMode) return `#mix/${SCREENS.map((screen) => state.mix[screen]).join(",")}/${state.screen}`;
     return state.compare ? `#compare/${state.compareKeys.join(",")}/${state.screen}` : `#${state.design}/${state.screen}`;
   }
 
@@ -2763,12 +2942,14 @@ button:focus-visible { outline: 2px solid #f6f2e7; outline-offset: 3px; }
   }
 
   function apply() {
-    root.style.setProperty("--active-accent", state.compare ? "#ece5d5" : ACCENTS[state.design]);
+    const mixSource = state.mix[state.screen];
+    root.style.setProperty("--active-accent", state.compare ? "#ece5d5" : state.mixMode ? ACCENTS[mixSource] : ACCENTS[state.design]);
     document.body?.classList.toggle("is-comparing", state.compare);
     stageEl.classList.toggle("is-compare", state.compare);
+    stageEl.classList.toggle("is-mix", state.mixMode);
 
     tabs.forEach((tab) => {
-      const active = !state.compare && tab.dataset.design === state.design;
+      const active = !state.compare && !state.mixMode && tab.dataset.design === state.design;
       const picked = state.compare && state.compareKeys.includes(tab.dataset.design);
       tab.classList.toggle("is-active", active);
       tab.classList.toggle("is-compare-picked", picked);
@@ -2777,14 +2958,23 @@ button:focus-visible { outline: 2px solid #f6f2e7; outline-offset: 3px; }
     });
 
     panes.forEach((pane) => {
-      const visible = state.compare ? state.compareKeys.includes(pane.dataset.concept) : pane.dataset.concept === state.design;
-      pane.classList.toggle("is-active", !state.compare && pane.dataset.concept === state.design);
+      const visible = state.compare ? state.compareKeys.includes(pane.dataset.concept) : state.mixMode ? pane.dataset.concept === mixSource : pane.dataset.concept === state.design;
+      pane.classList.toggle("is-active", state.mixMode ? pane.dataset.concept === mixSource : !state.compare && pane.dataset.concept === state.design);
       pane.hidden = !visible;
     });
 
     compareToggle.setAttribute("aria-pressed", state.compare ? "true" : "false");
     compareToggle.querySelector("strong").textContent = state.compare ? `Comparing ${state.compareKeys.length}` : "Compare designs";
     compareToggle.querySelector("small").textContent = state.compare ? "Edit selection" : "Pick any designs";
+    mixToggle.setAttribute("aria-pressed", state.mixMode ? "true" : "false");
+    mixToggle.querySelector("strong").textContent = state.mixMode ? "My Mix active" : "My Mix";
+    mixToggle.querySelector("small").textContent = state.mixMode ? "Edit 7-screen mix" : "Customize every screen";
+    mixBanner.hidden = !state.mixMode;
+    if (state.mixMode) {
+      const sourceName = tabs.find((tab) => tab.dataset.design === mixSource).querySelector("strong").textContent;
+      mixBannerTitle.textContent = `${SCREEN_META[state.screen][0]} from ${sourceName}`;
+      mixBannerSub.textContent = `Your hybrid preview · screen ${SCREEN_META[state.screen][1]} of 07 · ${Object.values(state.mix).length} screens assigned`;
+    }
 
     screenButtons.forEach((btn) => {
       const active = btn.dataset.screen === state.screen;
@@ -2842,7 +3032,9 @@ button:focus-visible { outline: 2px solid #f6f2e7; outline-offset: 3px; }
     if (!DESIGNS.includes(design)) return;
     state.design = design;
     state.compare = false;
+    state.mixMode = false;
     setCompareMenu(false);
+    setMixDialog(false);
     apply();
   }
 
@@ -2888,12 +3080,59 @@ button:focus-visible { outline: 2px solid #f6f2e7; outline-offset: 3px; }
     if (keys.length < 2) return;
     state.compareKeys = keys;
     state.compare = true;
+    state.mixMode = false;
     setCompareMenu(false);
+    setMixDialog(false);
     apply();
   });
   compareExit.addEventListener("click", () => {
     state.compare = false;
     setCompareMenu(false);
+    apply();
+  });
+
+  mixToggle.addEventListener("click", (event) => {
+    event.stopPropagation();
+    setCompareMenu(false);
+    setMixDialog(mixDialog.hidden);
+  });
+  mixEdit.addEventListener("click", () => setMixDialog(true));
+  mixClose.addEventListener("click", () => setMixDialog(false));
+  mixInputs.forEach((input) => {
+    input.addEventListener("change", () => {
+      if (input.checked) {
+        mixInputs.forEach((other) => {
+          if (other !== input && other.dataset.mixScreen === input.dataset.mixScreen) other.checked = false;
+        });
+      }
+      updateMixControls();
+    });
+  });
+  mixDialog.querySelectorAll("[data-mix-preset]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const preset = btn.dataset.mixPreset;
+      let keys;
+      if (preset === "clear") keys = {};
+      else if (preset === "aurora") keys = Object.fromEntries(SCREENS.map((screen) => [screen, "a"]));
+      else if (preset === "random") keys = Object.fromEntries(SCREENS.map((screen) => [screen, DESIGNS[Math.floor(Math.random() * DESIGNS.length)]]));
+      else keys = { ...DEFAULT_MIX };
+      mixInputs.forEach((input) => { input.checked = keys[input.dataset.mixScreen] === input.value; });
+      updateMixControls();
+    });
+  });
+  mixApply.addEventListener("click", () => {
+    const picked = mixChecked();
+    if (Object.keys(picked).length !== SCREENS.length) return;
+    state.mix = picked;
+    state.mixMode = true;
+    state.compare = false;
+    setCompareMenu(false);
+    setMixDialog(false);
+    apply();
+  });
+  mixExit.addEventListener("click", () => {
+    state.mixMode = false;
+    setMixDialog(false);
     apply();
   });
 
@@ -2907,6 +3146,7 @@ button:focus-visible { outline: 2px solid #f6f2e7; outline-offset: 3px; }
 
   document.addEventListener("click", (event) => {
     if (!event.target.closest("#compare-menu") && !event.target.closest("#compare-toggle")) setCompareMenu(false);
+    if (event.target === mixDialog) setMixDialog(false);
     const toggle = event.target.closest("[data-menu-toggle]");
     if (toggle) {
       const app = toggle.closest(".c-app");
@@ -2926,6 +3166,7 @@ button:focus-visible { outline: 2px solid #f6f2e7; outline-offset: 3px; }
   document.addEventListener("keydown", (event) => {
     if (event.key !== "Escape") return;
     setCompareMenu(false);
+    setMixDialog(false);
     document.querySelectorAll(".c-app.menu-open").forEach((app) => setMenu(app, false));
   });
 
@@ -2936,6 +3177,7 @@ button:focus-visible { outline: 2px solid #f6f2e7; outline-offset: 3px; }
 
   readHash();
   syncMenuFromState();
+  setMixDialog(false);
   apply();
 })();
   </script>
