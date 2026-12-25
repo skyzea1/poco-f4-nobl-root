@@ -61,10 +61,10 @@ for (const design of designs) {
     );
 
     const activePanes = await page.locator(".concept-pane:visible").count();
-    const visibleArticles = page.locator(`#concept-${design.key} .app > article[data-screen]:visible`);
+    const visibleArticles = page.locator(`#concept-${design.key} .app article[data-screen]:visible`);
     const visibleCount = await visibleArticles.count();
     const visibleScreen = visibleCount === 1 ? await visibleArticles.getAttribute("data-screen") : null;
-    const article = page.locator(`#concept-${design.key} .app > article[data-screen="${screen}"]`);
+    const article = page.locator(`#concept-${design.key} .app article[data-screen="${screen}"]`);
 
     const metrics = await article.evaluate((el) => {
       const appRect = el.closest(".app").getBoundingClientRect();
@@ -203,7 +203,7 @@ for (const design of designs) {
   await mobile.goto(`${pageUrl}#${design.key}/home`, { waitUntil: "load" });
   await mobile.waitForSelector(`#concept-${design.key}.is-active`);
   const size = await mobile.evaluate(() => ({ innerWidth: window.innerWidth, docScrollWidth: document.documentElement.scrollWidth, bodyScrollWidth: document.body.scrollWidth }));
-  const appMetrics = await mobile.locator(`#concept-${design.key} .app > article[data-screen="home"]`).evaluate((el) => ({ scrollHeight: el.scrollHeight, clientHeight: el.clientHeight, scrollWidth: el.scrollWidth, clientWidth: el.clientWidth }));
+  const appMetrics = await mobile.locator(`#concept-${design.key} .app article[data-screen="home"]`).evaluate((el) => ({ scrollHeight: el.scrollHeight, clientHeight: el.clientHeight, scrollWidth: el.scrollWidth, clientWidth: el.clientWidth }));
   const pass = size.docScrollWidth <= size.innerWidth + 1 && size.bodyScrollWidth <= size.innerWidth + 1 && appMetrics.scrollWidth <= appMetrics.clientWidth + 1 && appMetrics.scrollHeight <= appMetrics.clientHeight + 1;
   report.mobile[`${design.key}/home`] = { pass, ...size, ...appMetrics, screenshot: `screens/mobile-${design.key}-home.png` };
   await mobile.screenshot({ path: path.join(screenshots, `mobile-${design.key}-home.png`) });
