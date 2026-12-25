@@ -127,6 +127,11 @@ development timeline. This project does not yet publish numbered releases.
   cyan secondary, amber warnings, red errors, distinct dark cards and log panel;
   visible version and payload label. Signed release published and verified
   app-driven end-to-end (`Root session verified`) with clean gid repair/cleanup.
+- Added roadmap Phase 5 for live root logs, independent offline root/tamper checks,
+  optional hardware Key Attestation and server-assisted Play Integrity verdicts.
+- Reviewed cited open-source projects and produced three dark design mockups
+  (Aurora Command, Neon Pulse, Obsidian Calm). No app implementation changes were
+  made; awaiting user design approval.
 
 ## 2026-12-22 — Research pivot and payload/oracle fix
 

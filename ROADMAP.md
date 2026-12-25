@@ -248,7 +248,44 @@ optional history/reboot-button polish and native trigger reliability statistics 
 
 ---
 
-## Phase 5 — Optional integrations 🔜 Later, not required for first app
+## Phase 5 — Live logs, integrity checks, and design refresh 🎨 Design approval required
+
+### 5.1 Live root logs in the app
+
+- [ ] Stream durable native markers into the UI while `auto` is running
+- [ ] Show phase timeline: preflight → leak → stage 1 → stage 3 → repair → ready
+- [ ] Keep full run log available after completion or failure
+- [ ] Validate low-frequency Shizuku log polling does not reduce trigger reliability
+
+### 5.2 Independent root/tamper checker
+
+- [ ] Offline uid/euid, SELinux context and enforce checks
+- [ ] `su` paths, common root-manager properties/artifacts, mounts and verified-boot signals
+- [ ] Clearly distinguish persistent root artifacts from our temporary memory-only session
+- [ ] No network permission needed for offline checks
+- [ ] Cite RootBeer/FOSS Root Checker/native detector references and respect licenses
+
+### 5.3 Play Integrity and hardware attestation
+
+- [ ] Offline hardware Key Attestation summary (bootloader, verified boot, TEE/StrongBox)
+- [ ] Optional server-assisted Play Integrity client with configurable trusted backend
+- [ ] Keep Google service-account credentials only on backend, never in APK
+- [ ] Display `Not configured / server required` until Play Console/Cloud setup exists
+- [ ] Report only actual server-returned BASIC/DEVICE/STRONG verdicts
+
+### 5.4 Visual redesign
+
+- [x] Produce multiple dark-theme design proposals for user review
+- [ ] User selects Design A, B, C, or combination
+- [ ] Implement chosen design without regressing verified root flow
+- [ ] Build persistently signed prerelease and validate on phone
+
+Design proposals and research: `docs/APP-DESIGN-PROPOSALS.md` and
+`docs/INTEGRITY-CHECKER-RESEARCH.md`.
+
+---
+
+## Phase 6 — Optional integrations 🔜 Later, not required for first app
 
 ### KernelSU / SukiSU late-load
 
