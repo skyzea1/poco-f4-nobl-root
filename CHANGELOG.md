@@ -159,6 +159,13 @@ development timeline. This project does not yet publish numbered releases.
   navigation; A–I tabs and Compare all nine synchronize the same screen.
   Modular sources are assembled and browser-tested only on GitHub Actions, which
   commits the built self-contained HTML back after QA passes.
+- **Custom comparison + GitHub Pages:** Compare now opens a chooser with per-design
+  checkboxes; nothing is auto-selected. Users pick two or more directions, apply,
+  edit the subset, use presets (Original three / New six / All nine / Clear) or
+  exit; picked tabs show checks and hashes encode the subset. Enabled and deployed
+  the built review to <https://skyzea1.github.io/poco-f4-nobl-root/> through
+  GitHub Actions Pages. Final remote run `51736225308` passed 63/63 screens, all
+  interactions, mobile checks and zero browser errors.
 
 ## 2026-12-22 — Research pivot and payload/oracle fix
 

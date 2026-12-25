@@ -13,6 +13,9 @@ proposals. The installed signed app remains the dark `v0.2.0-alpha.4` controller
 
 **[Launch the RootMyPoco three-direction design review](designs/html/index.html)**
 
+**Hosted website:** <https://skyzea1.github.io/poco-f4-nobl-root/> — deployed by
+GitHub Actions from the built self-contained page.
+
 The deliverable is a single self-contained HTML file. It needs no server, build,
 package install, or network connection; the CSS, markup, and JavaScript are inline.
 
@@ -24,8 +27,13 @@ package install, or network connection; the CSS, markup, and JavaScript are inli
   work on the nine-tab list.
 - **Preview screen rail** selects any of the seven screens. Previous/next buttons
   step through them in order.
-- **Compare all nine** shows the currently selected screen across all concepts in
-  a horizontally scrollable row. Changing the preview screen keeps all nine in sync.
+- **Compare designs** opens a chooser with a checkbox for each of A–I. Nothing is
+  selected automatically; tick any two or more directions and choose
+  **Compare N selected**. Presets include Original three, New six, All nine and
+  Clear. While comparing, reopen the chooser to edit the selection or Exit compare.
+  Selected tabs show a check mark, and changing the preview screen keeps the chosen
+  subset in sync. Shareable links encode the subset, e.g.
+  `#compare/a,d,i/integrity`.
 - Each prototype has its **own working in-app navigation**: Aurora's vertical
   command rail, Neon's floating bottom dock, and Calm's chapter-list overlay.
 - Shareable hashes include `#a/home`, `#b/live`, `#c/recovery`, and
