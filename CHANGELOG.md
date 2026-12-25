@@ -139,6 +139,18 @@ development timeline. This project does not yet publish numbered releases.
   `docs/designs/RootMyPoco-Full-App-Design-Proposals.pdf`. Corrected illustrative
   Play Integrity pass badges to `NOT CONFIGURED` / `NOT CHECKED`. Still mockups
   only; no app implementation changes pending design selection.
+- **Superseding redesign:** the three directions reused one composition and were
+  rebuilt from scratch as distinct interactive HTML prototypes. Aurora Command is
+  a dense monospace instrument console with a vertical command rail; Neon Pulse is
+  an oversized condensed neon cockpit with a radial gauge and floating dock;
+  Obsidian Calm is an ivory editorial serif direction with airy spacing and a
+  chapter menu. Each contains seven working linked screens. Added a self-contained
+  review page with A/B/C tabs, a seven-screen rail, keyboard navigation and
+  side-by-side Compare all three mode. Guided by Penpot's documented Flex/Grid,
+  token-level and prototyping practices; prepared 104 Penpot-importable DTCG-style
+  tokens. Final Playwright verification on GitHub Actions run `51727779061`
+  passed 21/21 screens, all interactions, mobile smoke checks and zero browser
+  errors. No Android app code changed.
 
 ## 2026-12-22 — Research pivot and payload/oracle fix
 

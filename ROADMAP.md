@@ -277,13 +277,17 @@ optional history/reboot-button polish and native trigger reliability statistics 
 
 - [x] Produce multiple dark-theme design proposals for user review
 - [x] Expand all three concepts into a complete annotated seven-screen book in a single PDF
+- [x] Redesign beyond colour: three distinct layout/type/spacing systems as interactive HTML with tabs and compare mode
+- [x] Prepare Penpot-guided design tokens and verify all 21 screens on a remote GitHub Actions runner
 - [ ] User selects Design A, B, C, or combination
 - [ ] Implement chosen design without regressing verified root flow
 - [ ] Build persistently signed prerelease and validate on phone
 
 Design proposals and research: `docs/APP-DESIGN-PROPOSALS.md` and
-`docs/INTEGRITY-CHECKER-RESEARCH.md`. Full page-by-page mockup book:
-`docs/designs/RootMyPoco-Full-App-Design-Proposals.pdf` (24 pages).
+`docs/INTEGRITY-CHECKER-RESEARCH.md`. Current interactive review:
+`docs/designs/html/index.html` with Penpot-importable tokens in
+`docs/designs/html/penpot-tokens.json`. The earlier raster
+`docs/designs/RootMyPoco-Full-App-Design-Proposals.pdf` is superseded history.
 
 ---
 

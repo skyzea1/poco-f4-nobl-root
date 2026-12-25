@@ -1,110 +1,208 @@
 # RootMyPoco app design proposals
 
-These are **design mockups with simulated values**, not implemented features or
-actual device results. No app code was changed for these proposals. The current
-verified production UI remains the dark `v0.2.0-alpha.4` controller.
+> **Current proposal:** three genuinely different app directions, built as an
+> interactive HTML review. The earlier 24-page PDF and raster PNGs were superseded
+> because all three concepts reused one composition with different colours. They
+> remain in the repository only as a historical record.
 
-## Complete page-by-page mockup book
+These are **interactive design prototypes with simulated values**, not implemented
+features or actual device results. No Android app code was changed for these
+proposals. The installed signed app remains the dark `v0.2.0-alpha.4` controller.
 
-**[Open the complete RootMyPoco design proposal PDF](designs/RootMyPoco-Full-App-Design-Proposals.pdf)**
-— 24 pages, one file, containing all three concepts and every proposed screen.
+## Open the interactive HTML review
 
-- **Pages 1–2:** cover and shared information architecture with truthfulness rules.
-- **Pages 3–23:** 21 annotated phone screens — seven screens for each of Design A,
-  Design B, and Design C. Every screen has its own full-size mockup plus its
-  purpose, screen details, and behaviour/states annotations.
-- **Page 24:** decision guide comparing the three directions and their trade-offs.
-- **Individual phone PNGs:** `designs/full/A`, `designs/full/B`, and
-  `designs/full/C` each contain the seven 540×1200 source screens.
-- **PDF SHA-256:**
-  `b6854a7464f6382eb36e627317649fa552f6344989264873e43bdffa85a93e6f`.
+**[Launch the RootMyPoco three-direction design review](designs/html/index.html)**
 
-### Where each screen appears in the PDF
+The deliverable is a single self-contained HTML file. It needs no server, build,
+package install, or network connection; the CSS, markup, and JavaScript are inline.
 
-| Proposed screen | Design A · Aurora Command | Design B · Neon Pulse | Design C · Obsidian Calm |
-|---|---:|---:|---:|
-| Home / Overview | 3 | 4 | 5 |
-| Live Root Session | 6 | 7 | 8 |
-| Root & Tamper Checks | 9 | 10 | 11 |
-| Integrity & Attestation | 12 | 13 | 14 |
-| Logs & History | 15 | 16 | 17 |
-| Settings & About | 18 | 19 | 20 |
-| Session Interrupted / Recovery | 21 | 22 | 23 |
+### How to compare
 
-### Truthfulness rules carried into every concept
+- **A / B / C tabs** at the top switch between Aurora Command, Neon Pulse, and
+  Obsidian Calm. Arrow keys, Home, and End work on the tab list.
+- **Preview screen rail** selects any of the seven screens. Previous/next buttons
+  step through them in order.
+- **Compare all three** shows the currently selected screen in all three concepts
+  side by side. Changing the preview screen keeps the comparison in sync.
+- Each prototype has its **own working in-app navigation**: Aurora's vertical
+  command rail, Neon's floating bottom dock, and Calm's chapter-list overlay.
+- Shareable hashes include `#a/home`, `#b/live`, `#c/recovery`, and
+  `#compare/checks`.
 
-- The root checker separates **evidence from our temporary in-memory session**
-  (uid/euid, repaired gid, capabilities, SELinux, cleanup markers) from a
-  **persistent artifact scan** (`su`, root-manager traces, mounts, verified boot).
-  A clean artifact scan does not mean the temporary root session is inactive.
-- All Play Integrity rows show **`NOT CONFIGURED` / `NOT CHECKED`** in the mockups.
-  Earlier illustrative pass badges were removed. A verdict is shown only after a
-  trusted server configured for this app returns a real decoded result.
-- Mock values such as `TEE verified`, `7 / 7 checks`, timestamps, durations, and
-  stored history entries illustrate proposed UI states. They are **not** claims
-  that these checks or features are implemented in the installed app.
+### Direction summary — different beyond colour
 
-## Shared feature layout represented in the mockups
+| Direction | Layout and navigation | Typography | Spacing and shape |
+|---|---|---|---|
+| **A · Aurora Command** | Persistent 48px vertical command rail; instrument modules; dense data tables; terminal-first logs; session tail on overview. | Cascadia/Consolas monospace for nearly all UI and data; Bahnschrift condensed uppercase titles. | Dense 8–14px rhythm, 1px outlines, square 2–4px corners, rectangular commands and block toggles. |
+| **B · Neon Pulse** | Centred conic-gradient radial gauge; floating capsule dock; rounded bento scanner bays; oversized live-stage hero; luminous archive bands. | Oversized Bahnschrift 800 caps up to 96px; Segoe UI for supporting copy; mono only inside telemetry feeds. | Dramatic gaps up to 28px, 21–44px radii, thick coloured borders, glows, pill buttons and switches. |
+| **C · Obsidian Calm** | Editorial masthead and chapter-menu overlay; serif headlines; hairline lists; two-column diagnostic spread; sage-paper field notebook instead of a terminal. | Georgia regular and italic from 21–57px; Segoe UI humanist sans for reading; monospace only for technical values. | Generous 28px margins, airy pauses, warm-grey hairlines, soft 14–19px corners, almost no shadow. |
 
-- Device identity and kernel compatibility.
-- Live root trace while `auto` runs.
-- Root/tamper checker summary.
-- Offline hardware key attestation.
-- Optional server-assisted Play Integrity verdicts.
-- Clear reboot-to-restore-stock action.
+**Light-first note for C:** Obsidian Calm is intentionally a daylight ivory editorial
+direction to explore a different mood and hierarchy. The shipped app remains dark
+by default. If C is selected, choose either its deliberate light-first identity or
+ask for the same layout translated into a warm dark theme.
 
-## Design A — Aurora Command
+### Design A — Aurora Command
 
-![Aurora Command home mockup](designs/design-a-aurora-command.png)
+- A pocket operations console for people who want telemetry up front.
+- **Overview:** active-session stamp, capability metrics, five-segment chain, device
+  telemetry, rectangular actions, and a durable session-tail terminal.
+- **Live root:** compact telemetry strip, four-stage phase track, log-dominated
+  terminal with line timestamps, and an amber safety notice.
+- **Checks:** classification block plus two ruled tables: temporary session
+  evidence and persistent artifact scan.
+- **Integrity:** two dense diagnostic modules with a grid of facts and an explicit
+  server-required Play Integrity state.
+- **History:** filter chips, three ledger rows, expanded terminal trace, copy/clear
+  command buttons.
+- **Settings:** numbered configuration modules, segmented theme control, hard
+  interlock toggles and build matrix.
+- **Recovery:** red incident alert, fault explanation, post-reboot snapshot matrix,
+  numbered commands and retry controls.
 
-- Dense operations console based on the current mint/cyan palette.
-- Hero device/root card with circular OK indicator.
-- Large terminal-style live trace with timestamps and progress bar.
-- Separate offline Root & Tamper Checker and Play Integrity cards.
-- Bottom navigation: Overview / Checks / Logs / Settings.
-- Dedicated pages add a segmented live-session view, detailed evidence rows,
-  history cards with trace excerpt, dense settings, and a calm recovery report.
+### Design B — Neon Pulse
 
-Best if you want the app to feel like a technical instrument panel and keep the
-current teal identity.
+- A kinetic cockpit that turns kernel telemetry into a bold, energetic instrument.
+- **Overview:** large circular ROOT ACTIVE gauge with orbiting status chips, neon
+  call-to-action, four glowing scanner tiles and a five-item floating dock.
+- **Live root:** outlined 96px stage numeral, oversized CREDENTIAL WRITE headline,
+  gradient progress pills, dark luminous live feed and rounded warning banner.
+- **Checks:** circular 7/7 score orb, hero classification card, six compact evidence
+  chips, magenta artifact bay and gradient re-scan pill.
+- **Integrity:** cyan TEE VERIFIED proof card with fact capsules, followed by an
+  amber NOT CONFIGURED server card with verdict pills and prerequisite inset.
+- **History:** featured gradient run card, two compact status bands, dark stream
+  card and pill actions.
+- **Settings:** appearance pills, rounded safety/control cards with gradient
+  switches, compact integrity controls and build grid.
+- **Recovery:** poster-scale gradient warning, reassuring phone-safe card with
+  status chips, colour-coded reboot playbook and two large pill actions.
 
-## Design B — Neon Pulse
+### Design C — Obsidian Calm
 
-![Neon Pulse home mockup](designs/design-b-neon-pulse.png)
+- An unhurried, magazine-like reading experience for the same sensitive operations.
+- **Overview:** oversized serif "Session verified." statement, three editorial
+  stats, hairline device list, forest pill action and underlined text links.
+- **Live root:** large serif "Credential write." with italic terracotta timer,
+  minimal dotted progress line, sage "Field notes, live" ledger and calm margin
+  warning.
+- **Checks:** serif headline and lead, then a two-column editorial spread: session
+  evidence in memory beside persistent artifacts on disk.
+- **Integrity:** "Proof, not promises." with serif hardware statement, two-column
+  facts, warm "Not configured." status, verdict list and terracotta prerequisites.
+- **History:** journal entries with italic numerals, serif outcomes, a selected
+  verified run, sage trace ledger and typographic copy/clear links.
+- **Settings:** understated preference rows with olive switches, editorial colophon
+  grid and license link.
+- **Recovery:** gentle "Not verified. Still safe." headline, sage reassurance block,
+  hairline facts, roman-numeral next steps and a forest retry pill.
 
-- High-contrast cyan, magenta and lime on near-black violet.
-- Large central ROOT ACTIVE radial gauge.
-- Five-node stage stepper: Boot → SELinux → Cred → Repair → Done.
-- Terminal stream with event rate and expandable raw log.
-- Neon scanner tiles, including Play Integrity explicitly shown as not configured.
-- Dedicated pages reuse the same visual language for diagnostics, history,
-  settings, and recovery.
+## Trusted design tool: Penpot
 
-Best if you want the most distinctive, energetic visual identity.
+We reviewed current web and GitHub evidence before continuing the redesign and
+selected **[Penpot](https://penpot.app/)** as the guiding app design tool.
 
-## Design C — Obsidian Calm
+### Why Penpot
 
-![Obsidian Calm home mockup](designs/design-c-obsidian-calm.png)
+- **Trusted and open source:** MPL-2.0, hosted and self-hostable, with a public
+  development repository at [penpot/penpot](https://github.com/penpot/penpot).
+- **Actively maintained:** checked through GitHub on **2026-12-25**; the repository
+  showed **63,749 stars**, **4,595 forks**, **285 watchers**, and was pushed the same
+  day. Latest release observed: **[2.20.0](https://github.com/penpot/penpot/releases/tag/2.20.0)**
+  published **2026-12-09**. The official docs also live in the repository.
+- **Clear documentation:** dedicated guides for design tokens, design systems,
+  flexible layouts, prototyping, plugins and self-hosting.
+- **Real design-tool scope:** unlike a component library alone, Penpot covers
+  tokens, reusable components, Flex/Grid layout, prototyping, inspect and handoff.
 
-- Charcoal cards with restrained emerald, ice-blue and warm-gold accents.
-- Large 100% verification ring and calm status hierarchy.
-- Root checker and Key Attestation as paired summary tiles.
-- Play Integrity rows explicitly shown as `NOT CHECKED`, with the backend
-  `NOT CONFIGURED` until a real server integration exists.
-- Vertical activity timeline and prominent gold reboot button.
-- Dedicated pages continue the calmer typography and spacing across live logs,
-  checks, integrity, history, settings, and recovery.
+### How Penpot guided this redesign
 
-Best if you want the most readable, premium-looking daily interface.
+1. **Flexible layouts map to production CSS.** Penpot's
+   [Flexible Layouts guide](https://help.penpot.app/user-guide/designing/flexible-layouts/)
+   says Flex Layout is built on CSS Flexbox and Grid Layout on CSS Grid, and that
+   Inspect produces usable code. These prototypes therefore use real CSS Grid and
+   Flexbox for every distinctive composition rather than drawing three skins over
+   one static grid.
+2. **Token levels separate meaning from local variants.** Penpot's
+   [developer UI guide](https://help.penpot.app/technical-guide/developer/ui/)
+   describes primary raw values, semantic theme tokens, and local component tokens.
+   Each direction here is its own scoped theme using semantic CSS custom properties;
+   component-specific variables such as `--tile-color`, `--sheet-accent`, and
+   per-design radius/accent roles keep variants local.
+3. **Design tokens are portable.** Penpot's
+   [Design Tokens documentation](https://help.penpot.app/user-guide/design-systems/design-tokens/)
+   describes W3C DTCG-style JSON import/export, with first-level keys treated as
+   token-set names for a single JSON import. We prepared
+   **[penpot-tokens.json](designs/html/penpot-tokens.json)** with three sets and
+   **104 tokens** total:
+   - Aurora Command: 31 tokens
+   - Neon Pulse: 35 tokens
+   - Obsidian Calm: 38 tokens
+
+   The file covers colour roles, spacing dimensions, radii, font families, type
+   sizes, and weights. JSON syntax and token counts were validated. It is prepared
+   for import via Penpot's Tokens panel; it has **not** been exercised inside a
+   hosted Penpot file in this session.
+4. **Prototype through linked screens.** Penpot's
+   [Prototyping guide](https://help.penpot.app/user-guide/prototyping-testing/prototyping/)
+   connects boards as interactive screens. The HTML review follows that principle
+   with linked seven-screen navigation inside each direction plus outer comparison
+   tabs and synchronized side-by-side mode.
+
+The guiding principle taken from Penpot is **systematic differences, not decoration**:
+each concept has its own information rhythm, type voice, spacing rules, controls and
+navigation, while preserving the same product truth and seven-screen coverage.
+
+## Shared product truthfulness
+
+- All data, timestamps, durations, check results and history entries are simulated
+  design states. The home screens show an illustrative verified active session and
+  therefore offer reboot-to-clean-up rather than starting another run. The live
+  root screen is a separate illustrative in-progress state.
+- The root checker separates **temporary in-memory evidence** (uid/euid, repaired
+  gid, capabilities, SELinux while active, cleanup markers) from a **persistent
+  artifact scan** (`su`, root-manager traces, mounts, AVB, verity). A clean disk
+  scan does not mean the memory-only root session is inactive.
+- Play Integrity is **NOT CONFIGURED / NOT CHECKED** in every direction until a real
+  trusted server returns decoded verdicts. Hardware TEE attestation is not a Play
+  Integrity verdict. No Google credentials belong in the APK.
+- Secondary mock controls such as copy/export/theme pills are visual examples; the
+  prototype's tabs, screen rail, in-app navigation, chapter menu and compare mode
+  are working interactions.
+
+## Remote verification — no PC rendering
+
+All browser rendering and interaction tests for the final HTML run on a disposable
+**GitHub Actions Ubuntu runner** using Playwright. The workflow is
+[`.github/workflows/design-qa.yml`](../.github/workflows/design-qa.yml), with the
+test script at [verify.mjs](designs/html/qa/verify.mjs). It uploads remote screenshots
+and `report.json` as the `rootmypoco-html-design-qa` artifact.
+
+Final run: **GitHub Actions 51727779061 — success**.
+
+- **21 / 21** desktop screens passed navigation, active-screen, vertical-fit,
+  horizontal-fit and element-overflow checks at 1440×1120.
+- **All interaction checks passed:** keyboard tabs, screen stepper, Aurora rail,
+  Neon dock and recovery band, Calm chapter menu/open/close/Escape, recovery from
+  journal, compare all three, exit compare, and deep link to compare/integrity.
+- **All three mobile smoke checks passed** at 390×900 with no document or screen
+  overflow.
+- **Zero browser console or page errors.**
+- Final refreshed remote screenshots were reviewed for Aurora home/live/history,
+  Neon home/live, and Calm integrity/settings after fixing two vertical-fit issues,
+  the Neon header overlap, and a clipped scanner label.
+
+The earlier [24-page raster PDF](designs/RootMyPoco-Full-App-Design-Proposals.pdf)
+and individual PNGs under `designs/full/` are retained only as superseded history.
 
 ## Decision requested
 
-Choose **A**, **B**, **C**, or a combination (for example, “C layout with A's
-terminal colors”). After approval, the implementation order would be:
+Choose **A**, **B**, **C**, or a deliberate combination (for example, “C editorial
+typography with A's terminal density”). After approval, the implementation order is:
 
-1. live log polling and stage timeline;
+1. live log polling and phase timeline;
 2. offline root/tamper checker;
 3. offline Key Attestation summary;
 4. optional server-assisted Play Integrity panel with honest Not configured state;
-5. selected visual redesign;
+5. selected visual redesign in the Android Compose app;
 6. remote signed prerelease and phone validation.
