@@ -30,6 +30,8 @@
 {{TUNE_CSS}}
 
 {{COMPARE_CSS}}
+
+{{MIX_CSS}}
   </style>
 </head>
 <body>
@@ -51,12 +53,21 @@
         <button type="button" class="review-tab" id="tab-h" role="tab" aria-selected="false" aria-controls="concept-h" data-design="h" tabindex="-1" style="--tab-accent:#ffd447"><span class="tab-letter">H</span><span><strong>Brick Pop</strong><small>Neo-brutalist pop</small></span></button>
         <button type="button" class="review-tab" id="tab-i" role="tab" aria-selected="false" aria-controls="concept-i" data-design="i" tabindex="-1" style="--tab-accent:#ffb9a5"><span class="tab-letter">I</span><span><strong>Soft Clay</strong><small>Pastel tactility</small></span></button>
       </div>
+      <button type="button" class="mix-toggle" id="mix-toggle" aria-pressed="false" aria-haspopup="dialog" aria-controls="mix-dialog"><span class="mix-icon" aria-hidden="true">✦</span><span><strong>My Mix</strong><small>Customize every screen</small></span></button>
       <button type="button" class="compare-toggle" id="compare-toggle" aria-pressed="false" aria-haspopup="dialog" aria-expanded="false" aria-controls="compare-menu"><span class="compare-icon" aria-hidden="true"><i></i><i></i><i></i></span><span><strong>Compare designs</strong><small>Pick any designs</small></span></button>
       <div class="compare-menu" id="compare-menu" role="dialog" aria-modal="false" aria-labelledby="compare-menu-title" hidden>
         <div class="compare-menu-head"><div><strong id="compare-menu-title">Build your comparison</strong><small>Pick any two or more directions.</small></div><button type="button" class="compare-close" id="compare-close" aria-label="Close comparison chooser">×</button></div>
         <div class="compare-options" id="compare-options" role="group" aria-label="Designs to compare"></div>
         <div class="compare-presets" aria-label="Quick selections"><button type="button" data-compare-preset="original">Original three</button><button type="button" data-compare-preset="new">New six</button><button type="button" data-compare-preset="all">All nine</button><button type="button" data-compare-preset="clear">Clear</button></div>
         <div class="compare-menu-foot"><button type="button" class="compare-exit" id="compare-exit" hidden>Exit compare</button><button type="button" class="compare-apply" id="compare-apply" disabled>Pick at least 2</button></div>
+      </div>
+      <div class="mix-dialog-backdrop" id="mix-dialog" hidden>
+        <div class="mix-dialog" role="dialog" aria-modal="true" aria-labelledby="mix-dialog-title">
+          <div class="mix-dialog-head"><div><span class="mix-dialog-kicker">My Mix · 7 screens × 9 directions</span><h2 id="mix-dialog-title">Build your own RootMyPoco.</h2></div><button type="button" class="mix-close" id="mix-close" aria-label="Close My Mix builder">×</button></div>
+          <p class="mix-dialog-intro">Tick one design for each screen. Every checkbox is a real screen from that direction—mix all seven however you like. Your choices become a working hybrid preview and a shareable link.</p>
+          <div class="mix-rows" id="mix-rows"></div>
+          <div class="mix-dialog-foot"><div class="mix-presets" aria-label="Mix presets"><button type="button" data-mix-preset="example">Example mix</button><button type="button" data-mix-preset="aurora">All Aurora</button><button type="button" data-mix-preset="random">Surprise me</button><button type="button" data-mix-preset="clear">Clear</button></div><span class="mix-status" id="mix-status"></span><div class="mix-dialog-actions"><button type="button" class="mix-exit" id="mix-exit" hidden>Exit My Mix</button><button type="button" class="mix-apply" id="mix-apply" disabled>Open my mix</button></div></div>
+        </div>
       </div>
     </div>
   </header>
@@ -74,6 +85,7 @@
     <div class="screen-step"><button type="button" data-step="-1" aria-label="Previous preview screen">←</button><output class="screen-position" aria-live="polite">01 / 07</output><button type="button" data-step="1" aria-label="Next preview screen">→</button></div>
   </nav>
   <main class="review-stage" id="main">
+    <div class="mix-banner" id="mix-banner" hidden><div class="mix-banner-copy"><span>MY MIX · YOUR HYBRID</span><strong id="mix-banner-title"></strong><small id="mix-banner-sub"></small></div><button type="button" id="mix-edit">Edit mix</button></div>
 {{A_HTML}}
 {{B_HTML}}
 {{C_HTML}}

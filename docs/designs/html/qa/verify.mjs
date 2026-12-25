@@ -230,6 +230,58 @@ const returnedDesign = await page.locator("#tab-a").getAttribute("aria-selected"
 record("interactions", "exitCompareReturnsToDesign", exitedCompare && returnedDesign === "true", { exitedCompare, returnedDesign });
 await page.setViewportSize({ width: 1440, height: 1180 });
 
+/* ---------- My Mix: one checkbox per design × screen ---------- */
+await page.locator("#mix-toggle").click();
+const mixOpen = await page.locator("#mix-dialog").isVisible();
+const mixRowsCount = await page.locator("#mix-rows .mix-row").count();
+const mixInputsCount = await page.locator("#mix-rows input[data-mix-screen]").count();
+const mixDefaultChecked = await page.locator("#mix-rows input:checked").count();
+const mixDefaultHome = await page.locator("#mix-rows input[data-mix-screen='home']:checked").inputValue();
+await page.screenshot({ path: path.join(screenshots, "mix-builder-default-1440.png") });
+record("interactions", "mixBuilderCheckboxMatrix", mixOpen && mixRowsCount === 7 && mixInputsCount === 63 && mixDefaultChecked === 7 && mixDefaultHome === "d", { mixOpen, mixRowsCount, mixInputsCount, mixDefaultChecked, mixDefaultHome });
+
+/* Customize: Home from Neon instead of default Bloom */
+await page.locator(".mix-choice:has(input[data-mix-screen='home'][value='b']) .mix-choice-ui").click();
+const mixHomeAfter = await page.locator("#mix-rows input[data-mix-screen='home']:checked").inputValue();
+const mixHomeCheckedCount = await page.locator("#mix-rows input[data-mix-screen='home']:checked").count();
+const mixApplyLabel = await page.locator("#mix-apply").textContent();
+await page.locator("#mix-apply").click();
+await page.waitForFunction(() => document.querySelector(".review-stage")?.classList.contains("is-mix"));
+const mixBannerText = await page.locator("#mix-banner-title").textContent();
+const mixVisiblePanes = await page.locator(".concept-pane:visible").count();
+const mixFirstPane = await page.locator(".concept-pane:visible").getAttribute("id");
+const mixFirstScreen = await page.locator(".concept-pane:visible .app").getAttribute("data-active-screen");
+await page.screenshot({ path: path.join(screenshots, "mix-custom-home-1440.png") });
+record("interactions", "mixCustomizeHome", mixHomeAfter === "b" && mixHomeCheckedCount === 1 && mixApplyLabel === "Open my mix" && mixBannerText === "Home from Neon Pulse" && mixVisiblePanes === 1 && mixFirstPane === "concept-b" && mixFirstScreen === "home", { mixHomeAfter, mixHomeCheckedCount, mixApplyLabel, mixBannerText, mixVisiblePanes, mixFirstPane, mixFirstScreen });
+
+/* Navigate the hybrid: Checks comes from Fluent, then History from Brick via Fluent's own rail */
+await page.locator(".screen-button[data-screen='checks']").click();
+const mixChecksPane = await page.locator(".concept-pane:visible").getAttribute("id");
+const mixChecksBanner = await page.locator("#mix-banner-title").textContent();
+await page.locator("#concept-f [data-nav][data-go='history']").click();
+const mixHistoryPane = await page.locator(".concept-pane:visible").getAttribute("id");
+const mixHistoryBanner = await page.locator("#mix-banner-title").textContent();
+await page.screenshot({ path: path.join(screenshots, "mix-hybrid-history-from-brick-1440.png") });
+record("interactions", "mixHybridNavigation", mixChecksPane === "concept-f" && mixChecksBanner === "Checks from Fluent Mica" && mixHistoryPane === "concept-h" && mixHistoryBanner === "History from Brick Pop", { mixChecksPane, mixChecksBanner, mixHistoryPane, mixHistoryBanner });
+
+/* Edit existing mix with preset, then exit */
+await page.locator("#mix-edit").click();
+const mixReopenChecked = await page.locator("#mix-rows input:checked").count();
+const mixUpdateLabel = await page.locator("#mix-apply").textContent();
+const mixExitVisible = await page.locator("#mix-exit").isVisible();
+await page.locator("[data-mix-preset='aurora']").click();
+const mixAuroraChecked = await page.locator("#mix-rows input:checked").count();
+const mixAuroraValues = await page.locator("#mix-rows input:checked").evaluateAll((els) => [...new Set(els.map((el) => el.value))]);
+await page.locator("#mix-apply").click();
+await page.waitForFunction(() => !document.querySelector("#mix-dialog") || document.querySelector("#mix-dialog").hidden);
+const mixAuroraPane = await page.locator(".concept-pane:visible").getAttribute("id");
+const mixAuroraBanner = await page.locator("#mix-banner-title").textContent();
+await page.locator("#mix-toggle").click();
+await page.locator("#mix-exit").click();
+const mixExited = await page.locator(".review-stage").evaluate((el) => !el.classList.contains("is-mix"));
+const mixBannerHidden = await page.locator("#mix-banner").isHidden();
+record("interactions", "mixPresetEditAndExit", mixReopenChecked === 7 && mixUpdateLabel === "Update my mix" && mixExitVisible && mixAuroraChecked === 7 && mixAuroraValues.join(",") === "a" && mixAuroraPane === "concept-a" && mixAuroraBanner === "History from Aurora Command" && mixExited && mixBannerHidden, { mixReopenChecked, mixUpdateLabel, mixExitVisible, mixAuroraChecked, mixAuroraValues, mixAuroraPane, mixAuroraBanner, mixExited, mixBannerHidden });
+
 /* ---------- Deep link + mobile smoke tests ---------- */
 const deep = await context.newPage();
 await deep.goto(`${pageUrl}#compare/a,d,i/integrity`, { waitUntil: "load" });
@@ -238,6 +290,12 @@ const deepState = await deep.locator(".app[data-app]").evaluateAll((apps) => app
 const deepVisible = await deep.locator(".concept-pane:visible").count();
 const deepPicked = await deep.locator(".review-tab.is-compare-picked").evaluateAll((els) => els.map((el) => el.dataset.design));
 record("interactions", "deepLinkCustomComparison", deepVisible === 3 && deepPicked.join(",") === "a,d,i" && deepState.every((s) => s === "integrity"), { deepVisible, deepPicked, deepState });
+await deep.goto(`${pageUrl}#mix/a,i,f,d,h,e,c/checks`, { waitUntil: "load" });
+await deep.waitForSelector(".review-stage.is-mix");
+const deepMixPane = await deep.locator(".concept-pane:visible").getAttribute("id");
+const deepMixScreen = await deep.locator(".concept-pane:visible .app").getAttribute("data-active-screen");
+const deepMixBanner = await deep.locator("#mix-banner-title").textContent();
+record("interactions", "deepLinkMyMix", deepMixPane === "concept-f" && deepMixScreen === "checks" && deepMixBanner === "Checks from Fluent Mica", { deepMixPane, deepMixScreen, deepMixBanner });
 await deep.close();
 
 const mobileContext = await browser.newContext({ viewport: { width: 390, height: 900 }, deviceScaleFactor: 1 });
