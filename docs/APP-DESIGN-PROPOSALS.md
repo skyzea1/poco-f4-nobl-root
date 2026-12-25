@@ -1,7 +1,7 @@
 # RootMyPoco app design proposals
 
-> **Current proposal:** three genuinely different app directions, built as an
-> interactive HTML review. The earlier 24-page PDF and raster PNGs were superseded
+> **Current proposal:** nine genuinely different app directions, built as an
+> interactive HTML review. Directions D–I were added in the nine-direction expansion below. The earlier 24-page PDF and raster PNGs were superseded
 > because all three concepts reused one composition with different colours. They
 > remain in the repository only as a historical record.
 
@@ -19,11 +19,13 @@ package install, or network connection; the CSS, markup, and JavaScript are inli
 ### How to compare
 
 - **A / B / C tabs** at the top switch between Aurora Command, Neon Pulse, and
-  Obsidian Calm. Arrow keys, Home, and End work on the tab list.
+  Obsidian Calm. The expansion adds **D–I** tabs for M3 Bloom, Liquid Glass,
+  Fluent Mica, Glyph Matrix, Brick Pop, and Soft Clay. Arrow keys, Home, and End
+  work on the nine-tab list.
 - **Preview screen rail** selects any of the seven screens. Previous/next buttons
   step through them in order.
-- **Compare all three** shows the currently selected screen in all three concepts
-  side by side. Changing the preview screen keeps the comparison in sync.
+- **Compare all nine** shows the currently selected screen across all concepts in
+  a horizontally scrollable row. Changing the preview screen keeps all nine in sync.
 - Each prototype has its **own working in-app navigation**: Aurora's vertical
   command rail, Neon's floating bottom dock, and Calm's chapter-list overlay.
 - Shareable hashes include `#a/home`, `#b/live`, `#c/recovery`, and
@@ -206,3 +208,27 @@ typography with A's terminal density”). After approval, the implementation ord
 4. optional server-assisted Play Integrity panel with honest Not configured state;
 5. selected visual redesign in the Android Compose app;
 6. remote signed prerelease and phone validation.
+
+## Nine-direction expansion — six new systems
+
+Added after user request to keep researching and adding genuinely different
+directions. Each has seven working screens, a unique layout grammar, type voice,
+spacing system and navigation; none is a recolour of another.
+
+| Direction | Reference researched | Distinct design expression |
+|---|---|---|
+| **D · M3 Bloom** | [Material 3 Expressive](https://m3.material.io/) and [Material 3 in Compose](https://developer.android.com/develop/ui/compose/designsystems/material3) | Tonal pastel hero blobs, large friendly sans display, rounded bento tiles, filled/tonal pills and a five-destination Material navigation bar. |
+| **E · Liquid Glass** | [Apple HIG Materials](https://developer.apple.com/design/human-interface-guidelines/materials) and [Adopting Liquid Glass](https://developer.apple.com/documentation/technologyoverviews/adopting-liquid-glass) | Rich twilight depth behind specular translucent control layers; floating circular controls, grouped inset lists and a detached glass capsule tab bar. |
+| **F · Fluent Mica** | [Fluent 2 Material](https://fluent2.microsoft.design/material) and [Fluent 2 Shapes](https://fluent2.microsoft.design/shapes) | Tinted dark Mica-like chrome, Segoe UI Variable, compact left NavigationView rail, command/search bar, subtle elevation, InfoBars and Fluent switches. |
+| **G · Glyph Matrix** | Nothing OS monochrome/glyph industrial language and Teenage Engineering-style hardware controls (web references were inconsistent; treated as inspiration only) | Pure black, phosphor white and signal red; OCR/Courier dot-matrix type, seven mechanical top keys, segmented LED strips, stark inverted panels and square controls. |
+| **H · Brick Pop** | [NN/g Neobrutalism](https://www.nngroup.com/articles/neobrutalism/) and [neubrutalism.com guide](https://neubrutalism.com/) | Canary-yellow base, thick ink outlines, hard offset shadows, Arial Black/Impact display, colour-blocked sticker cards and chunky buttons. |
+| **I · Soft Clay** | [Claymorphism design guide](https://www.setproduct.com/blog/claymorphism-design-guide) | Pastel lavender/peach/mint clay, oversized rounded type, tinted outer shadows plus bright/dark inset edges, puffy buttons and a squishy floating tray. |
+
+### Remote-only assembly and QA
+
+The user requested no further local PC compute. Modular source files now live in
+`docs/designs/html/src/`; [build.py](designs/html/build.py) and
+[verify.mjs](designs/html/qa/verify.mjs) run on the GitHub Actions Ubuntu runner.
+The workflow assembles `index.html`, renders every screen, checks fit and
+interactions, uploads screenshots/report, then commits the built self-contained
+page back to `main` only when QA succeeds.

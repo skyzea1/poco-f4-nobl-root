@@ -151,6 +151,14 @@ development timeline. This project does not yet publish numbered releases.
   tokens. Final Playwright verification on GitHub Actions run `51727779061`
   passed 21/21 screens, all interactions, mobile smoke checks and zero browser
   errors. No Android app code changed.
+- **Nine-direction expansion:** researched Material 3 Expressive, Apple Liquid
+  Glass, Microsoft Fluent 2, hardware dot-matrix/glyph design, neobrutalism and
+  claymorphism. Added six new seven-screen HTML directions — M3 Bloom, Liquid
+  Glass, Fluent Mica, Glyph Matrix, Brick Pop and Soft Clay — alongside the
+  existing three. Each has distinct layout, type, spacing, controls and in-app
+  navigation; A–I tabs and Compare all nine synchronize the same screen.
+  Modular sources are assembled and browser-tested only on GitHub Actions, which
+  commits the built self-contained HTML back after QA passes.
 
 ## 2026-12-22 — Research pivot and payload/oracle fix
 

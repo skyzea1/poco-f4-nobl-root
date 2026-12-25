@@ -279,6 +279,7 @@ optional history/reboot-button polish and native trigger reliability statistics 
 - [x] Expand all three concepts into a complete annotated seven-screen book in a single PDF
 - [x] Redesign beyond colour: three distinct layout/type/spacing systems as interactive HTML with tabs and compare mode
 - [x] Prepare Penpot-guided design tokens and verify all 21 screens on a remote GitHub Actions runner
+- [x] Add six more research-led systems (M3 Expressive, Liquid Glass, Fluent 2, Glyph Matrix, Neo-brutalist Brick Pop, Soft Clay): nine directions total
 - [ ] User selects Design A, B, C, or combination
 - [ ] Implement chosen design without regressing verified root flow
 - [ ] Build persistently signed prerelease and validate on phone
