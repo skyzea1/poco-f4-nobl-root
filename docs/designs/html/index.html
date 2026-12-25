@@ -1467,6 +1467,70 @@ button:focus-visible { outline: 2px solid #f6f2e7; outline-offset: 3px; }
   .mix-status { margin-left: 0; flex: 1 1 100%; }
   .mix-dialog-actions { margin-left: auto; }
 }
+
+/* Bottom navigation for A, C, F, G, H — each keeps its own material language */
+/* A · Aurora Command: vertical rail becomes horizontal bottom command deck */
+.a-app { flex-direction: column; }
+.a-workspace { order: 1; width: 100%; flex: 1 1 auto; min-height: 0; }
+.a-rail { order: 2; width: 100%; height: 56px; flex: 0 0 56px; flex-direction: row; border-right: 0; border-top: 1px solid var(--a-line); background: rgba(4,13,18,.94); padding: 0 6px; }
+.a-logo, .a-rail-foot { display: none; }
+.a-rail-nav { flex: 1; flex-direction: row; align-items: center; gap: 4px; padding: 0; }
+.a-rail-btn { flex: 1 1 0; width: auto; height: 42px; flex-direction: row; gap: 4px; }
+.a-rail-btn b { font-size: 9.5px; }
+.a-rail-btn i { font-size: 7.5px; opacity: .6; }
+.a-rail-btn.is-active::before { left: 8px; right: 8px; top: auto; bottom: -4px; width: auto; height: 2px; }
+.a-scroll { padding: 11px 13px 10px; }
+.a-head { margin-bottom: 9px; }
+.a-settings .a-panel { padding: 9px 11px; margin-bottom: 7px; }
+
+/* C · Obsidian Calm: editorial bottom chapter index */
+.c-masthead { height: 58px; padding: 14px 28px 0; }
+.c-app > article { top: 58px; bottom: 50px; padding: 12px 26px 12px; }
+.c-bottom-nav { position: absolute; z-index: 40; left: 0; right: 0; bottom: 0; height: 50px; display: grid; grid-template-columns: repeat(7,1fr); padding: 0 8px; background: rgba(248,243,233,.97); border-top: 1px solid var(--c-line); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); }
+.c-bottom-nav button { position: relative; border: 0; background: transparent; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; color: var(--c-soft); padding: 0; cursor: pointer; }
+.c-bottom-nav b { font: italic 400 11px/1 var(--c-serif); color: var(--c-terracotta); }
+.c-bottom-nav span { font: 600 8px/1 var(--c-sans); letter-spacing: .015em; white-space: nowrap; }
+.c-bottom-nav button:hover { color: var(--c-forest); }
+.c-bottom-nav button.is-active { color: var(--c-forest); }
+.c-bottom-nav button.is-active b { color: var(--c-forest); font-weight: 700; }
+.c-bottom-nav button.is-active::after { content: ""; position: absolute; bottom: 3px; left: 50%; transform: translateX(-50%); width: 15px; height: 1px; background: var(--c-forest); }
+
+/* F · Fluent Mica: NavigationView rail becomes bottom icon + label bar */
+.f-app { flex-direction: column; }
+.f-main { order: 1; width: 100%; flex: 1 1 auto; min-height: 0; }
+.f-rail { order: 2; width: 100%; height: 56px; flex: 0 0 56px; flex-direction: row; justify-content: space-around; gap: 4px; padding: 0 8px; border-right: 0; border-top: 1px solid var(--f-stroke); background: rgba(17,22,28,.92); }
+.f-ham, .f-mark, .f-rail-foot { display: none; }
+.f-rail button[data-nav] { flex: 1 1 0; width: auto; height: 49px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; border-radius: 6px; }
+.f-rail button[data-nav] svg { width: 18px; height: 18px; }
+.f-rail button[data-nav]::after { content: attr(aria-label); font: 600 8.5px/1 var(--f-sans); color: currentColor; opacity: .86; }
+.f-rail button[data-nav].is-active::before { left: 50%; top: auto; bottom: 3px; width: 22px; height: 2px; transform: translateX(-50%); border-radius: 2px; }
+.f-body > article { padding: 13px 14px 13px; }
+.f-head { margin-bottom: 9px; }
+.f-card { margin-bottom: 8px; }
+
+/* G · Glyph Matrix: top hardware keys move below the display */
+.g-top { order: 0; }
+.g-body { order: 1; }
+.g-tabs { order: 2; border-bottom: 0; border-top: 1px solid var(--g-line); padding: 5px 10px 6px; background: #080808; }
+.g-tabs button { min-height: 35px; padding: 3px 1px; gap: 1px; }
+.g-body > article { padding: 12px 16px 12px; }
+.g-box { margin-top: 8px; padding: 11px 12px; }
+
+/* H · Brick Pop: top folder strip becomes chunky bottom tray */
+.h-top { order: 0; }
+.h-body { order: 1; }
+.h-tabs { order: 2; border-top: 3px solid var(--h-ink); padding: 8px 12px 10px; background: var(--h-yellow); }
+.h-body > article { padding: 4px 16px 12px; }
+.h-card { margin-top: 10px; padding: 12px; }
+.h-btn { margin-top: 10px; }
+/* Codespace QA pass: keep Calm screens fitting above bottom chapter bar */
+.c-integrity .c-title{font-size:36px}
+.c-history .c-title,.c-settings .c-title{font-size:38px}
+.c-integrity .c-lead,.c-history .c-lead,.c-settings .c-lead{font-size:13px;line-height:1.48;margin-top:7px}
+.c-integrity .c-eyebrow,.c-history .c-eyebrow,.c-settings .c-eyebrow{margin-bottom:6px}
+.c-integrity .c-trust-section{margin-top:8px}.c-integrity .c-rule{margin:7px 0}.c-integrity .c-fact{padding:3px 0}.c-integrity .c-verdict{padding:3px 0}.c-integrity .c-prereq{margin-top:6px;padding:6px 9px}.c-integrity .c-btn{min-height:42px}.c-integrity .c-note{margin-top:4px}
+.c-history .c-journal{margin-top:10px}.c-history .c-entry.is-open{padding-top:7px;padding-bottom:6px}.c-history .c-entry:not(.is-open){padding-top:6px;padding-bottom:6px}.c-history .c-ledger--history{margin-top:9px;padding:8px 12px}.c-history-links{margin-top:8px}
+.c-settings .c-pref-section{margin-top:10px}.c-settings .c-pref-head{padding-bottom:5px}.c-settings .c-choice-row{margin-top:6px}.c-settings .c-choice-note{margin-top:4px}.c-settings .c-pref-row{padding:4px 0}.c-settings .c-colophon{margin-top:8px;padding-top:8px}
   </style>
 </head>
 <body>
@@ -2340,6 +2404,8 @@ button:focus-visible { outline: 2px solid #f6f2e7; outline-offset: 3px; }
                 <div class="c-recovery-actions"><button type="button" class="c-btn" data-go="home">Try again on a fresh boot <span class="arrow">↗</span></button><div class="c-recovery-links"><button type="button" class="c-textlink" data-go="history">Read the saved trace →</button></div></div>
               </article>
 
+              <nav class="c-bottom-nav" aria-label="Obsidian Calm screens"><button type="button" class="is-active" data-nav data-go="home"><b>01</b><span>Home</span></button><button type="button" data-nav data-go="live"><b>02</b><span>Live</span></button><button type="button" data-nav data-go="checks"><b>03</b><span>Checks</span></button><button type="button" data-nav data-go="integrity"><b>04</b><span>Integrity</span></button><button type="button" data-nav data-go="history"><b>05</b><span>History</span></button><button type="button" data-nav data-go="settings"><b>06</b><span>Settings</span></button><button type="button" data-nav data-go="recovery"><b>07</b><span>Recovery</span></button></nav>
+
               <!-- C in-app chapter menu -->
               <div class="c-menu" id="c-contents" role="dialog" aria-modal="true" aria-label="Prototype contents" aria-hidden="true">
                 <div class="c-menu-head"><button type="button" class="c-wordmark" data-go="home">RootMyPoco</button><button type="button" class="c-menu-close" data-menu-toggle>Close ×</button></div>
@@ -3005,6 +3071,11 @@ button:focus-visible { outline: 2px solid #f6f2e7; outline-offset: 3px; }
         const chapter = app.querySelector("[data-c-chapter]");
         if (chapter) chapter.textContent = `Ch. ${String(index + 1).padStart(2, "0")}`;
         app.querySelectorAll(".c-menu-item").forEach((btn) => {
+          const active = btn.dataset.go === state.screen;
+          btn.classList.toggle("is-active", active);
+          btn.setAttribute("aria-current", active ? "page" : "false");
+        });
+        app.querySelectorAll(".c-bottom-nav [data-nav]").forEach((btn) => {
           const active = btn.dataset.go === state.screen;
           btn.classList.toggle("is-active", active);
           btn.setAttribute("aria-current", active ? "page" : "false");
