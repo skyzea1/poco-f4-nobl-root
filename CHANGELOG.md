@@ -166,6 +166,15 @@ development timeline. This project does not yet publish numbered releases.
   the built review to <https://skyzea1.github.io/poco-f4-nobl-root/> through
   GitHub Actions Pages. Final remote run `51736225308` passed 63/63 screens, all
   interactions, mobile checks and zero browser errors.
+- **My Mix per-screen customizer:** added a 7 × 9 checkbox matrix (63 real screen
+  variants) allowing any design to supply each of Home, Live Root, Checks,
+  Integrity, History, Settings and Recovery. One choice per row is enforced;
+  presets include Example mix, All Aurora, Surprise me and Clear. The hybrid
+  preview renders the chosen source design per screen and follows in-app or rail
+  navigation across the custom assignment. Mixes are editable, exit back to a
+  normal direction, and are shareable via `#mix/<7 letters>/<screen>`. Verified on
+  remote GitHub Actions run `51738879132`: 63/63 screens, all interactions, mobile
+  checks, zero browser errors; deployed to the GitHub Pages site.
 
 ## 2026-12-22 — Research pivot and payload/oracle fix
 
