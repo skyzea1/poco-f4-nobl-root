@@ -15,6 +15,7 @@ keys = ["a", "b", "c", "d", "e", "f", "g", "h", "i"]
 for key, name in {
     "{{SHELL_CSS}}": "shell.css",
     "{{TUNE_CSS}}": "tune.css",
+    "{{COMPARE_CSS}}": "compare.css",
     **{f"{{{{{k.upper()}_CSS}}}}": f"{k}.css" for k in keys},
     **{f"{{{{{k.upper()}_HTML}}}}": f"{k}.html" for k in keys},
     "{{APP_JS}}": "app.js",

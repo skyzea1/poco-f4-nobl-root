@@ -1,10 +1,14 @@
-/* RootMyPoco · interactive design-review shell + in-prototype navigation */
+/* RootMyPoco · interactive nine-direction review with custom comparison selection */
 (() => {
   "use strict";
   const DESIGNS = ["a", "b", "c", "d", "e", "f", "g", "h", "i"];
   const SCREENS = ["home", "live", "checks", "integrity", "history", "settings", "recovery"];
   const ACCENTS = { a: "#62e6b5", b: "#39edff", c: "#e6b878", d: "#cba8ff", e: "#8cecff", f: "#62d4ff", g: "#ff6259", h: "#ffd447", i: "#ffb9a5" };
-  const NAV_ALIASES = { d: { integrity: "checks", recovery: "history" }, e: { integrity: "checks", recovery: "history" }, f: { integrity: "checks", recovery: "history" }, g: {}, h: { integrity: "checks", recovery: "history" }, i: { integrity: "checks", recovery: "history" } };
+  const NAV_ALIASES = {
+    d: { integrity: "checks", recovery: "history" }, e: { integrity: "checks", recovery: "history" },
+    f: { integrity: "checks", recovery: "history" }, g: {},
+    h: { integrity: "checks", recovery: "history" }, i: { integrity: "checks", recovery: "history" },
+  };
   const root = document.documentElement;
   const stageEl = document.querySelector(".review-stage");
   const tabs = Array.from(document.querySelectorAll(".review-tab"));
@@ -12,7 +16,57 @@
   const screenButtons = Array.from(document.querySelectorAll(".screen-button"));
   const positionEl = document.querySelector(".screen-position");
   const compareToggle = document.getElementById("compare-toggle");
-  const state = { design: "a", screen: "home", compare: false };
+  const compareMenu = document.getElementById("compare-menu");
+  const compareOptions = document.getElementById("compare-options");
+  const compareApply = document.getElementById("compare-apply");
+  const compareExit = document.getElementById("compare-exit");
+  const compareClose = document.getElementById("compare-close");
+  const state = { design: "a", screen: "home", compare: false, compareKeys: [] };
+
+  /* Build the chooser from the A–I tabs so labels and colours stay in sync. */
+  tabs.forEach((tab) => {
+    const key = tab.dataset.design;
+    const name = tab.querySelector("strong").textContent;
+    const label = document.createElement("label");
+    label.className = "compare-option";
+    label.style.setProperty("--opt-accent", ACCENTS[key]);
+    const input = document.createElement("input");
+    input.type = "checkbox";
+    input.value = key;
+    input.setAttribute("data-compare-key", "");
+    const ui = document.createElement("span");
+    ui.className = "compare-option-ui";
+    ui.innerHTML = `<span class="compare-letter">${key.toUpperCase()}</span><span class="compare-name">${name}</span><span class="compare-check" aria-hidden="true"></span>`;
+    label.append(input, ui);
+    compareOptions.append(label);
+  });
+  const compareInputs = Array.from(compareOptions.querySelectorAll("input[data-compare-key]"));
+
+  function checkedKeys() {
+    return DESIGNS.filter((key) => compareInputs.some((input) => input.value === key && input.checked));
+  }
+
+  function updateCompareControls() {
+    const count = checkedKeys().length;
+    compareApply.disabled = count < 2;
+    compareApply.textContent = count < 2 ? "Pick at least 2" : `Compare ${count} selected`;
+    compareExit.hidden = !state.compare;
+  }
+
+  function syncMenuFromState() {
+    compareInputs.forEach((input) => { input.checked = state.compareKeys.includes(input.value); });
+    updateCompareControls();
+  }
+
+  function setCompareMenu(open) {
+    compareMenu.hidden = !open;
+    compareToggle.setAttribute("aria-expanded", open ? "true" : "false");
+    if (open) {
+      syncMenuFromState();
+      const first = compareInputs.find((input) => input.checked) || compareInputs[0];
+      first?.focus({ preventScroll: true });
+    }
+  }
 
   function readHash() {
     const raw = decodeURIComponent((window.location.hash || "").replace(/^#/, "")).trim().toLowerCase();
@@ -20,7 +74,14 @@
     const parts = raw.split("/").filter(Boolean);
     if (parts[0] === "compare") {
       state.compare = true;
-      if (parts[1] && SCREENS.includes(parts[1])) state.screen = parts[1];
+      let screenIndex = 1;
+      if (parts[1] && parts[1].includes(",")) {
+        const requested = parts[1].split(",").filter((key) => DESIGNS.includes(key));
+        if (requested.length >= 2) state.compareKeys = DESIGNS.filter((key) => requested.includes(key));
+        screenIndex = 2;
+      }
+      if (parts[screenIndex] && SCREENS.includes(parts[screenIndex])) state.screen = parts[screenIndex];
+      if (state.compareKeys.length < 2) state.compareKeys = ["a", "b", "c"];
       return;
     }
     state.compare = false;
@@ -29,7 +90,7 @@
   }
 
   function hashForState() {
-    return state.compare ? `#compare/${state.screen}` : `#${state.design}/${state.screen}`;
+    return state.compare ? `#compare/${state.compareKeys.join(",")}/${state.screen}` : `#${state.design}/${state.screen}`;
   }
 
   function syncHash() {
@@ -52,20 +113,22 @@
 
     tabs.forEach((tab) => {
       const active = !state.compare && tab.dataset.design === state.design;
+      const picked = state.compare && state.compareKeys.includes(tab.dataset.design);
       tab.classList.toggle("is-active", active);
+      tab.classList.toggle("is-compare-picked", picked);
       tab.setAttribute("aria-selected", active ? "true" : "false");
       tab.tabIndex = tab.dataset.design === state.design ? 0 : -1;
     });
 
     panes.forEach((pane) => {
-      const visible = state.compare || pane.dataset.concept === state.design;
+      const visible = state.compare ? state.compareKeys.includes(pane.dataset.concept) : pane.dataset.concept === state.design;
       pane.classList.toggle("is-active", !state.compare && pane.dataset.concept === state.design);
       pane.hidden = !visible;
     });
 
     compareToggle.setAttribute("aria-pressed", state.compare ? "true" : "false");
-    compareToggle.querySelector("strong").textContent = state.compare ? "Exit compare" : `Compare all ${DESIGNS.length}`;
-    compareToggle.querySelector("small").textContent = state.compare ? "Back to single view" : "Side-by-side view";
+    compareToggle.querySelector("strong").textContent = state.compare ? `Comparing ${state.compareKeys.length}` : "Compare designs";
+    compareToggle.querySelector("small").textContent = state.compare ? "Edit selection" : "Pick any designs";
 
     screenButtons.forEach((btn) => {
       const active = btn.dataset.screen === state.screen;
@@ -103,7 +166,7 @@
         if (app.classList.contains("menu-open")) setMenu(app, false);
       }
       if (Object.prototype.hasOwnProperty.call(NAV_ALIASES, app.dataset.app)) {
-        const activeGo = NAV_ALIASES[app.dataset.app][state.screen] || state.screen;
+        const activeGo = NAV_ALIASES_SAFE(app.dataset.app)[state.screen] || state.screen;
         app.querySelectorAll("[data-nav]").forEach((btn) => {
           const active = btn.dataset.go === activeGo;
           btn.classList.toggle("is-active", active);
@@ -113,13 +176,17 @@
         if (fTitle) fTitle.textContent = state.screen.charAt(0).toUpperCase() + state.screen.slice(1);
       }
     });
+    updateCompareControls();
     syncHash();
   }
+
+  function NAV_ALIASES_SAFE(key) { return NAV_ALIASES[key]; }
 
   function selectDesign(design) {
     if (!DESIGNS.includes(design)) return;
     state.design = design;
     state.compare = false;
+    setCompareMenu(false);
     apply();
   }
 
@@ -146,8 +213,31 @@
 
   screenButtons.forEach((btn) => btn.addEventListener("click", () => selectScreen(btn.dataset.screen)));
 
-  compareToggle.addEventListener("click", () => {
-    state.compare = !state.compare;
+  compareToggle.addEventListener("click", (event) => {
+    event.stopPropagation();
+    setCompareMenu(compareMenu.hidden);
+  });
+  compareClose.addEventListener("click", () => setCompareMenu(false));
+  compareOptions.addEventListener("change", updateCompareControls);
+  compareMenu.querySelectorAll("[data-compare-preset]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const preset = btn.dataset.comparePreset;
+      const keys = preset === "all" ? DESIGNS : preset === "new" ? ["d", "e", "f", "g", "h", "i"] : preset === "original" ? ["a", "b", "c"] : [];
+      compareInputs.forEach((input) => { input.checked = keys.includes(input.value); });
+      updateCompareControls();
+    });
+  });
+  compareApply.addEventListener("click", () => {
+    const keys = checkedKeys();
+    if (keys.length < 2) return;
+    state.compareKeys = keys;
+    state.compare = true;
+    setCompareMenu(false);
+    apply();
+  });
+  compareExit.addEventListener("click", () => {
+    state.compare = false;
+    setCompareMenu(false);
     apply();
   });
 
@@ -160,6 +250,7 @@
   });
 
   document.addEventListener("click", (event) => {
+    if (!event.target.closest("#compare-menu") && !event.target.closest("#compare-toggle")) setCompareMenu(false);
     const toggle = event.target.closest("[data-menu-toggle]");
     if (toggle) {
       const app = toggle.closest(".c-app");
@@ -178,6 +269,7 @@
 
   document.addEventListener("keydown", (event) => {
     if (event.key !== "Escape") return;
+    setCompareMenu(false);
     document.querySelectorAll(".c-app.menu-open").forEach((app) => setMenu(app, false));
   });
 
@@ -187,5 +279,6 @@
   });
 
   readHash();
+  syncMenuFromState();
   apply();
 })();

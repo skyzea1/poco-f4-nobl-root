@@ -13,6 +13,8 @@ on:
 
 permissions:
   contents: write
+  pages: write
+  id-token: write
 
 concurrency:
   group: design-qa-${{ github.ref }}
@@ -22,8 +24,12 @@ jobs:
   preview:
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/configure-pages@v5
       - name: Assemble self-contained HTML on the remote runner
         run: python3 docs/designs/html/build.py
       - uses: actions/setup-node@v4
@@ -34,7 +40,7 @@ jobs:
           set -euo pipefail
           npm install --no-save --no-package-lock playwright@latest
           npx playwright install --with-deps chromium
-      - name: Render all 21 screens and verify tabs, compare mode and mobile
+      - name: Render all screens and verify tabs, custom comparison chooser and mobile
         run: node docs/designs/html/qa/verify.mjs
       - name: Upload remote screenshots and QA report
         if: always()
@@ -57,3 +63,18 @@ jobs:
             git commit -m "chore(design): assemble nine-direction interactive review on GitHub Actions [skip ci]"
             git push
           fi
+      - name: Prepare hosted GitHub Pages artifact
+        if: success()
+        run: |
+          set -euo pipefail
+          mkdir -p _site
+          cp docs/designs/html/index.html _site/index.html
+      - name: Upload GitHub Pages site
+        if: success()
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+      - name: Deploy interactive review to GitHub Pages
+        if: success()
+        id: deployment
+        uses: actions/deploy-pages@v4

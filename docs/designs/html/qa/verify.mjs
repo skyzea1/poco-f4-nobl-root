@@ -177,29 +177,54 @@ for (const key of ["d", "e", "f", "g", "h", "i"]) {
   record("interactions", `direction${key.toUpperCase()}InAppNavigation`, active === "history", { activeScreen: active });
 }
 
-/* ---------- Compare all three ---------- */
+/* ---------- Custom comparison chooser ---------- */
 await page.locator("#tab-a").click();
 await page.locator(".screen-button[data-screen='checks']").click();
 await page.locator("#compare-toggle").click();
+await page.setViewportSize({ width: 1600, height: 1180 });
+const chooserOpen = await page.locator("#compare-menu").isVisible();
+const chooserOptions = await page.locator("#compare-options input[data-compare-key]").count();
+const chooserInitialChecked = await page.locator("#compare-options input:checked").count();
+const chooserInitialDisabled = await page.locator("#compare-apply").isDisabled();
+for (const key of ["a", "c", "e"]) await page.locator(`.compare-option:has(input[value='${key}']) .compare-option-ui`).click();
+const chooserThreeLabel = await page.locator("#compare-apply").textContent();
+await page.screenshot({ path: path.join(screenshots, "compare-chooser-three-selected-1600.png") });
+await page.locator("#compare-apply").click();
 await page.waitForFunction(() => document.querySelector(".review-stage")?.classList.contains("is-compare"));
 const compareVisible = await page.locator(".concept-pane:visible").count();
+const comparePicked = await page.locator(".review-tab.is-compare-picked").evaluateAll((els) => els.map((el) => el.dataset.design));
 const compareScreens = await page.locator(".app[data-app]").evaluateAll((apps) => apps.map((app) => app.dataset.activeScreen));
-const compareLayout = await page.locator(".review-stage").evaluate((el) => ({ scrollWidth: el.scrollWidth, clientWidth: el.clientWidth }));
 const comparePressed = await page.locator("#compare-toggle").getAttribute("aria-pressed");
-await page.setViewportSize({ width: 1600, height: 1180 });
+const compareLabel = await page.locator("#compare-toggle strong").textContent();
 await page.waitForTimeout(250);
-await page.screenshot({ path: path.join(screenshots, "compare-checks-1600.png") });
+await page.screenshot({ path: path.join(screenshots, "compare-custom-ace-checks-1600.png") });
 await page.locator(".screen-button[data-screen='live']").click();
 await page.waitForTimeout(300);
 const compareLiveScreens = await page.locator(".app[data-app]").evaluateAll((apps) => apps.map((app) => app.dataset.activeScreen));
 const compareActiveButton = await page.locator(".screen-button.is-active").getAttribute("data-screen");
-await page.screenshot({ path: path.join(screenshots, "compare-live-1600.png") });
-record("interactions", "compareAllNine", comparePressed === "true" && compareVisible === 9 && compareScreens.every((s) => s === "checks") && compareLiveScreens.every((s) => s === "live") && compareActiveButton === "live", { compareVisible, compareScreens, compareLiveScreens, compareActiveButton, comparePressed, compareLayout });
+await page.screenshot({ path: path.join(screenshots, "compare-custom-ace-live-1600.png") });
+record("interactions", "customCompareChooser", chooserOpen && chooserOptions === 9 && chooserInitialChecked === 0 && chooserInitialDisabled && chooserThreeLabel === "Compare 3 selected" && comparePressed === "true" && compareVisible === 3 && comparePicked.join(",") === "a,c,e" && compareLabel === "Comparing 3" && compareScreens.every((s) => s === "checks") && compareLiveScreens.every((s) => s === "live") && compareActiveButton === "live", { chooserOpen, chooserOptions, chooserInitialChecked, chooserInitialDisabled, chooserThreeLabel, compareVisible, comparePicked, compareLabel, comparePressed, compareScreens, compareLiveScreens, compareActiveButton });
+
+/* Edit the selection: presets New six -> All nine, then exit */
+await page.locator("#compare-toggle").click();
+const checkedOnReopen = await page.locator("#compare-options input:checked").count();
+const exitVisibleWhileComparing = await page.locator("#compare-exit").isVisible();
+await page.locator("[data-compare-preset='new']").click();
+const newSixCount = await page.locator("#compare-options input:checked").count();
+const newSixLabel = await page.locator("#compare-apply").textContent();
+await page.locator("[data-compare-preset='all']").click();
+const allNineLabel = await page.locator("#compare-apply").textContent();
+await page.locator("#compare-apply").click();
+await page.waitForFunction(() => document.querySelectorAll(".concept-pane:not([hidden])").length === 9);
+const allNineVisible = await page.locator(".concept-pane:visible").count();
+const allNinePicked = await page.locator(".review-tab.is-compare-picked").count();
+record("interactions", "editCompareSelection", checkedOnReopen === 3 && exitVisibleWhileComparing && newSixCount === 6 && newSixLabel === "Compare 6 selected" && allNineLabel === "Compare 9 selected" && allNineVisible === 9 && allNinePicked === 9, { checkedOnReopen, exitVisibleWhileComparing, newSixCount, newSixLabel, allNineLabel, allNineVisible, allNinePicked });
 await page.setViewportSize({ width: 4200, height: 1180 });
 await page.waitForTimeout(250);
 await page.screenshot({ path: path.join(screenshots, "compare-all-nine-live-4200.png") });
 await page.setViewportSize({ width: 1600, height: 1180 });
 await page.locator("#compare-toggle").click();
+await page.locator("#compare-exit").click();
 const exitedCompare = await page.locator(".review-stage").evaluate((el) => !el.classList.contains("is-compare"));
 const returnedDesign = await page.locator("#tab-a").getAttribute("aria-selected");
 record("interactions", "exitCompareReturnsToDesign", exitedCompare && returnedDesign === "true", { exitedCompare, returnedDesign });
@@ -207,10 +232,12 @@ await page.setViewportSize({ width: 1440, height: 1180 });
 
 /* ---------- Deep link + mobile smoke tests ---------- */
 const deep = await context.newPage();
-await deep.goto(`${pageUrl}#compare/integrity`, { waitUntil: "load" });
+await deep.goto(`${pageUrl}#compare/a,d,i/integrity`, { waitUntil: "load" });
 await deep.waitForSelector(".review-stage.is-compare");
 const deepState = await deep.locator(".app[data-app]").evaluateAll((apps) => apps.map((app) => app.dataset.activeScreen));
-record("interactions", "deepLinkCompareIntegrity", deepState.length === 9 && deepState.every((s) => s === "integrity"), { deepState });
+const deepVisible = await deep.locator(".concept-pane:visible").count();
+const deepPicked = await deep.locator(".review-tab.is-compare-picked").evaluateAll((els) => els.map((el) => el.dataset.design));
+record("interactions", "deepLinkCustomComparison", deepVisible === 3 && deepPicked.join(",") === "a,d,i" && deepState.every((s) => s === "integrity"), { deepVisible, deepPicked, deepState });
 await deep.close();
 
 const mobileContext = await browser.newContext({ viewport: { width: 390, height: 900 }, deviceScaleFactor: 1 });

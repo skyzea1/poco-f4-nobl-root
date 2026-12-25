@@ -28,6 +28,8 @@
 {{I_CSS}}
 
 {{TUNE_CSS}}
+
+{{COMPARE_CSS}}
   </style>
 </head>
 <body>
@@ -49,7 +51,13 @@
         <button type="button" class="review-tab" id="tab-h" role="tab" aria-selected="false" aria-controls="concept-h" data-design="h" tabindex="-1" style="--tab-accent:#ffd447"><span class="tab-letter">H</span><span><strong>Brick Pop</strong><small>Neo-brutalist pop</small></span></button>
         <button type="button" class="review-tab" id="tab-i" role="tab" aria-selected="false" aria-controls="concept-i" data-design="i" tabindex="-1" style="--tab-accent:#ffb9a5"><span class="tab-letter">I</span><span><strong>Soft Clay</strong><small>Pastel tactility</small></span></button>
       </div>
-      <button type="button" class="compare-toggle" id="compare-toggle" aria-pressed="false"><span class="compare-icon" aria-hidden="true"><i></i><i></i><i></i></span><span><strong>Compare all three</strong><small>Side-by-side view</small></span></button>
+      <button type="button" class="compare-toggle" id="compare-toggle" aria-pressed="false" aria-haspopup="dialog" aria-expanded="false" aria-controls="compare-menu"><span class="compare-icon" aria-hidden="true"><i></i><i></i><i></i></span><span><strong>Compare designs</strong><small>Pick any designs</small></span></button>
+      <div class="compare-menu" id="compare-menu" role="dialog" aria-modal="false" aria-labelledby="compare-menu-title" hidden>
+        <div class="compare-menu-head"><div><strong id="compare-menu-title">Build your comparison</strong><small>Pick any two or more directions.</small></div><button type="button" class="compare-close" id="compare-close" aria-label="Close comparison chooser">×</button></div>
+        <div class="compare-options" id="compare-options" role="group" aria-label="Designs to compare"></div>
+        <div class="compare-presets" aria-label="Quick selections"><button type="button" data-compare-preset="original">Original three</button><button type="button" data-compare-preset="new">New six</button><button type="button" data-compare-preset="all">All nine</button><button type="button" data-compare-preset="clear">Clear</button></div>
+        <div class="compare-menu-foot"><button type="button" class="compare-exit" id="compare-exit" hidden>Exit compare</button><button type="button" class="compare-apply" id="compare-apply" disabled>Pick at least 2</button></div>
+      </div>
     </div>
   </header>
   <nav class="screen-nav" aria-label="Preview screen">
