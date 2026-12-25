@@ -260,7 +260,7 @@ const mixCurrentRows = await page.locator("#mix-rows .mix-row.is-current").count
 const mixCurrentRow = await page.locator("#mix-rows .mix-row.is-current").getAttribute("data-mix-row");
 const mixStudioLayout = await page.locator("#mix-dialog .mix-dialog").evaluate((dialog) => {
   const d = dialog.getBoundingClientRect();
-  const phone = document.querySelector(".concept-pane:visible .app-shell").getBoundingClientRect();
+  const phone = [...document.querySelectorAll(".concept-pane")].find((pane) => !pane.hidden)?.querySelector(".app-shell").getBoundingClientRect();
   return { dialogLeft: Math.round(d.left), phoneRight: Math.round(phone.right), sideBySide: d.left >= phone.right };
 });
 await page.screenshot({ path: path.join(screenshots, "mix-studio-step1-home-1440.png") });
