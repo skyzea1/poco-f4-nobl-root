@@ -1344,6 +1344,55 @@ button:focus-visible { outline: 2px solid #f6f2e7; outline-offset: 3px; }
 .i-app>article[data-screen="integrity"] .i-title{font-size:32px}
 .i-app>article[data-screen="integrity"] .i-play h3{font-size:26px}
 .i-app>article[data-screen="integrity"] .i-btn{min-height:42px}
+
+/* Custom comparison chooser + picked-tab indicators */
+.review-tabs-wrap { position: relative; }
+.concept-pane[hidden] { display: none !important; }
+.review-tabs { overflow: visible; }
+.review-tab.is-compare-picked { border-color: color-mix(in srgb, var(--tab-accent) 52%, transparent); background: color-mix(in srgb, var(--tab-accent) 9%, #12181e); }
+.review-tab.is-compare-picked .tab-letter { background: var(--tab-accent); color: #0b1115; border-color: transparent; }
+.review-tab.is-compare-picked::after { content: "✓"; position: absolute; top: -4px; right: -3px; width: 15px; height: 15px; display: grid; place-items: center; border-radius: 50%; background: var(--tab-accent); color: #0b1115; font: 800 9px/1 "Segoe UI", sans-serif; box-shadow: 0 0 0 2px #0d1218; }
+.review-stage.is-compare { justify-content: safe center; }
+.compare-menu { position: absolute; z-index: 120; top: calc(100% + 10px); right: 0; width: 378px; max-width: calc(100vw - 24px); padding: 15px; border-radius: 20px; color: #e8eef0; background: linear-gradient(160deg, #192128, #11171d); border: 1px solid #394650; box-shadow: 0 24px 64px rgba(0,0,0,.62), inset 0 1px 0 rgba(255,255,255,.07); }
+.compare-menu[hidden] { display: none; }
+.compare-menu-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; margin-bottom: 11px; }
+.compare-menu-head strong { display: block; font-size: 15px; line-height: 1.2; font-weight: 650; color: #fff; letter-spacing: -.015em; }
+.compare-menu-head small { display: block; margin-top: 3px; color: #8f9da7; font-size: 11px; }
+.compare-close { width: 27px; height: 27px; flex: 0 0 27px; display: grid; place-items: center; border-radius: 50%; border-radius: 50%; border: 1px solid #34424c; background: #141c23; color: #aebbc3; font-size: 17px; line-height: 1; padding: 0; cursor: pointer; }
+.compare-close:hover { background: #202b34; color: #fff; }
+.compare-options { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.compare-option { position: relative; display: block; cursor: pointer; min-width: 0; }
+.compare-option input { position: absolute; opacity: 0; width: 1px; height: 1px; pointer-events: none; }
+.compare-option-ui { display: flex; align-items: center; gap: 7px; min-height: 37px; padding: 5px 8px; border-radius: 10px; border-radius: 10px; border: 1px solid #303c46; background: rgba(9,14,19,.55); transition: border-color .15s ease, background .15s ease; }
+.compare-letter { width: 22px; height: 22px; flex: 0 0 22px; display: grid; place-items: center; border-radius: 7px; border: 1px solid color-mix(in srgb, var(--opt-accent) 46%, transparent); color: var(--opt-accent); font: 800 10px/1 "Cascadia Mono", Consolas, monospace; }
+.compare-name { flex: 1 1 auto; min-width: 0; color: #c6d0d6; font-size: 11px; line-height: 1.15; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.compare-check { width: 16px; height: 16px; flex: 0 0 16px; display: grid; place-items: center; border-radius: 5px; border: 1px solid #4b5b67; color: #0c1318; font: 800 10px/1 "Segoe UI", sans-serif; }
+.compare-option:hover .compare-option-ui { border-color: #526472; background: rgba(255,255,255,.055); }
+.compare-option input:checked + .compare-option-ui { border-color: var(--opt-accent); background: color-mix(in srgb, var(--opt-accent) 12%, #10161c); }
+.compare-option input:checked + .compare-option-ui .compare-letter { background: var(--opt-accent); color: #0b1115; }
+.compare-option input:checked + .compare-option-ui .compare-name { color: #fff; }
+.compare-option input:checked + .compare-option-ui .compare-check { background: var(--opt-accent); border-color: var(--opt-accent); }
+.compare-option input:checked + .compare-option-ui .compare-check::after { content: "✓"; }
+.compare-option input:focus-visible + .compare-option-ui { outline: 2px solid #f6f2e7; outline-offset: 2px; }
+.compare-presets { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 11px; }
+.compare-presets button { border: 1px solid #34434e; background: transparent; color: #a9b7c0; border-radius: 999px; padding: 5px 9px; font-size: 10px; line-height: 1.1; cursor: pointer; }
+.compare-presets button:hover { background: #202b34; color: #fff; }
+.compare-menu-foot { display: flex; align-items: center; justify-content: flex-end; gap: 7px; margin-top: 12px; padding-top: 11px; border-top: 1px solid #2a353f; }
+.compare-exit { margin-right: auto; border: 1px solid #40505c; background: transparent; color: #c4d0d7; border-radius: 10px; padding: 8px 11px; font-size: 11px; font-weight: 600; cursor: pointer; }
+.compare-exit:hover { background: #202b34; color: #fff; }
+.compare-exit[hidden] { display: none; }
+.compare-apply { border: 1px solid #d8e7df; background: #e8f1ea; color: #111a17; border-radius: 10px; padding: 8px 13px; font-size: 11.5px; font-weight: 700; cursor: pointer; }
+.compare-apply:hover:not(:disabled) { background: #fff; }
+.compare-apply:disabled { opacity: .42; cursor: not-allowed; }
+@media (max-width: 900px) {
+  .review-tabs-wrap { overflow: visible; }
+  .review-tabs { flex: 1 1 auto; min-width: 0; overflow-x: auto; }
+  .compare-menu { width: 356px; }
+}
+@media (max-width: 480px) {
+  .compare-menu { position: fixed; top: 92px; left: 12px; right: 12px; width: auto; max-width: none; }
+  .compare-options { grid-template-columns: 1fr 1fr; }
+}
   </style>
 </head>
 <body>
@@ -1365,7 +1414,13 @@ button:focus-visible { outline: 2px solid #f6f2e7; outline-offset: 3px; }
         <button type="button" class="review-tab" id="tab-h" role="tab" aria-selected="false" aria-controls="concept-h" data-design="h" tabindex="-1" style="--tab-accent:#ffd447"><span class="tab-letter">H</span><span><strong>Brick Pop</strong><small>Neo-brutalist pop</small></span></button>
         <button type="button" class="review-tab" id="tab-i" role="tab" aria-selected="false" aria-controls="concept-i" data-design="i" tabindex="-1" style="--tab-accent:#ffb9a5"><span class="tab-letter">I</span><span><strong>Soft Clay</strong><small>Pastel tactility</small></span></button>
       </div>
-      <button type="button" class="compare-toggle" id="compare-toggle" aria-pressed="false"><span class="compare-icon" aria-hidden="true"><i></i><i></i><i></i></span><span><strong>Compare all three</strong><small>Side-by-side view</small></span></button>
+      <button type="button" class="compare-toggle" id="compare-toggle" aria-pressed="false" aria-haspopup="dialog" aria-expanded="false" aria-controls="compare-menu"><span class="compare-icon" aria-hidden="true"><i></i><i></i><i></i></span><span><strong>Compare designs</strong><small>Pick any designs</small></span></button>
+      <div class="compare-menu" id="compare-menu" role="dialog" aria-modal="false" aria-labelledby="compare-menu-title" hidden>
+        <div class="compare-menu-head"><div><strong id="compare-menu-title">Build your comparison</strong><small>Pick any two or more directions.</small></div><button type="button" class="compare-close" id="compare-close" aria-label="Close comparison chooser">×</button></div>
+        <div class="compare-options" id="compare-options" role="group" aria-label="Designs to compare"></div>
+        <div class="compare-presets" aria-label="Quick selections"><button type="button" data-compare-preset="original">Original three</button><button type="button" data-compare-preset="new">New six</button><button type="button" data-compare-preset="all">All nine</button><button type="button" data-compare-preset="clear">Clear</button></div>
+        <div class="compare-menu-foot"><button type="button" class="compare-exit" id="compare-exit" hidden>Exit compare</button><button type="button" class="compare-apply" id="compare-apply" disabled>Pick at least 2</button></div>
+      </div>
     </div>
   </header>
   <nav class="screen-nav" aria-label="Preview screen">
@@ -2599,13 +2654,17 @@ button:focus-visible { outline: 2px solid #f6f2e7; outline-offset: 3px; }
   </main>
   <footer class="review-footer"><strong>Interactive design proposals only.</strong> All data and states are simulated · no app code changed · the installed signed app remains dark v0.2.0-alpha.4. Use the A–I tabs, the seven-screen rail, or Compare all nine.</footer>
   <script>
-/* RootMyPoco · interactive design-review shell + in-prototype navigation */
+/* RootMyPoco · interactive nine-direction review with custom comparison selection */
 (() => {
   "use strict";
   const DESIGNS = ["a", "b", "c", "d", "e", "f", "g", "h", "i"];
   const SCREENS = ["home", "live", "checks", "integrity", "history", "settings", "recovery"];
   const ACCENTS = { a: "#62e6b5", b: "#39edff", c: "#e6b878", d: "#cba8ff", e: "#8cecff", f: "#62d4ff", g: "#ff6259", h: "#ffd447", i: "#ffb9a5" };
-  const NAV_ALIASES = { d: { integrity: "checks", recovery: "history" }, e: { integrity: "checks", recovery: "history" }, f: { integrity: "checks", recovery: "history" }, g: {}, h: { integrity: "checks", recovery: "history" }, i: { integrity: "checks", recovery: "history" } };
+  const NAV_ALIASES = {
+    d: { integrity: "checks", recovery: "history" }, e: { integrity: "checks", recovery: "history" },
+    f: { integrity: "checks", recovery: "history" }, g: {},
+    h: { integrity: "checks", recovery: "history" }, i: { integrity: "checks", recovery: "history" },
+  };
   const root = document.documentElement;
   const stageEl = document.querySelector(".review-stage");
   const tabs = Array.from(document.querySelectorAll(".review-tab"));
@@ -2613,7 +2672,57 @@ button:focus-visible { outline: 2px solid #f6f2e7; outline-offset: 3px; }
   const screenButtons = Array.from(document.querySelectorAll(".screen-button"));
   const positionEl = document.querySelector(".screen-position");
   const compareToggle = document.getElementById("compare-toggle");
-  const state = { design: "a", screen: "home", compare: false };
+  const compareMenu = document.getElementById("compare-menu");
+  const compareOptions = document.getElementById("compare-options");
+  const compareApply = document.getElementById("compare-apply");
+  const compareExit = document.getElementById("compare-exit");
+  const compareClose = document.getElementById("compare-close");
+  const state = { design: "a", screen: "home", compare: false, compareKeys: [] };
+
+  /* Build the chooser from the A–I tabs so labels and colours stay in sync. */
+  tabs.forEach((tab) => {
+    const key = tab.dataset.design;
+    const name = tab.querySelector("strong").textContent;
+    const label = document.createElement("label");
+    label.className = "compare-option";
+    label.style.setProperty("--opt-accent", ACCENTS[key]);
+    const input = document.createElement("input");
+    input.type = "checkbox";
+    input.value = key;
+    input.setAttribute("data-compare-key", "");
+    const ui = document.createElement("span");
+    ui.className = "compare-option-ui";
+    ui.innerHTML = `<span class="compare-letter">${key.toUpperCase()}</span><span class="compare-name">${name}</span><span class="compare-check" aria-hidden="true"></span>`;
+    label.append(input, ui);
+    compareOptions.append(label);
+  });
+  const compareInputs = Array.from(compareOptions.querySelectorAll("input[data-compare-key]"));
+
+  function checkedKeys() {
+    return DESIGNS.filter((key) => compareInputs.some((input) => input.value === key && input.checked));
+  }
+
+  function updateCompareControls() {
+    const count = checkedKeys().length;
+    compareApply.disabled = count < 2;
+    compareApply.textContent = count < 2 ? "Pick at least 2" : `Compare ${count} selected`;
+    compareExit.hidden = !state.compare;
+  }
+
+  function syncMenuFromState() {
+    compareInputs.forEach((input) => { input.checked = state.compareKeys.includes(input.value); });
+    updateCompareControls();
+  }
+
+  function setCompareMenu(open) {
+    compareMenu.hidden = !open;
+    compareToggle.setAttribute("aria-expanded", open ? "true" : "false");
+    if (open) {
+      syncMenuFromState();
+      const first = compareInputs.find((input) => input.checked) || compareInputs[0];
+      first?.focus({ preventScroll: true });
+    }
+  }
 
   function readHash() {
     const raw = decodeURIComponent((window.location.hash || "").replace(/^#/, "")).trim().toLowerCase();
@@ -2621,7 +2730,14 @@ button:focus-visible { outline: 2px solid #f6f2e7; outline-offset: 3px; }
     const parts = raw.split("/").filter(Boolean);
     if (parts[0] === "compare") {
       state.compare = true;
-      if (parts[1] && SCREENS.includes(parts[1])) state.screen = parts[1];
+      let screenIndex = 1;
+      if (parts[1] && parts[1].includes(",")) {
+        const requested = parts[1].split(",").filter((key) => DESIGNS.includes(key));
+        if (requested.length >= 2) state.compareKeys = DESIGNS.filter((key) => requested.includes(key));
+        screenIndex = 2;
+      }
+      if (parts[screenIndex] && SCREENS.includes(parts[screenIndex])) state.screen = parts[screenIndex];
+      if (state.compareKeys.length < 2) state.compareKeys = ["a", "b", "c"];
       return;
     }
     state.compare = false;
@@ -2630,7 +2746,7 @@ button:focus-visible { outline: 2px solid #f6f2e7; outline-offset: 3px; }
   }
 
   function hashForState() {
-    return state.compare ? `#compare/${state.screen}` : `#${state.design}/${state.screen}`;
+    return state.compare ? `#compare/${state.compareKeys.join(",")}/${state.screen}` : `#${state.design}/${state.screen}`;
   }
 
   function syncHash() {
@@ -2653,20 +2769,22 @@ button:focus-visible { outline: 2px solid #f6f2e7; outline-offset: 3px; }
 
     tabs.forEach((tab) => {
       const active = !state.compare && tab.dataset.design === state.design;
+      const picked = state.compare && state.compareKeys.includes(tab.dataset.design);
       tab.classList.toggle("is-active", active);
+      tab.classList.toggle("is-compare-picked", picked);
       tab.setAttribute("aria-selected", active ? "true" : "false");
       tab.tabIndex = tab.dataset.design === state.design ? 0 : -1;
     });
 
     panes.forEach((pane) => {
-      const visible = state.compare || pane.dataset.concept === state.design;
+      const visible = state.compare ? state.compareKeys.includes(pane.dataset.concept) : pane.dataset.concept === state.design;
       pane.classList.toggle("is-active", !state.compare && pane.dataset.concept === state.design);
       pane.hidden = !visible;
     });
 
     compareToggle.setAttribute("aria-pressed", state.compare ? "true" : "false");
-    compareToggle.querySelector("strong").textContent = state.compare ? "Exit compare" : `Compare all ${DESIGNS.length}`;
-    compareToggle.querySelector("small").textContent = state.compare ? "Back to single view" : "Side-by-side view";
+    compareToggle.querySelector("strong").textContent = state.compare ? `Comparing ${state.compareKeys.length}` : "Compare designs";
+    compareToggle.querySelector("small").textContent = state.compare ? "Edit selection" : "Pick any designs";
 
     screenButtons.forEach((btn) => {
       const active = btn.dataset.screen === state.screen;
@@ -2704,7 +2822,7 @@ button:focus-visible { outline: 2px solid #f6f2e7; outline-offset: 3px; }
         if (app.classList.contains("menu-open")) setMenu(app, false);
       }
       if (Object.prototype.hasOwnProperty.call(NAV_ALIASES, app.dataset.app)) {
-        const activeGo = NAV_ALIASES[app.dataset.app][state.screen] || state.screen;
+        const activeGo = NAV_ALIASES_SAFE(app.dataset.app)[state.screen] || state.screen;
         app.querySelectorAll("[data-nav]").forEach((btn) => {
           const active = btn.dataset.go === activeGo;
           btn.classList.toggle("is-active", active);
@@ -2714,13 +2832,17 @@ button:focus-visible { outline: 2px solid #f6f2e7; outline-offset: 3px; }
         if (fTitle) fTitle.textContent = state.screen.charAt(0).toUpperCase() + state.screen.slice(1);
       }
     });
+    updateCompareControls();
     syncHash();
   }
+
+  function NAV_ALIASES_SAFE(key) { return NAV_ALIASES[key]; }
 
   function selectDesign(design) {
     if (!DESIGNS.includes(design)) return;
     state.design = design;
     state.compare = false;
+    setCompareMenu(false);
     apply();
   }
 
@@ -2747,8 +2869,31 @@ button:focus-visible { outline: 2px solid #f6f2e7; outline-offset: 3px; }
 
   screenButtons.forEach((btn) => btn.addEventListener("click", () => selectScreen(btn.dataset.screen)));
 
-  compareToggle.addEventListener("click", () => {
-    state.compare = !state.compare;
+  compareToggle.addEventListener("click", (event) => {
+    event.stopPropagation();
+    setCompareMenu(compareMenu.hidden);
+  });
+  compareClose.addEventListener("click", () => setCompareMenu(false));
+  compareOptions.addEventListener("change", updateCompareControls);
+  compareMenu.querySelectorAll("[data-compare-preset]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const preset = btn.dataset.comparePreset;
+      const keys = preset === "all" ? DESIGNS : preset === "new" ? ["d", "e", "f", "g", "h", "i"] : preset === "original" ? ["a", "b", "c"] : [];
+      compareInputs.forEach((input) => { input.checked = keys.includes(input.value); });
+      updateCompareControls();
+    });
+  });
+  compareApply.addEventListener("click", () => {
+    const keys = checkedKeys();
+    if (keys.length < 2) return;
+    state.compareKeys = keys;
+    state.compare = true;
+    setCompareMenu(false);
+    apply();
+  });
+  compareExit.addEventListener("click", () => {
+    state.compare = false;
+    setCompareMenu(false);
     apply();
   });
 
@@ -2761,6 +2906,7 @@ button:focus-visible { outline: 2px solid #f6f2e7; outline-offset: 3px; }
   });
 
   document.addEventListener("click", (event) => {
+    if (!event.target.closest("#compare-menu") && !event.target.closest("#compare-toggle")) setCompareMenu(false);
     const toggle = event.target.closest("[data-menu-toggle]");
     if (toggle) {
       const app = toggle.closest(".c-app");
@@ -2779,6 +2925,7 @@ button:focus-visible { outline: 2px solid #f6f2e7; outline-offset: 3px; }
 
   document.addEventListener("keydown", (event) => {
     if (event.key !== "Escape") return;
+    setCompareMenu(false);
     document.querySelectorAll(".c-app.menu-open").forEach((app) => setMenu(app, false));
   });
 
@@ -2788,6 +2935,7 @@ button:focus-visible { outline: 2px solid #f6f2e7; outline-offset: 3px; }
   });
 
   readHash();
+  syncMenuFromState();
   apply();
 })();
   </script>
