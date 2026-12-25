@@ -8,3 +8,8 @@
 .i-app>article[data-screen="integrity"],.i-app>article[data-screen="settings"]{padding-top:16px;padding-bottom:94px}
 .i-integrity .i-clay{margin-top:10px!important;padding:13px 14px}.i-integrity .i-play{margin-top:9px;padding:12px 14px}.i-play h3{font-size:28px;margin:7px 0 2px}.i-verdict{padding:4px 0}.i-req{margin-top:7px;padding:7px 9px;font-size:9.5px;line-height:1.45}.i-integrity>.i-btn{margin-top:8px;min-height:44px}.i-small{margin-top:6px;font-size:9.5px}
 .i-settings .i-set{margin-top:9px;padding:11px 13px}.i-toggle{padding:4px 0}.i-build div{padding:5px 8px}.i-about{margin-top:8px}
+/* Second remote-QA pass: small remaining overflows */
+.d-app>article[data-screen="settings"]{padding-top:14px;padding-bottom:90px}
+.e-app>article[data-screen="integrity"]{padding-top:13px;padding-bottom:82px}.e-proof h3{font-size:28px}.e-proof p{margin-bottom:7px}.e-play h3{font-size:26px}.e-verdict{padding:3px 0}.e-req{font-size:9px;line-height:1.42}.e-integrity .e-glassbtn{min-height:42px}
+.i-app>article[data-screen="integrity"]{padding-top:13px;padding-bottom:82px}.i-integrity .i-proof{margin-bottom:6px}.i-verdict{padding:3px 0}.i-integrity>.i-btn{min-height:42px}
+.i-app>article[data-screen="settings"]{padding-top:14px;padding-bottom:86px}.i-settings .i-toggle{padding:3px 0}
