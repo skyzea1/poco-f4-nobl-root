@@ -34,15 +34,7 @@ package install, or network connection; the CSS, markup, and JavaScript are inli
   Selected tabs show a check mark, and changing the preview screen keeps the chosen
   subset in sync. Shareable links encode the subset, e.g.
   `#compare/a,d,i/integrity`.
-- **My Mix** opens a 7 × 9 checkbox matrix: seven screen rows (Home, Live Root,
-  Checks, Integrity, History, Settings, Recovery) and one checkbox for each of
-  the nine designs in every row. Checking a new design for a screen automatically
-  unchecks the old one, so every slot holds exactly one source. Presets include
-  Example mix, All Aurora, Surprise me and Clear. Applying opens a working hybrid
-  preview: each screen is rendered by its chosen design, and navigating to another
-  screen switches to that screen's assigned design. Edit mix or exit from the
-  banner; clicking any A–I tab also exits. Shareable hashes use screen order,
-  e.g. `#mix/d,e,f,g,h,i,c/home`.
+- **My Mix** is an autosaving guided studio. It opens at **Mix 1 of 7 · Home** with nine large design checkboxes for that screen. Checking a design saves immediately to local storage and the URL hash, updates the live preview beside the builder, and shows a saved confirmation. **Save & next** moves through Live Root, Checks, Integrity, History, Settings and Recovery in order; **Back** and the seven-step progress rail allow revisiting any saved screen. The last step finishes to the complete hybrid preview. Presets include Example mix, All Aurora, Surprise me and Clear. Mixes persist across reloads and share via #mix/d,e,f,g,h,i,c/home.
 - Each prototype has its **own working in-app navigation**: Aurora's vertical
   command rail, Neon's floating bottom dock, and Calm's chapter-list overlay.
 - Shareable hashes include `#a/home`, `#b/live`, `#c/recovery`, and

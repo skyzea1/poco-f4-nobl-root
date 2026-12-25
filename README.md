@@ -93,7 +93,7 @@ live in these documents; this README stays a short overview and map.
 - [`AGENTS.md`](AGENTS.md) — build, safety, evidence, and documentation rules for coding agents.
 - [`docs/AI-REVIEW-LOG.md`](docs/AI-REVIEW-LOG.md) — record of Codex/subagent reviews, refusals, and the DSH questioning skill.
 - [`docs/INTEGRITY-CHECKER-RESEARCH.md`](docs/INTEGRITY-CHECKER-RESEARCH.md) — root-checker, Key Attestation, and Play Integrity feasibility/licensing review.
-- [`docs/APP-DESIGN-PROPOSALS.md`](docs/APP-DESIGN-PROPOSALS.md) — nine genuinely different UI directions in an [interactive HTML review](docs/designs/html/index.html), also **[hosted on GitHub Pages](https://skyzea1.github.io/poco-f4-nobl-root/)** with custom comparison selection and a My Mix 7-screen × 9-design checkbox customizer, awaiting selection.
+- [`docs/APP-DESIGN-PROPOSALS.md`](docs/APP-DESIGN-PROPOSALS.md) — nine genuinely different UI directions in an [interactive HTML review](docs/designs/html/index.html), also **[hosted on GitHub Pages](https://skyzea1.github.io/poco-f4-nobl-root/)** with custom comparison selection and an autosaving seven-step My Mix studio, awaiting selection.
 - [`.github/copilot-instructions.md`](.github/copilot-instructions.md) — short GitHub Copilot guidance.
 - [`.github/PULL_REQUEST_TEMPLATE.md`](.github/PULL_REQUEST_TEMPLATE.md) — pull request safety and docs checklist.
 - [`.github/ISSUE_TEMPLATE/bug_report.md`](.github/ISSUE_TEMPLATE/bug_report.md) — reproducible problem template.

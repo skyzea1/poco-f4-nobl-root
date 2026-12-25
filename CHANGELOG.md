@@ -176,6 +176,7 @@ development timeline. This project does not yet publish numbered releases.
   remote GitHub Actions run `51738879132`: 63/63 screens, all interactions, mobile
   checks, zero browser errors; deployed to the GitHub Pages site.
 - **Bottom navigation update:** moved navigation controls to the bottom for Aurora Command (horizontal command deck), Obsidian Calm (editorial chapter index), Fluent Mica (bottom NavigationView), Glyph Matrix (hardware keys below display) and Brick Pop (bottom folder tray). B, D, E and I already had bottom navigation. Remote GitHub Actions run 51741842207 passed 63/63 screens, all interactions (including bottom-nav geometry), mobile checks and zero browser errors; redeployed to GitHub Pages.
+- **My Mix autosaving studio:** converted My Mix to a guided seven-step wizard labeled Mix 1 of 7 through Mix 7 of 7. Each checkbox click now saves that screen's choice immediately to localStorage and the URL hash, updates the live desktop preview beside the builder, and confirms Saved. Save & next advances through all seven screens; Back, progress rail, presets, persistence across reload, finish and exit are verified. Remote GitHub Actions run 51749990728 passed 63/63 screens, all interactions, mobile checks and zero browser errors; redeployed to GitHub Pages.
 
 ## 2026-12-22 — Research pivot and payload/oracle fix
 
