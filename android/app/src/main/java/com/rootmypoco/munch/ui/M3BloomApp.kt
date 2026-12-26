@@ -44,6 +44,7 @@ import com.rootmypoco.munch.RootSessionRunner
 import com.rootmypoco.munch.RunHistoryStore
 import com.rootmypoco.munch.RunRecord
 import com.rootmypoco.munch.ShizukuController
+import com.rootmypoco.munch.sha256Hex
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
@@ -53,8 +54,6 @@ import java.security.MessageDigest
 import java.util.UUID
 
 private const val SETTINGS = "rootmypoco.settings.v1"
-
-private fun sha256(bytes: ByteArray): String = bytes.joinToString("") { "%02x".format(it) }
 
 @Composable
 fun RootMyPocoApp() {
@@ -124,13 +123,13 @@ fun RootMyPocoApp() {
                 var prepError: String? = null
                 withContext(Dispatchers.IO) {
                     try {
-                        val bundled = context.assets.open("munch-stamp").use { sha256(it.readBytes()) }
-                        check(bundled == EXPECTED_SHA256) { "Bundled payload hash mismatch: $bundled" }
+                        val bundled = context.assets.open("munch-stamp").use { sha256Hex(it.readBytes()) }
+                        check(bundled == EXPECTED_SHA256) { "Bundled payload hash mismatch: ${bundled.take(16)}…" }
                         withContext(Dispatchers.Main) { prepLabel = "Staging payload through Shizuku…" }
                         context.assets.open("munch-stamp").use { input -> ShizukuController.writeFile(REMOTE_PATH, "700", input) }
                         withContext(Dispatchers.Main) { prepLabel = "Checking on-device SHA-256…" }
                         val remoteHash = ShizukuController.capture(arrayOf("sha256sum", REMOTE_PATH)).trim().substringBefore(' ')
-                        check(remoteHash.equals(EXPECTED_SHA256, ignoreCase = true)) { "On-device payload hash mismatch: $remoteHash" }
+                        check(remoteHash.equals(EXPECTED_SHA256, ignoreCase = true)) { "On-device payload hash mismatch: ${remoteHash.take(16)}…" }
                         withContext(Dispatchers.Main) { prepLabel = "Starting native orchestrator…" }
                         RootSessionRunner.run { event ->
                             withContext(Dispatchers.Main) {

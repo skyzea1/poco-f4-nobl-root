@@ -41,4 +41,12 @@ class OfflineCheckParserTest {
         assertTrue(report.checks.first { it.id == "mounts" }.tone == CheckTone.WARN)
         assertTrue(report.checks.first { it.id == "verified-boot" }.tone == CheckTone.WARN)
     }
+
+    @Test fun readOnlyOverlayIsNormalAndMustNotBeFlaggedAsWritable() {
+        val overlay = clean.replace("/dev/block/dm-1 on /vendor type erofs (ro,seclabel,relatime)", "overlay on /product/overlay type overlay (ro,seclabel,relatime,lowerdir=/product/overlay)")
+        val report = OfflineCheckParser.parse(overlay, strongBoxAdvertised = false)
+        val mounts = report.checks.first { it.id == "mounts" }
+        assertEquals(CheckTone.GOOD, mounts.tone)
+        assertFalse(mounts.detail.contains("Writable or overlay-like"))
+    }
 }

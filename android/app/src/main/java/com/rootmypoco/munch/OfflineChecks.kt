@@ -62,7 +62,7 @@ object OfflineCheckParser {
             when {
                 id.isBlank() -> "Identity not reported by the bridge."
                 id.contains("uid=0(root)") -> "$id — bridge is already privileged; this does not prove RootMyPoco performed a write."
-                id.contains("uid=2000(shell)") -> "$id — normal ADB-shell identity. RootMyPoco root exists only inside its verified native child session."
+                id.contains("uid=2000(shell)") -> "${id.substringBefore(" groups=").substringBefore(" context=")}${if (id.contains(" context=")) " · " + id.substringAfter(" context=").substringBefore(" ") else ""} — normal ADB-shell identity. RootMyPoco root exists only inside its verified native child session."
                 else -> id
             },
             if (id.isBlank()) CheckTone.INFO else CheckTone.INFO,
@@ -88,7 +88,7 @@ object OfflineCheckParser {
             if (safeProps.isEmpty()) "No Magisk, KernelSU or APatch properties in the getprop snapshot." else "Reported: ${safeProps.take(6).joinToString(" · ")}",
             if (safeProps.isEmpty()) CheckTone.GOOD else CheckTone.WARN,
         )
-        val mountProblems = mounts.filter { m -> Regex("""\b(rw|overlay|tmpfs)\b""", RegexOption.IGNORE_CASE).containsMatchIn(m) }
+        val mountProblems = mounts.filter { m -> Regex("""\b(rw|tmpfs)\b""", RegexOption.IGNORE_CASE).containsMatchIn(m) }
         checks += OfflineCheck(
             "mounts", "System, vendor and verified mounts",
             when {
