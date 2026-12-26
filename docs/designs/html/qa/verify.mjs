@@ -401,26 +401,75 @@ const finalSub = await page.locator("#mix-toggle small").textContent();
 const finalTitle = await page.title();
 record("interactions", "finalStandardizedMix", Object.values(finalResults).every((r) => r.pass) && finalLabel === "Final Edition" && finalSub === "Standardized selected mix" && finalTitle.includes("Final Edition"), { screens: finalResults, finalLabel, finalSub, finalTitle });
 
-/* ---------- Final Themes: Liquid Glass, M3 Bloom and Soft Clay in dark + light ---------- */
+/* ---------- Final Themes: six appearance-only skins over the frozen Final Edition layout ---------- */
 const finalThemes = [{ key: "e", name: "Liquid Glass" }, { key: "d", name: "M3 Bloom" }, { key: "i", name: "Soft Clay" }];
 const themeAppearances = ["dark", "light"];
+const layoutStyleKeys = ["fontFamily", "fontSize", "fontWeight", "fontStyle", "lineHeight", "letterSpacing", "textTransform", "whiteSpace", "textAlign", "display", "position", "flexDirection", "justifyContent", "alignItems", "gap", "gridTemplateColumns", "gridTemplateRows", "paddingTop", "paddingRight", "paddingBottom", "paddingLeft", "marginTop", "marginRight", "marginBottom", "marginLeft", "borderTopWidth", "borderRightWidth", "borderBottomWidth", "borderLeftWidth", "borderTopLeftRadius", "borderTopRightRadius", "borderBottomRightRadius", "borderBottomLeftRadius", "boxSizing", "transform", "transformOrigin"];
+
+async function captureFrozenLayout(source, screen) {
+  const article = page.locator(`#concept-${source} .app article[data-screen="${screen}"]`);
+  return await article.evaluate((el, styleKeys) => {
+    const round = (value) => Math.round(value * 100) / 100;
+    const pack = (root, origin) => [root, ...root.querySelectorAll("*")].map((node) => {
+      const cs = getComputedStyle(node);
+      const r = node.getBoundingClientRect();
+      const item = { tag: node.tagName, cls: typeof node.className === "string" ? node.className : node.getAttribute("class") || "", x: round(r.left - origin.left), y: round(r.top - origin.top), w: round(r.width), h: round(r.height) };
+      for (const key of styleKeys) item[key] = cs[key];
+      return item;
+    });
+    const app = el.closest(".app");
+    const articleRect = el.getBoundingClientRect();
+    const appRect = app.getBoundingClientRect();
+    const dock = app.querySelector(".d-nav,.e-dock,.i-dock");
+    return { source: app.dataset.app, screen: el.dataset.screen, text: el.textContent.replace(/\s+/g, " ").trim(), article: pack(el, articleRect), dock: dock ? pack(dock, appRect) : [] };
+  }, layoutStyleKeys);
+}
+
+function frozenLayoutDifferences(base, current) {
+  const first = [];
+  let total = 0;
+  const mismatch = (part, index, property, expected, actual) => {
+    total += 1;
+    if (first.length < 10) first.push({ part, index, property, expected, actual });
+  };
+  if (base.source !== current.source) mismatch("app", 0, "source", base.source, current.source);
+  if (base.screen !== current.screen) mismatch("app", 0, "screen", base.screen, current.screen);
+  if (base.text !== current.text) mismatch("article", 0, "textContent", base.text.slice(0, 120), current.text.slice(0, 120));
+  for (const part of ["article", "dock"]) {
+    if (base[part].length !== current[part].length) mismatch(part, 0, "nodeCount", base[part].length, current[part].length);
+    const count = Math.min(base[part].length, current[part].length);
+    for (let i = 0; i < count; i += 1) {
+      for (const key of Object.keys(base[part][i])) {
+        const expected = base[part][i][key]; const actual = current[part][i]?.[key];
+        if (["x", "y", "w", "h"].includes(key)) {
+          if (typeof actual !== "number" || Math.abs(expected - actual) > 0.06) mismatch(part, i, key, expected, actual);
+        } else if (expected !== actual) mismatch(part, i, key, expected, actual);
+      }
+    }
+  }
+  return { total, first };
+}
+
+/* 1. Freeze the approved Final Edition as the geometry, typography and content baseline. */
+const frozenBaseline = {};
+await page.goto(`${pageUrl}#mix/i,e,d,d,i,d,e/recovery`, { waitUntil: "load" });
+await page.waitForSelector("body.is-final");
+await page.waitForTimeout(180);
+for (const screen of screens) {
+  await page.locator(`.screen-button[data-screen='${screen}']`).click();
+  await page.waitForFunction(({ paneId, screenName }) => {
+    const visible = [...document.querySelectorAll(".concept-pane")].find((pane) => !pane.hidden);
+    return document.body.classList.contains("is-final") && !document.body.classList.contains("theme-mode") && visible?.id === paneId && visible.querySelector(".app")?.dataset.activeScreen === screenName;
+  }, { paneId: `concept-${finalExpected[screen]}`, screenName: screen });
+  await page.waitForTimeout(110);
+  frozenBaseline[screen] = await captureFrozenLayout(finalExpected[screen], screen);
+}
+const baselineSummary = Object.fromEntries(screens.map((screen) => [screen, { source: frozenBaseline[screen].source, articleNodes: frozenBaseline[screen].article.length, dockNodes: frozenBaseline[screen].dock.length, textLength: frozenBaseline[screen].text.length }]));
+record("interactions", "finalEditionFrozenBaseline", screens.every((screen) => frozenBaseline[screen].source === finalExpected[screen] && frozenBaseline[screen].article.length > 10 && frozenBaseline[screen].dock.length > 5), { screens: baselineSummary });
+
+/* 2. Every direction/appearance must render the same Final Edition pane with identical content and geometry. */
 const themeColors = {};
-const themeColorParts = (value) => {
-  const match = String(value).match(/rgba?\(\s*([\d.]+)[,\s]+([\d.]+)[,\s]+([\d.]+)(?:[,\s/]+([\d.]+%?))?\s*\)/);
-  if (!match) return null;
-  const alpha = match[4] === undefined ? 1 : match[4].endsWith("%") ? parseFloat(match[4]) / 100 : parseFloat(match[4]);
-  return [+match[1], +match[2], +match[3], alpha];
-};
-const themeLuminance = (parts) => {
-  const [r, g, b] = parts.slice(0, 3).map((v) => { const c = v / 255; return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4; });
-  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
-};
-const themeContrast = (fg, bg) => {
-  const a = themeColorParts(fg); const b = themeColorParts(bg);
-  if (!a || !b || a[3] < 0.99 || b[3] < 0.99) return 0;
-  const l1 = themeLuminance(a); const l2 = themeLuminance(b);
-  return Math.round(((Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05)) * 100) / 100;
-};
+const themePaint = {};
 for (const theme of finalThemes) {
   for (const appearance of themeAppearances) {
     await page.goto(`${pageUrl}#theme/${theme.key}/${appearance}/home`, { waitUntil: "load" });
@@ -428,13 +477,14 @@ for (const theme of finalThemes) {
     await page.waitForTimeout(160);
     const results = {};
     for (const screen of screens) {
+      const source = finalExpected[screen];
       await page.locator(`.screen-button[data-screen='${screen}']`).click();
-      await page.waitForFunction(({ key, name }) => {
+      await page.waitForFunction(({ paneId, screenName }) => {
         const visible = [...document.querySelectorAll(".concept-pane")].find((pane) => !pane.hidden);
-        return document.querySelector(".review-stage")?.classList.contains("is-theme") && visible?.id === `concept-${key}` && visible.querySelector(".app")?.dataset.activeScreen === name;
-      }, { key: theme.key, name: screen });
+        return document.querySelector(".review-stage")?.classList.contains("is-theme") && visible?.id === paneId && visible.querySelector(".app")?.dataset.activeScreen === screenName;
+      }, { paneId: `concept-${source}`, screenName: screen });
       await page.waitForTimeout(110);
-      const article = page.locator(`#concept-${theme.key} .app article[data-screen="${screen}"]`);
+      const article = page.locator(`#concept-${source} .app article[data-screen="${screen}"]`);
       const metrics = await article.evaluate((el) => {
         const appRect = el.closest(".app").getBoundingClientRect();
         let overflowRight = 0;
@@ -447,85 +497,48 @@ for (const theme of finalThemes) {
         }
         return { verticalOverflow: el.scrollHeight - el.clientHeight, horizontalOverflow: el.scrollWidth - el.clientWidth, overflowRight: Math.round(Math.max(0, overflowRight) * 10) / 10, scrollHeight: el.scrollHeight, clientHeight: el.clientHeight, scrollWidth: el.scrollWidth, clientWidth: el.clientWidth };
       });
-      let readability = null;
-      if (theme.key === "d" && screen === "home") {
-        /* M3 Bloom: every quick-action tile must pair its own tonal surface with readable label + value colours. */
-        const pairs = await article.evaluate((el) => [...el.querySelectorAll(".d-tile")].flatMap((tile) => {
-          const bg = getComputedStyle(tile).backgroundColor;
-          return [...tile.children].filter((child) => ["SPAN", "STRONG"].includes(child.tagName)).map((child) => ({ name: child.textContent.trim(), color: getComputedStyle(child).color, bg }));
-        }));
-        const checks = pairs.map((pair) => ({ ...pair, ratio: themeContrast(pair.color, pair.bg) }));
-        checks.forEach((check) => { check.pass = check.ratio >= 4.5; });
-        readability = { type: "tonalTileContrast", checks, pass: checks.length === 8 && checks.every((check) => check.pass) };
-      }
-      if (theme.key === "d" && screen === "history") {
-        const btn = await article.evaluate((el) => { const node = el.querySelector(".d-history-actions .d-btn.danger"); return node ? { text: node.textContent.trim(), color: getComputedStyle(node).color, bg: getComputedStyle(node).backgroundColor } : null; });
-        const ratio = btn ? themeContrast(btn.color, btn.bg) : 0;
-        readability = { type: "dangerActionContrast", btn, ratio, pass: Boolean(btn) && ratio >= 4.5 };
-      }
-      if (theme.key === "i" && screen === "history") {
-        const btn = await article.evaluate((el) => { const node = el.querySelector(".i-actions .i-btn.danger"); return node ? { text: node.textContent.trim(), color: getComputedStyle(node).color, bg: getComputedStyle(node).backgroundColor } : null; });
-        if (appearance === "dark") { const ratio = btn ? themeContrast(btn.color, btn.bg) : 0; readability = { type: "dangerActionContrast", btn, ratio, pass: Boolean(btn) && ratio >= 4.5 }; }
-        else readability = { type: "dangerActionSemantic", btn, pass: Boolean(btn) && btn.color === "rgb(168, 74, 53)" };
-      }
-      if (theme.key === "i" && appearance === "dark" && screen === "live") {
-        const labels = await article.evaluate((el) => { const appBg = getComputedStyle(el.closest(".app")).backgroundColor; return { bg: appBg, items: [...el.querySelectorAll(".i-beadlabels span")].map((node) => ({ name: node.textContent.trim(), color: getComputedStyle(node).color })) }; });
-        const bg = labels.bg === "rgba(0, 0, 0, 0)" || labels.bg === "transparent" ? "rgb(27, 30, 59)" : labels.bg;
-        const items = labels.items.map((item) => ({ ...item, bg, ratio: themeContrast(item.color, bg) }));
-        items.forEach((item) => { item.pass = item.ratio >= 4.5; });
-        readability = { type: "liveStepLabelContrast", items, pass: items.length === 4 && items.every((item) => item.pass) };
-      }
-      if (theme.key === "e" && screen === "checks") {
-        /* Liquid Glass: the last row of each glass group must sit inside the rounded surface, with visible bottom breathing room. */
-        const groups = await article.evaluate((el) => [...el.querySelectorAll(".e-group-body")].map((body) => { const last = body.lastElementChild; return { rows: body.querySelectorAll(".e-row").length, gap: Math.round((body.getBoundingClientRect().bottom - last.getBoundingClientRect().bottom) * 10) / 10 }; }));
-        const geometryPass = groups.length === 2 && groups.every((group) => group.rows === 6 && group.gap >= 10);
-        if (appearance === "light") {
-          const badge = await article.evaluate((el) => { const node = el.querySelector(".e-group-head .badge.pink"); return node ? { text: node.textContent.trim(), color: getComputedStyle(node).color, bg: getComputedStyle(node).backgroundColor } : null; });
-          const ratio = badge ? themeContrast(badge.color, badge.bg) : 0;
-          readability = { type: "glassChecksReadability", groups, geometryPass, badge, badgeRatio: ratio, pass: geometryPass && Boolean(badge) && ratio >= 4.5 };
-        } else readability = { type: "glassChecksGeometry", groups, pass: geometryPass };
-      }
-      if (theme.key === "e" && appearance === "light" && screen === "history") {
-        const btn = await article.evaluate((el) => { const node = el.querySelector(".e-actions .e-glassbtn.danger"); return node ? { text: node.textContent.trim(), color: getComputedStyle(node).color, bg: getComputedStyle(node).backgroundColor } : null; });
-        const ratio = btn ? themeContrast(btn.color, btn.bg) : 0;
-        readability = { type: "dangerActionContrast", btn, ratio, pass: Boolean(btn) && ratio >= 4.5 };
-      }
-      if (theme.key === "e" && appearance === "light" && screen === "settings") {
-        const note = await article.evaluate((el) => { const node = el.querySelector(".e-appearance-note"); return node ? { text: node.textContent.trim(), color: getComputedStyle(node).color } : null; });
-        readability = { type: "appearanceHelperContrast", note, pass: Boolean(note) && note.color === "rgb(49, 78, 120)" };
-      }
+      const snapshot = await captureFrozenLayout(source, screen);
+      const differences = frozenLayoutDifferences(frozenBaseline[screen], snapshot);
+      const visiblePane = await page.locator(".concept-pane:not([hidden])").getAttribute("id");
+      const paint = await article.evaluate((el) => { const app = el.closest(".app"); const cs = getComputedStyle(app); const title = el.querySelector(".d-title,.e-title,.i-title"); return { appText: cs.color, appBackground: cs.backgroundImage !== "none" ? cs.backgroundImage : cs.backgroundColor, titleColor: title ? getComputedStyle(title).color : null, titleFont: title ? getComputedStyle(title).fontFamily : null }; });
       let settingsSelection = null;
-      if (screen === "settings") settingsSelection = await page.locator(`#concept-${theme.key} .app article[data-screen="settings"] [class*="-seg"] span.on`).textContent();
-      const pass = metrics.verticalOverflow <= 1 && metrics.horizontalOverflow <= 1 && metrics.overflowRight <= 1 && (screen !== "settings" || settingsSelection === appearance.toUpperCase()) && (!readability || readability.pass);
-      results[screen] = { pass, settingsSelection, ...metrics, ...(readability ? { readability } : {}) };
-      await page.locator(`#concept-${theme.key} .app-shell`).screenshot({ path: path.join(screenshots, `theme-${theme.key}-${appearance}-${screen}-app.png`) });
+      if (screen === "settings") settingsSelection = await page.locator('#concept-d .app article[data-screen="settings"] .d-segment span.on').textContent();
+      const layoutPass = differences.total === 0 && snapshot.source === source && visiblePane === `concept-${source}`;
+      const pass = layoutPass && metrics.verticalOverflow <= 1 && metrics.horizontalOverflow <= 1 && metrics.overflowRight <= 1 && (screen !== "settings" || settingsSelection === appearance.toUpperCase());
+      results[screen] = { pass, source: snapshot.source, visiblePane, settingsSelection, ...metrics, paint, layout: { pass: layoutPass, textMatches: frozenBaseline[screen].text === snapshot.text, comparedNodes: frozenBaseline[screen].article.length + frozenBaseline[screen].dock.length, differences: differences.total, firstDifferences: differences.first } };
+      await page.locator(`#concept-${source} .app-shell`).screenshot({ path: path.join(screenshots, `theme-${theme.key}-${appearance}-${screen}-app.png`) });
     }
-    const themeInfo = await page.locator(`#concept-${theme.key} .app`).evaluate((el) => { const cs = getComputedStyle(el); return { textColor: cs.color, fontFamily: cs.fontFamily }; });
-    themeColors[`${theme.key}/${appearance}`] = themeInfo.textColor;
+    const modeKey = `${theme.key}/${appearance}`;
+    themePaint[modeKey] = results.recovery.paint;
+    themeColors[modeKey] = results.recovery.paint.appText;
     const toolbarVisible = await page.locator("#theme-toolbar").isVisible();
     const activeTheme = await page.locator("[data-theme-design][aria-pressed='true']").getAttribute("data-theme-design");
     const activeAppearance = await page.locator("[data-theme-appearance][aria-pressed='true']").getAttribute("data-theme-appearance");
     const title = await page.title();
-    record("interactions", `finalTheme-${theme.key}-${appearance}`, Object.values(results).every((r) => r.pass) && toolbarVisible && activeTheme === theme.key && activeAppearance === appearance && title.includes(theme.name) && title.includes(appearance === "dark" ? "Dark" : "Light"), { screens: results, toolbarVisible, activeTheme, activeAppearance, title, themeInfo });
+    record("interactions", `finalTheme-${theme.key}-${appearance}`, Object.values(results).every((r) => r.pass) && toolbarVisible && activeTheme === theme.key && activeAppearance === appearance && title.includes(theme.name) && title.includes(appearance === "dark" ? "Dark" : "Light"), { screens: results, toolbarVisible, activeTheme, activeAppearance, title, architecture: "appearance-only over Final Edition" });
   }
 }
 const distinctModes = finalThemes.every((theme) => themeColors[`${theme.key}/dark`] !== themeColors[`${theme.key}/light`]);
 record("interactions", "finalThemeAppearancePalettesDistinct", distinctModes, { themeColors });
+const paintSignatures = Object.values(themePaint).map((paint) => JSON.stringify(paint));
+record("interactions", "finalThemePaintSignaturesDistinct", new Set(paintSignatures).size === 6, { themePaint });
 
-/* Toolbar switching: M3 Bloom dark -> light -> Liquid Glass light -> Soft Clay dark */
+/* Toolbar switching must change paint only: the visible pane stays on the Final Edition source for Home. */
 await page.goto(`${pageUrl}#theme/e/dark/home`, { waitUntil: "load" });
 await page.waitForSelector("body.theme-mode.theme-e.theme-dark");
+const visibleThemeHome = () => page.evaluate(() => ({ hash: location.hash, visible: [...document.querySelectorAll(".concept-pane")].find((pane) => !pane.hidden)?.id, source: [...document.querySelectorAll(".concept-pane")].find((pane) => !pane.hidden)?.querySelector(".app")?.dataset.app }));
+const initialGlassHome = await visibleThemeHome();
 await page.locator("[data-theme-design='d']").click();
 await page.waitForSelector("body.theme-mode.theme-d.theme-dark");
-const switchToBloom = await page.evaluate(() => ({ hash: location.hash, visible: [...document.querySelectorAll(".concept-pane")].find((pane) => !pane.hidden)?.id }));
+const switchToBloom = await visibleThemeHome();
 await page.locator("[data-theme-appearance='light']").click();
 await page.waitForSelector("body.theme-mode.theme-d.theme-light");
-const switchToLight = await page.evaluate(() => ({ hash: location.hash, visible: [...document.querySelectorAll(".concept-pane")].find((pane) => !pane.hidden)?.id }));
+const switchToLight = await visibleThemeHome();
 await page.locator("[data-theme-design='i']").click();
 await page.locator("[data-theme-appearance='dark']").click();
 await page.waitForSelector("body.theme-mode.theme-i.theme-dark");
-const switchToClay = await page.evaluate(() => ({ hash: location.hash, visible: [...document.querySelectorAll(".concept-pane")].find((pane) => !pane.hidden)?.id }));
-record("interactions", "finalThemeToolbarSwitching", switchToBloom.hash === "#theme/d/dark/home" && switchToBloom.visible === "concept-d" && switchToLight.hash === "#theme/d/light/home" && switchToLight.visible === "concept-d" && switchToClay.hash === "#theme/i/dark/home" && switchToClay.visible === "concept-i", { switchToBloom, switchToLight, switchToClay });
+const switchToClay = await visibleThemeHome();
+record("interactions", "finalThemeToolbarSwitching", initialGlassHome.hash === "#theme/e/dark/home" && switchToBloom.hash === "#theme/d/dark/home" && switchToLight.hash === "#theme/d/light/home" && switchToClay.hash === "#theme/i/dark/home" && [initialGlassHome, switchToBloom, switchToLight, switchToClay].every((state) => state.visible === "concept-i" && state.source === "i"), { initialGlassHome, switchToBloom, switchToLight, switchToClay });
 
 /* ---------- Deep link + mobile smoke tests ---------- */
 const deep = await context.newPage();

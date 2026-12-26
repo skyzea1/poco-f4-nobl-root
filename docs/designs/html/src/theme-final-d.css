@@ -1,0 +1,152 @@
+/* M3 BLOOM · appearance-only skins for the frozen Final Edition layout.
+   Targets only I (Home, History) and E (Live, Recovery); D Checks/Integrity/Settings already are M3 Bloom.
+   Only paint properties are declared. Geometry, fonts, spacing, content and behaviour are untouched. */
+body.is-final.theme-mode.theme-d.theme-dark {
+  --m3f-app-bg:radial-gradient(260px 220px at 100% 0%,rgba(168,112,255,.18),transparent 72%),radial-gradient(260px 230px at 0% 100%,rgba(90,90,220,.16),transparent 72%),#141019;
+  --m3f-ink:#f4edff; --m3f-soft:#d3c4e8; --m3f-muted:#c6b8da; --m3f-strong:#f8f2ff; --m3f-accent:#d0bcff; --m3f-title-accent:#d0bcff;
+  --m3f-card-shadow:0 10px 24px rgba(0,0,0,.24); --m3f-hero-bg:linear-gradient(150deg,#3d2c63,#302548 58%,#4d3049); --m3f-hero-h2:#f5ecff; --m3f-hero-p:#d3c4e8; --m3f-hero-accent:#e8d9ff; --m3f-hero-border:#59417a;
+  --m3f-bubble-bg:#8ef0cc; --m3f-bubble-ink:#0d2b23; --m3f-bubble-shadow:0 6px 14px rgba(0,0,0,.25); --m3f-brand-ink:#281747;
+  --m3f-chip-bg:rgba(255,255,255,.11); --m3f-chip-ink:#efe6ff; --m3f-ok-bg:#8ef0cc; --m3f-ok-ink:#0d2b23; --m3f-warn-bg:#ffd0a1; --m3f-warn-ink:#4a260d; --m3f-darkpill-bg:#3c3059; --m3f-darkpill-ink:#eadfff; --m3f-darkpill-border:#514269;
+  --m3f-primary-bg:#d0bcff; --m3f-primary-ink:#281747; --m3f-primary-shadow:0 8px 18px rgba(0,0,0,.28); --m3f-tonal-bg:#3c3059; --m3f-tonal-ink:#eadfff; --m3f-tonal-shadow:none; --m3f-tonal-border:#514269;
+  --m3f-danger-bg:#51372d; --m3f-danger-ink:#ffbe9d; --m3f-danger-shadow:none;
+  --m3f-dock-bg:rgba(33,25,48,.97); --m3f-dock-border:rgba(196,168,255,.19); --m3f-dock-shadow:0 10px 24px rgba(0,0,0,.36); --m3f-dock-ink:#bcaed0; --m3f-dock-active-ink:#f4edff; --m3f-dock-active-bg:#4a3a70; --m3f-dock-active-border:rgba(196,168,255,.22); --m3f-dock-active-shadow:inset 0 1px 0 rgba(255,255,255,.1),0 4px 10px rgba(0,0,0,.22);
+  --m3f-mint-bg:#1e463d; --m3f-sky-bg:#263e5b; --m3f-lav-bg:#392e56; --m3f-peach-bg:#51372d; --m3f-mint-ink:#8ef0cc; --m3f-sky-ink:#a7d4ff; --m3f-lav-ink:#e3d3ff; --m3f-peach-ink:#ffbe9d; --m3f-tile-label:#d0c3e2; --m3f-tile-small:#c6b8da;
+  --m3f-well-bg:#211826; --m3f-well-shadow:0 10px 24px rgba(0,0,0,.22); --m3f-well-head:#d2c5e5; --m3f-well-accent:#8ef0cc; --m3f-well-ink:#f0e7ff; --m3f-well-time:#bcaed0; --m3f-well-green:#8ef0cc; --m3f-well-cyan:#a7d4ff; --m3f-well-warm:#ffbe9d; --m3f-met-border:rgba(255,255,255,.12); --m3f-met-label:#c3b0df; --m3f-met-strong:#fff;
+  --m3f-run-warm-ink:#ffbe9d; --m3f-run-warm-sub:#f0d3c2; --m3f-run-cool-ink:#a7d4ff; --m3f-run-cool-sub:#c4def5; --m3f-run-time:#d0c3e2; --m3f-run-ico-bg:rgba(255,255,255,.1); --m3f-run-ico-ink:#ffbe9d; --m3f-run-ico-shadow:none;
+  --m3f-feed-bg:linear-gradient(155deg,#251b31,#1d1627); --m3f-feed-border:rgba(196,168,255,.16); --m3f-feed-shadow:0 10px 24px rgba(0,0,0,.2); --m3f-feed-head:#d9c7ef; --m3f-feed-accent:#8ef0cc; --m3f-feed-ink:#f6edff; --m3f-feed-time:#bcaed0; --m3f-feed-green:#8ef0cc; --m3f-feed-cyan:#a7d4ff; --m3f-feed-warm:#ffbe9d;
+  --m3f-progress-track:rgba(255,255,255,.12); --m3f-progress-on:linear-gradient(90deg,#d0bcff,#8ef0cc); --m3f-progress-glow:0 0 8px rgba(208,188,255,.25); --m3f-stage-label:#d9c7ff;
+  --m3f-orb-bg:rgba(255,255,255,.09); --m3f-orb-border:rgba(255,255,255,.14); --m3f-orb-ink:#f4edff; --m3f-orb-shadow:none; --m3f-brand-dot:#d0bcff; --m3f-brand-dot-shadow:0 0 8px rgba(208,188,255,.45);
+  --m3f-warn-card-bg:linear-gradient(145deg,#57392e,#4a2f2d); --m3f-warn-card-border:#6b4a3d; --m3f-warn-title:#ffe0cc; --m3f-warn-text:#f0d3c2; --m3f-warn-code:#e2bda9; --m3f-warn-icon-bg:#ffb59b; --m3f-warn-icon-ink:#4a1c0a;
+  --m3f-alert-bg:linear-gradient(150deg,#4c2834,#4c302d); --m3f-alert-border:#6b3e49; --m3f-alert-title:#ffe0e4; --m3f-alert-text:#f0c9d0; --m3f-alert-big-bg:#ff9ca6; --m3f-alert-big-ink:#4c111b; --m3f-alert-big-border:#ffc2c8; --m3f-alert-big-shadow:none;
+  --m3f-safe-bg:linear-gradient(150deg,#21473f,#1f3e3b); --m3f-safe-border:#2e6658; --m3f-safe-title:#a7f5db; --m3f-safe-text:#c7e9df; --m3f-safe-strong:#eafff8; --m3f-safegrid-bg:rgba(255,255,255,.08); --m3f-safegrid-border:rgba(255,255,255,.12); --m3f-safegrid-ink:#d9fff3; --m3f-step-ink:#d0c3e2; --m3f-step-num-bg:#3c3059; --m3f-step-num-ink:#e3d3ff; --m3f-step-num-border:rgba(196,168,255,.2);
+}
+body.is-final.theme-mode.theme-d.theme-light {
+  --m3f-app-bg:radial-gradient(240px 200px at 100% 0%,#ffe5ee,transparent 72%),radial-gradient(240px 220px at 0% 100%,#e7e0ff,transparent 72%),#fef7ff;
+  --m3f-ink:#231b2d; --m3f-soft:#51425e; --m3f-muted:#65566f; --m3f-strong:#231b2d; --m3f-accent:#6845b8; --m3f-title-accent:#6845b8;
+  --m3f-card-shadow:0 8px 18px rgba(73,54,119,.08); --m3f-hero-bg:linear-gradient(145deg,#e9ddff 0%,#f3dcff 45%,#ffd8e4 100%); --m3f-hero-h2:#231b2d; --m3f-hero-p:#51425e; --m3f-hero-accent:#5b379b; --m3f-hero-border:#eadcf5;
+  --m3f-bubble-bg:#0d6248; --m3f-bubble-ink:#fff; --m3f-bubble-shadow:0 6px 14px rgba(13,98,72,.22); --m3f-brand-ink:#fff;
+  --m3f-chip-bg:rgba(255,255,255,.7); --m3f-chip-ink:#4e367d; --m3f-ok-bg:#c9f2df; --m3f-ok-ink:#0d6248; --m3f-warn-bg:#ffdcc8; --m3f-warn-ink:#8d3b19; --m3f-darkpill-bg:#e9ddff; --m3f-darkpill-ink:#4e2f7a; --m3f-darkpill-border:#d8c7f5;
+  --m3f-primary-bg:#6845b8; --m3f-primary-ink:#fff; --m3f-primary-shadow:0 8px 18px rgba(104,69,184,.24); --m3f-tonal-bg:#e9ddff; --m3f-tonal-ink:#33205c; --m3f-tonal-shadow:none; --m3f-tonal-border:#d8c7f5;
+  --m3f-danger-bg:#ffdcc8; --m3f-danger-ink:#8d3b19; --m3f-danger-shadow:none;
+  --m3f-dock-bg:rgba(253,247,255,.97); --m3f-dock-border:#eddef4; --m3f-dock-shadow:0 8px 20px rgba(73,54,119,.1); --m3f-dock-ink:#65566f; --m3f-dock-active-ink:#3b2766; --m3f-dock-active-bg:#e9ddff; --m3f-dock-active-border:#e9ddff; --m3f-dock-active-shadow:inset 0 1px 0 rgba(255,255,255,.8),0 4px 10px rgba(104,69,184,.14);
+  --m3f-mint-bg:#c9f2df; --m3f-sky-bg:#d4e8ff; --m3f-lav-bg:#e9ddff; --m3f-peach-bg:#ffdcc8; --m3f-mint-ink:#0d6248; --m3f-sky-ink:#174f89; --m3f-lav-ink:#3c2a62; --m3f-peach-ink:#8d3b19; --m3f-tile-label:#51425e; --m3f-tile-small:#4d4a67;
+  --m3f-well-bg:#2b1e3f; --m3f-well-shadow:0 10px 24px rgba(50,30,75,.16); --m3f-well-head:#d8c7ef; --m3f-well-accent:#9ff0d1; --m3f-well-ink:#f6edff; --m3f-well-time:#bcaed0; --m3f-well-green:#9ff0d1; --m3f-well-cyan:#a7d4ff; --m3f-well-warm:#ffbe9d; --m3f-met-border:rgba(64,45,94,.14); --m3f-met-label:#61517a; --m3f-met-strong:#231b2d;
+  --m3f-run-warm-ink:#8d3b19; --m3f-run-warm-sub:#7a4a35; --m3f-run-cool-ink:#174f89; --m3f-run-cool-sub:#365e82; --m3f-run-time:#67517b; --m3f-run-ico-bg:rgba(255,255,255,.5); --m3f-run-ico-ink:#8d3b19; --m3f-run-ico-shadow:inset 0 1px 0 rgba(255,255,255,.8);
+  --m3f-feed-bg:#2b1e3f; --m3f-feed-border:#45325e; --m3f-feed-shadow:0 10px 24px rgba(50,30,75,.16); --m3f-feed-head:#d8c7ef; --m3f-feed-accent:#9ff0d1; --m3f-feed-ink:#f6edff; --m3f-feed-time:#bcaed0; --m3f-feed-green:#9ff0d1; --m3f-feed-cyan:#a7d4ff; --m3f-feed-warm:#ffbe9d;
+  --m3f-progress-track:rgba(104,69,184,.16); --m3f-progress-on:linear-gradient(90deg,#7c5ce0,#22a88d); --m3f-progress-glow:0 0 8px rgba(104,69,184,.18); --m3f-stage-label:#5b379b;
+  --m3f-orb-bg:rgba(255,255,255,.72); --m3f-orb-border:#e4d6ef; --m3f-orb-ink:#51425e; --m3f-orb-shadow:0 2px 6px rgba(73,54,119,.08); --m3f-brand-dot:#6845b8; --m3f-brand-dot-shadow:none;
+  --m3f-warn-card-bg:linear-gradient(145deg,#ffdcc8,#ffe9db); --m3f-warn-card-border:#f0c5ae; --m3f-warn-title:#8d3b19; --m3f-warn-text:#6f3e2b; --m3f-warn-code:#8a5a48; --m3f-warn-icon-bg:#9a4520; --m3f-warn-icon-ink:#fff;
+  --m3f-alert-bg:linear-gradient(145deg,#ffd8e4,#ffe0d2); --m3f-alert-border:#f5c9d2; --m3f-alert-title:#691d35; --m3f-alert-text:#714050; --m3f-alert-big-bg:#b3261e; --m3f-alert-big-ink:#fff; --m3f-alert-big-border:#d8645c; --m3f-alert-big-shadow:none;
+  --m3f-safe-bg:linear-gradient(150deg,#c9f2df,#d7f7e9); --m3f-safe-border:#a8dfcd; --m3f-safe-title:#075d4c; --m3f-safe-text:#164a40; --m3f-safe-strong:#0b3f35; --m3f-safegrid-bg:rgba(255,255,255,.48); --m3f-safegrid-border:rgba(255,255,255,.7); --m3f-safegrid-ink:#0d5547; --m3f-step-ink:#4d3a61; --m3f-step-num-bg:#e9ddff; --m3f-step-num-ink:#4f2e82; --m3f-step-num-border:#d8c7f5;
+}
+/* Shared M3 canvas */
+body.is-final.theme-mode.theme-d .i-app, body.is-final.theme-mode.theme-d .e-app { background:var(--m3f-app-bg); color:var(--m3f-ink); }
+body.is-final.theme-mode.theme-d .e-app:before { background:none; }
+body.is-final.theme-mode.theme-d .i-title, body.is-final.theme-mode.theme-d .e-title { color:var(--m3f-ink); text-shadow:none; }
+body.is-final.theme-mode.theme-d .i-title em { color:var(--m3f-title-accent); }
+body.is-final.theme-mode.theme-d .i-sub, body.is-final.theme-mode.theme-d .e-sub { color:var(--m3f-soft); }
+body.is-final.theme-mode.theme-d .e-app { --e-ink:var(--m3f-ink); --e-soft:var(--m3f-soft); }
+/* Brand and chips */
+body.is-final.theme-mode.theme-d .i-brand { color:var(--m3f-ink); }
+body.is-final.theme-mode.theme-d .i-brand i { background:linear-gradient(135deg,#d0bcff,#b69cff 55%,#ffb3d0); color:var(--m3f-brand-ink); box-shadow:0 4px 10px rgba(0,0,0,.24); }
+body.is-final.theme-mode.theme-d.theme-light .i-brand i { background:linear-gradient(135deg,#6845b8,#9b6cff 55%,#ff86ad); color:#fff; box-shadow:0 4px 10px rgba(104,69,184,.24); }
+body.is-final.theme-mode.theme-d .i-edition { background:var(--m3f-chip-bg); color:var(--m3f-chip-ink); box-shadow:0 2px 6px rgba(73,54,119,.08); }
+body.is-final.theme-mode.theme-d .e-brand { color:var(--m3f-ink); }
+body.is-final.theme-mode.theme-d .e-brand i { background:var(--m3f-brand-dot); box-shadow:var(--m3f-brand-dot-shadow); }
+body.is-final.theme-mode.theme-d .e-orb { background:var(--m3f-orb-bg); border-color:var(--m3f-orb-border); color:var(--m3f-orb-ink); box-shadow:var(--m3f-orb-shadow); backdrop-filter:none; -webkit-backdrop-filter:none; }
+body.is-final.theme-mode.theme-d .i-pill, body.is-final.theme-mode.theme-d .e-pill { background:var(--m3f-chip-bg); border-color:var(--m3f-orb-border); color:var(--m3f-chip-ink); box-shadow:none; backdrop-filter:none; }
+body.is-final.theme-mode.theme-d .i-pill.green, body.is-final.theme-mode.theme-d .e-pill.ok { background:var(--m3f-ok-bg); color:var(--m3f-ok-ink); }
+body.is-final.theme-mode.theme-d .i-pill.warm, body.is-final.theme-mode.theme-d .e-pill.warn { background:var(--m3f-warn-bg); color:var(--m3f-warn-ink); border-color:transparent; }
+body.is-final.theme-mode.theme-d .e-pill.dark { background:var(--m3f-darkpill-bg); color:var(--m3f-darkpill-ink); border-color:var(--m3f-darkpill-border); }
+body.is-final.theme-mode.theme-d .e-pill.dark i { background:var(--m3f-brand-dot) !important; box-shadow:none !important; }
+/* I · Home and History — frozen Soft Clay structure wearing M3 tonal surfaces */
+body.is-final.theme-mode.theme-d .i-clay, body.is-final.theme-mode.theme-d .i-feature { box-shadow:var(--m3f-card-shadow); }
+body.is-final.theme-mode.theme-d .i-hero { background:var(--m3f-hero-bg); box-shadow:var(--m3f-card-shadow); backdrop-filter:none; -webkit-backdrop-filter:none; }
+body.is-final.theme-mode.theme-d .i-bubble { background:var(--m3f-bubble-bg); color:var(--m3f-bubble-ink); box-shadow:var(--m3f-bubble-shadow); }
+body.is-final.theme-mode.theme-d .i-hero h2 { color:var(--m3f-hero-h2); }
+body.is-final.theme-mode.theme-d .i-hero p { color:var(--m3f-hero-p); }
+body.is-final.theme-mode.theme-d .i-tile.i-mint { background:var(--m3f-mint-bg); box-shadow:var(--m3f-card-shadow); }
+body.is-final.theme-mode.theme-d .i-tile.i-sky { background:var(--m3f-sky-bg); box-shadow:var(--m3f-card-shadow); }
+body.is-final.theme-mode.theme-d .i-tile.i-lav { background:var(--m3f-lav-bg); box-shadow:var(--m3f-card-shadow); }
+body.is-final.theme-mode.theme-d .i-tile.i-peach { background:var(--m3f-peach-bg); box-shadow:var(--m3f-card-shadow); }
+body.is-final.theme-mode.theme-d .i-tile span { color:var(--m3f-tile-label); }
+body.is-final.theme-mode.theme-d .i-tile strong { color:var(--m3f-lav-ink); }
+body.is-final.theme-mode.theme-d .i-tile.i-mint strong { color:var(--m3f-mint-ink); }
+body.is-final.theme-mode.theme-d .i-tile.i-sky strong { color:var(--m3f-sky-ink); }
+body.is-final.theme-mode.theme-d .i-tile.i-lav strong { color:var(--m3f-lav-ink); }
+body.is-final.theme-mode.theme-d .i-tile.i-peach strong { color:var(--m3f-peach-ink); }
+body.is-final.theme-mode.theme-d .i-tile small { color:var(--m3f-tile-small); }
+body.is-final.theme-mode.theme-d .i-btn.peach, body.is-final.theme-mode.theme-d .i-btn.peach { background:var(--m3f-primary-bg); color:var(--m3f-primary-ink); box-shadow:var(--m3f-primary-shadow); text-shadow:none; }
+body.is-final.theme-mode.theme-d .i-btn.soft { background:var(--m3f-tonal-bg); color:var(--m3f-tonal-ink); box-shadow:var(--m3f-tonal-shadow); }
+body.is-final.theme-mode.theme-d .i-actions .i-btn.soft:last-child { background:var(--m3f-danger-bg); color:var(--m3f-danger-ink) !important; box-shadow:var(--m3f-danger-shadow); }
+body.is-final.theme-mode.theme-d .i-foot { color:var(--m3f-muted); }
+body.is-final.theme-mode.theme-d .i-foot button { color:var(--m3f-accent); }
+body.is-final.theme-mode.theme-d .i-feature { background:var(--m3f-hero-bg); }
+body.is-final.theme-mode.theme-d .i-feature h3 { color:var(--m3f-hero-h2); }
+body.is-final.theme-mode.theme-d .i-feature p { color:var(--m3f-hero-p); }
+body.is-final.theme-mode.theme-d .i-feature .met { border-top-color:var(--m3f-met-border); }
+body.is-final.theme-mode.theme-d .i-feature .met span { color:var(--m3f-met-label); }
+body.is-final.theme-mode.theme-d .i-feature .met strong { color:var(--m3f-met-strong); }
+body.is-final.theme-mode.theme-d .i-run.i-peach { background:var(--m3f-peach-bg); box-shadow:var(--m3f-card-shadow); }
+body.is-final.theme-mode.theme-d .i-run.i-sky { background:var(--m3f-sky-bg); box-shadow:var(--m3f-card-shadow); }
+body.is-final.theme-mode.theme-d .i-run .ico { background:var(--m3f-run-ico-bg); color:var(--m3f-run-ico-ink); box-shadow:var(--m3f-run-ico-shadow); }
+body.is-final.theme-mode.theme-d .i-run strong { color:var(--m3f-run-warm-ink); }
+body.is-final.theme-mode.theme-d .i-run small { color:var(--m3f-run-warm-sub); }
+body.is-final.theme-mode.theme-d .i-run.cool strong { color:var(--m3f-run-cool-ink); }
+body.is-final.theme-mode.theme-d .i-run.cool small { color:var(--m3f-run-cool-sub); }
+body.is-final.theme-mode.theme-d .i-run time { color:var(--m3f-run-time); }
+body.is-final.theme-mode.theme-d .i-wellterm.hist { background:var(--m3f-well-bg); box-shadow:var(--m3f-well-shadow); backdrop-filter:none; -webkit-backdrop-filter:none; }
+body.is-final.theme-mode.theme-d .i-termhead { color:var(--m3f-well-head); }
+body.is-final.theme-mode.theme-d .i-termhead span:last-child { color:var(--m3f-well-accent); }
+body.is-final.theme-mode.theme-d .i-log { color:var(--m3f-well-ink); }
+body.is-final.theme-mode.theme-d .i-log time { color:var(--m3f-well-time); }
+body.is-final.theme-mode.theme-d .i-log.g { color:var(--m3f-well-green); }
+body.is-final.theme-mode.theme-d .i-log.b { color:var(--m3f-well-cyan); }
+body.is-final.theme-mode.theme-d .i-log.w { color:var(--m3f-well-warm); }
+/* Docks — M3 rounded navigation treatment on I and E structures */
+body.is-final.theme-mode.theme-d .i-dock { background:var(--m3f-dock-bg); box-shadow:var(--m3f-dock-shadow); }
+body.is-final.theme-mode.theme-d .i-dock button { color:var(--m3f-dock-ink); }
+body.is-final.theme-mode.theme-d .i-dock button.is-active { color:var(--m3f-dock-active-ink); }
+body.is-final.theme-mode.theme-d .i-dock button.is-active b { background:var(--m3f-dock-active-bg); color:var(--m3f-dock-active-ink); box-shadow:var(--m3f-dock-active-shadow); }
+body.is-final.theme-mode.theme-d .e-dock { background:var(--m3f-dock-bg); border-color:var(--m3f-dock-border); box-shadow:var(--m3f-dock-shadow); backdrop-filter:blur(16px); -webkit-backdrop-filter:blur(16px); }
+body.is-final.theme-mode.theme-d .e-dock button { color:var(--m3f-dock-ink); }
+body.is-final.theme-mode.theme-d .e-dock button.is-active { background:var(--m3f-dock-active-bg); border-color:var(--m3f-dock-active-border); color:var(--m3f-dock-active-ink); box-shadow:var(--m3f-dock-active-shadow); }
+/* E · Live — frozen Liquid Glass structure wearing M3 surfaces */
+body.is-final.theme-mode.theme-d .e-sheet { background:var(--m3f-card-bg,var(--m3f-tonal-bg)); border-color:var(--m3f-orb-border); box-shadow:var(--m3f-card-shadow); backdrop-filter:none; -webkit-backdrop-filter:none; }
+body.is-final.theme-mode.theme-d .e-sheet:before { background:none; }
+body.is-final.theme-mode.theme-d .e-stage { background:var(--m3f-hero-bg); border-color:var(--m3f-hero-border); box-shadow:var(--m3f-card-shadow); }
+body.is-final.theme-mode.theme-d .e-stage h3 { color:var(--m3f-hero-h2); }
+body.is-final.theme-mode.theme-d .e-stage p { color:var(--m3f-hero-p); }
+body.is-final.theme-mode.theme-d .e-stage .e-label { color:var(--m3f-stage-label) !important; }
+body.is-final.theme-mode.theme-d .e-timer { color:var(--m3f-hero-accent); }
+body.is-final.theme-mode.theme-d .e-prog i { background:var(--m3f-progress-track); }
+body.is-final.theme-mode.theme-d .e-prog i.on { background:var(--m3f-progress-on); box-shadow:var(--m3f-progress-glow); }
+body.is-final.theme-mode.theme-d .e-prog-labels { color:var(--m3f-muted); }
+body.is-final.theme-mode.theme-d .e-prog-labels span.on { color:var(--m3f-hero-accent); }
+body.is-final.theme-mode.theme-d .e-feed { background:var(--m3f-feed-bg); border-color:var(--m3f-feed-border); box-shadow:var(--m3f-feed-shadow); backdrop-filter:none; -webkit-backdrop-filter:none; }
+body.is-final.theme-mode.theme-d .e-feed-head { border-bottom-color:var(--m3f-feed-border); color:var(--m3f-feed-head); }
+body.is-final.theme-mode.theme-d .e-feed-head span:last-child { color:var(--m3f-feed-accent); }
+body.is-final.theme-mode.theme-d .e-logrow { color:var(--m3f-feed-ink); }
+body.is-final.theme-mode.theme-d .e-logrow time { color:var(--m3f-feed-time); }
+body.is-final.theme-mode.theme-d .e-logrow.green { color:var(--m3f-feed-green); }
+body.is-final.theme-mode.theme-d .e-logrow.cyan { color:var(--m3f-feed-cyan); }
+body.is-final.theme-mode.theme-d .e-logrow.warm { color:var(--m3f-feed-warm); }
+body.is-final.theme-mode.theme-d .e-safety { background:var(--m3f-warn-card-bg); border-color:var(--m3f-warn-card-border); box-shadow:none; backdrop-filter:none; -webkit-backdrop-filter:none; }
+body.is-final.theme-mode.theme-d .e-safety strong { color:var(--m3f-warn-title); }
+body.is-final.theme-mode.theme-d .e-safety strong i { background:var(--m3f-warn-icon-bg); color:var(--m3f-warn-icon-ink); }
+body.is-final.theme-mode.theme-d .e-safety p { color:var(--m3f-warn-text); }
+body.is-final.theme-mode.theme-d .e-safety code { color:var(--m3f-warn-code); }
+/* E · Recovery */
+body.is-final.theme-mode.theme-d .e-alert { background:var(--m3f-alert-bg); border-color:var(--m3f-alert-border); box-shadow:var(--m3f-card-shadow); }
+body.is-final.theme-mode.theme-d .e-alert .big { background:var(--m3f-alert-big-bg); color:var(--m3f-alert-big-ink); border-color:var(--m3f-alert-big-border); box-shadow:var(--m3f-alert-big-shadow); }
+body.is-final.theme-mode.theme-d .e-alert h3 { color:var(--m3f-alert-title); }
+body.is-final.theme-mode.theme-d .e-alert p { color:var(--m3f-alert-text); }
+body.is-final.theme-mode.theme-d .e-safe { background:var(--m3f-safe-bg); border-color:var(--m3f-safe-border); box-shadow:none; backdrop-filter:none; -webkit-backdrop-filter:none; }
+body.is-final.theme-mode.theme-d .e-safe h3 { color:var(--m3f-safe-title); }
+body.is-final.theme-mode.theme-d .e-safe p { color:var(--m3f-safe-text); }
+body.is-final.theme-mode.theme-d .e-safe p b { color:var(--m3f-safe-strong); }
+body.is-final.theme-mode.theme-d .e-safegrid span { background:var(--m3f-safegrid-bg); border-color:var(--m3f-safegrid-border); color:var(--m3f-safegrid-ink); }
+body.is-final.theme-mode.theme-d .e-steps li { color:var(--m3f-step-ink); }
+body.is-final.theme-mode.theme-d .e-steps b { background:var(--m3f-step-num-bg); color:var(--m3f-step-num-ink); border-color:var(--m3f-step-num-border); }
+body.is-final.theme-mode.theme-d .e-glassbtn { background:var(--m3f-tonal-bg); color:var(--m3f-tonal-ink); border-color:var(--m3f-tonal-border); box-shadow:var(--m3f-tonal-shadow); text-shadow:none; backdrop-filter:none; -webkit-backdrop-filter:none; }
+body.is-final.theme-mode.theme-d .e-glassbtn.primary { background:var(--m3f-primary-bg); color:var(--m3f-primary-ink); border-color:var(--m3f-primary-bg); box-shadow:var(--m3f-primary-shadow); }

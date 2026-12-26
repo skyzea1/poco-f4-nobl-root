@@ -276,6 +276,7 @@
     const mixSource = state.mix[state.screen];
     const isTheme = state.themeMode;
     const themeSource = isTheme ? state.themeDesign : null;
+    const themePaneSource = isTheme ? FINAL_MIX[state.screen] : null;
     const isFinal = state.mixMode && SCREENS.every((screen) => state.mix[screen] === FINAL_MIX[screen]);
     const isFinalLook = isFinal || isTheme;
     root.style.setProperty("--active-accent", state.compare ? "#ece5d5" : isTheme ? ACCENTS[themeSource] : state.mixMode ? (ACCENTS[mixSource] || "#ffd447") : ACCENTS[state.design]);
@@ -292,9 +293,9 @@
     themeDesignButtons.forEach((btn) => btn.setAttribute("aria-pressed", btn.dataset.themeDesign === state.themeDesign ? "true" : "false"));
     themeAppearanceButtons.forEach((btn) => btn.setAttribute("aria-pressed", btn.dataset.themeAppearance === state.themeAppearance ? "true" : "false"));
     if (isTheme) {
-      const settingsSelector = state.themeDesign === "d" ? ".d-segment span" : state.themeDesign === "e" ? ".e-seg span" : ".i-seg span";
-      const app = document.querySelector(`.app[data-app="${state.themeDesign}"]`);
-      app?.querySelectorAll(`article[data-screen="settings"] ${settingsSelector}`).forEach((span) => {
+      /* Settings always comes from the approved Final Edition (D · M3 Bloom) pane. */
+      const app = document.querySelector('.app[data-app="d"]');
+      app?.querySelectorAll('article[data-screen="settings"] .d-segment span').forEach((span) => {
         const label = span.textContent.trim();
         span.classList.toggle("on", (state.themeAppearance === "dark" && label === "DARK") || (state.themeAppearance === "light" && label === "LIGHT"));
       });
@@ -310,8 +311,8 @@
     });
 
     panes.forEach((pane) => {
-      const visible = state.compare ? state.compareKeys.includes(pane.dataset.concept) : state.mixMode ? pane.dataset.concept === mixSource : state.themeMode ? pane.dataset.concept === themeSource : pane.dataset.concept === state.design;
-      pane.classList.toggle("is-active", state.themeMode ? pane.dataset.concept === themeSource : state.mixMode ? pane.dataset.concept === mixSource : !state.compare && pane.dataset.concept === state.design);
+      const visible = state.compare ? state.compareKeys.includes(pane.dataset.concept) : state.themeMode ? pane.dataset.concept === themePaneSource : state.mixMode ? pane.dataset.concept === mixSource : pane.dataset.concept === state.design;
+      pane.classList.toggle("is-active", state.themeMode ? pane.dataset.concept === themePaneSource : state.mixMode ? pane.dataset.concept === mixSource : !state.compare && pane.dataset.concept === state.design);
       pane.hidden = !visible;
     });
 

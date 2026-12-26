@@ -118,8 +118,3 @@ body.is-final.theme-mode.theme-d.theme-dark .d-factbig span { color:#bcaed0; }
 body.is-final.theme-mode.theme-d.theme-dark .d-factbig strong { color:#f5edff; }
 body.is-final.theme-mode.theme-d.theme-dark .d-steps li { color:#d0c3e2; }
 body.is-final.theme-mode.theme-d.theme-dark .d-steps b { background:#3c3059; color:#e3d3ff; }
-
-/* Readability refinements: dark tonal lavender and warm destructive label */
-body.is-final.theme-mode.theme-d.theme-dark .d-tile.lavender { background: #3c3059; }
-body.is-final.theme-mode.theme-d.theme-dark .d-tile.lavender strong { color: #e3d3ff; }
-body.is-final.theme-mode.theme-d.theme-dark .d-btn.danger { color: #ffbf9d; }

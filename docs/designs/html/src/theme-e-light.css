@@ -130,8 +130,3 @@ body.is-final.theme-mode.theme-e.theme-light .e-safe p b { color:#075644; }
 body.is-final.theme-mode.theme-e.theme-light .e-safegrid span { background:rgba(255,255,255,.42); border-color:rgba(255,255,255,.64); color:#12453d; }
 body.is-final.theme-mode.theme-e.theme-light .e-steps li { color:rgba(14,39,79,.86); }
 body.is-final.theme-mode.theme-e.theme-light .e-steps b { background:rgba(255,255,255,.48); border-color:rgba(255,255,255,.72); color:#15386f; }
-
-/* Readability refinements for daylight glass: semantic colours on light surfaces */
-body.is-final.theme-mode.theme-e.theme-light .e-glassbtn.danger { background-color: #fbe7ee; background-image: linear-gradient(180deg,rgba(255,255,255,.82),rgba(255,219,233,.58)); border-color: rgba(255,255,255,.92); color: #8b1e45; }
-body.is-final.theme-mode.theme-e.theme-light .e-group-head .badge.pink { background: #e8daf5; border-color: #cbb9e5; color: #4f277e; }
-body.is-final.theme-mode.theme-e.theme-light .e-appearance-note { color: #314e78; }
