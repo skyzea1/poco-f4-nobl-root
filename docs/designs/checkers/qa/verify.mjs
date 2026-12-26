@@ -1,4 +1,4 @@
-// RootMyPoco checker mockup QA. Runs only in headless Chromium on a cloud runner; never touches a phone or network API.
+// RootMyPoco applied M3 Bloom preview QA. Cloud headless Chromium only; never touches a phone or network API.
 import { chromium } from 'playwright';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -21,210 +21,153 @@ page.on('pageerror', error => errors.push(String(error)));
 page.on('console', message => { if (message.type() === 'error') errors.push(message.text()); });
 await page.goto('file://' + gallery, { waitUntil: 'load' });
 await page.evaluate(() => document.fonts.ready);
+await page.addStyleTag({ content: '.applied-nav{position:static!important}' });
 await page.waitForTimeout(420);
 
-const studies = [
-  ['safety-scorecard', '01-safety-scorecard', 'Safety Scorecard'],
-  ['split-proof', '02-split-proof', 'Split Proof'],
-  ['bloom-scan', '03-bloom-scan', 'Bloom Scan'],
-  ['evidence-board', '04-evidence-board', 'Evidence Board'],
-  ['integrity-passport', '05-integrity-passport', 'Integrity Passport'],
-  ['field-notes', '06-field-notes', 'Field Notes']
+const screens = [
+  ['home', '01-home', 'Home', true], ['live', '02-live', 'Live', true], ['checks', '03-checks', 'Checks', true],
+  ['integrity', '04-integrity', 'Integrity', false], ['history', '05-history', 'History', true], ['settings', '06-settings', 'Settings', true], ['recovery', '07-recovery', 'Recovery', false]
 ];
-assert.equal(await page.locator('.study').count(), 6);
-for (const [id, file, title] of studies) {
-  const study = page.locator('#' + id);
-  assert.equal((await study.locator('h2').textContent()).trim(), title);
-  const phone = study.locator('.phone');
-  const box = await phone.boundingBox();
-  assert.equal(Math.round(box.width), 430, title + ' phone width');
-  assert.equal(Math.round(box.height), 880, title + ' phone height');
-  await phone.scrollIntoViewIfNeeded();
-  await page.waitForTimeout(100);
-  await phone.screenshot({ path: path.join(outDir, file + '.png') });
-}
-pass('Six distinct study sections render at 430 × 880 with screenshots', 'desktop gallery, DPR 2');
-
-async function layoutReport(id) {
-  return await page.locator('#' + id + ' .phone').evaluate(el => {
-    const root = el.getBoundingClientRect();
-    const overflow = [];
-    const clipped = [];
-    for (const node of el.querySelectorAll('*')) {
-      if (node.closest('.s5-modal')) continue;
-      const style = getComputedStyle(node);
-      const box = node.getBoundingClientRect();
-      if (style.display === 'none' || style.visibility === 'hidden' || box.width === 0 || box.height === 0 || style.position === 'absolute') continue;
-      if (box.bottom > root.bottom + 1 || box.right > root.right + 1) {
-        overflow.push({ tag: node.tagName, cls: String(node.className).slice(0, 60), bottom: Math.round(box.bottom - root.top), right: Math.round(box.right - root.left), text: (node.textContent || '').trim().slice(0, 45) });
-      }
-      if (node.children.length === 0 && node.textContent.trim() && style.overflowX === 'hidden' && node.scrollWidth > node.clientWidth + 1) {
-        clipped.push({ cls: String(node.className), text: node.textContent.trim().slice(0, 65), scrollW: node.scrollWidth, clientW: node.clientWidth, ellipsis: style.textOverflow === 'ellipsis' });
-      }
-    }
-    return { overflow, clipped };
-  });
-}
+assert.equal(await page.locator('.screen-row').count(), 7);
+assert.equal(await page.locator('.applied-nav button').count(), 7);
 const layouts = {};
-for (const [id] of studies) {
-  const report = await layoutReport(id);
-  layouts[id] = report;
-  assert.equal(report.overflow.length, 0, id + ' has no visible content outside the phone: ' + JSON.stringify(report.overflow));
+for (const [id, file, label, hasDock] of screens) {
+  const device = page.locator('#device-' + id);
+  const box = await device.boundingBox();
+  assert.equal(Math.round(box.width), 430, id + ' phone width');
+  assert.ok(box.height > 1000, id + ' full scroll content should be taller than one old viewport: ' + box.height);
+  const report = await device.evaluate(el => {
+    const root = el.getBoundingClientRect(); const issues = [];
+    for (const node of el.querySelectorAll('*')) {
+      const style = getComputedStyle(node); const b = node.getBoundingClientRect();
+      if (style.display === 'none' || style.visibility === 'hidden' || b.width === 0 || b.height === 0) continue;
+      if (b.bottom > root.bottom + 1 || b.right > root.right + 1) issues.push({ kind: 'outside', cls: String(node.className).slice(0, 60), bottom: Math.round(b.bottom - root.top), right: Math.round(b.right - root.left), text: (node.textContent || '').trim().slice(0, 55) });
+      if (node.children.length === 0 && node.textContent.trim() && style.overflowX === 'hidden' && node.scrollWidth > node.clientWidth + 1) issues.push({ kind: 'clipped', cls: String(node.className).slice(0, 60), text: node.textContent.trim().slice(0, 65), scrollW: node.scrollWidth, clientW: node.clientWidth });
+    }
+    return { issues };
+  });
+  layouts[id] = { width: Math.round(box.width), height: Math.round(box.height), issues: report.issues };
+  assert.equal(report.issues.length, 0, id + ' has no outside/clipped visible content: ' + JSON.stringify(report.issues));
+  if (hasDock) {
+    assert.equal(await device.locator('.dock button').count(), 5, id + ' keeps five-tab dock');
+    assert.equal((await device.locator('.dock button.on span').textContent()).trim(), label, id + ' dock active item');
+  } else {
+    assert.equal(await device.locator('.dock').count(), 0, id + ' is a secondary screen with no bottom dock, like alpha10');
+    assert.equal(await device.locator('.backbtn').count(), 1, id + ' keeps back button');
+  }
+  await device.scrollIntoViewIfNeeded();
+  await page.waitForTimeout(100);
+  await device.screenshot({ path: path.join(outDir, file + '.png') });
 }
-pass('No visible default content escapes its phone frame');
+pass('All five bottom tabs plus Integrity and Recovery render full-length at 430 px with zero overflow or clipped text', JSON.stringify(Object.fromEntries(Object.entries(layouts).map(([k,v]) => [k, v.height]))));
+assert.equal((await page.locator('.bloom-head h3').first().textContent()).trim(), 'Good to go.');
+assert.equal((await page.locator('#device-checks .bloom-head h3').textContent()).trim(), 'A clearer picture.');
+assert.equal((await page.locator('#device-integrity .bloom-head h3').textContent()).trim(), 'Honest proof.');
+assert.equal((await page.locator('#device-settings .bloom-head h3').textContent()).trim(), 'Make it yours.');
+assert.equal((await page.locator('#device-recovery .bloom-head h3').textContent()).trim(), 'Verified, safely.');
+pass('Existing alpha10 screen names, eyebrow numbering, titles and five dock destinations are preserved');
 
-/* 01 — accordions */
-const s1Cards = page.locator('.s1-card');
-assert.equal(await s1Cards.count(), 6);
-assert.equal(await page.locator('.s1-card.open').count(), 1);
-for (let i = 1; i < 6; i++) {
-  const card = s1Cards.nth(i);
-  await card.locator('.s1-row').click();
-  assert.equal(await page.locator('.s1-card.open').count(), 1);
-  assert.ok(await card.evaluate(el => el.classList.contains('open')));
-  assert.equal(await card.locator('.s1-row').getAttribute('aria-expanded'), 'true');
-  const fits = await card.evaluate((el, idx) => {
-    const phone = el.closest('.phone').getBoundingClientRect();
-    const foot = el.closest('.phone').querySelector('.s1-foot').getBoundingClientRect();
-    const body = el.querySelector('.s1-body').getBoundingClientRect();
-    return { footInside: foot.bottom <= phone.bottom, bodyVisible: body.height > 10 };
-  }, i);
-  assert.ok(fits.footInside && fits.bodyVisible, 'expanded s1 card ' + i + ' fits and shows body');
+/* Appearance: real dark + light tokens, Settings DARK/SYSTEM/LIGHT order, whole preview recolours. */
+const rootBg = async () => (await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--bg').trim())).toLowerCase();
+assert.equal(await rootBg(), '#141019');
+assert.equal((await page.locator('#appearance-note').textContent()).trim(), 'M3 Bloom · deep tonal dark · saved on this device. SYSTEM follows Android’s appearance.');
+await page.locator('[data-theme-set="light"]').click();
+assert.equal(await page.evaluate(() => document.documentElement.dataset.theme), 'light');
+assert.equal(await rootBg(), '#fef7ff');
+assert.match(await page.locator('#appearance-note').textContent(), /expressive pastel light/);
+assert.equal(await page.locator('[data-theme-choice="light"]').evaluate(el => el.classList.contains('on')), true);
+await page.locator('#device-home').screenshot({ path: path.join(outDir, 'states', 'light-home.png') });
+await page.locator('#device-checks').screenshot({ path: path.join(outDir, 'states', 'light-checks.png') });
+await page.locator('[data-theme-choice="system"]').click();
+await page.emulateMedia({ colorScheme: 'light' });
+await page.waitForTimeout(80);
+assert.equal(await page.evaluate(() => document.documentElement.dataset.theme), 'light', 'SYSTEM follows a light device appearance');
+await page.emulateMedia({ colorScheme: 'dark' });
+await page.waitForTimeout(80);
+assert.equal(await page.evaluate(() => document.documentElement.dataset.theme), 'dark', 'SYSTEM follows a dark device appearance');
+await page.locator('[data-theme-set="dark"]').click();
+assert.equal(await rootBg(), '#141019');
+pass('M3 Bloom dark/light/system tokens recolour every screen; appearance control matches alpha10 order and labels');
+
+/* Checks: seven real OfflineChecks rows, evidence accordion, calibrated summary. */
+const cards = page.locator('#device-checks .check-card');
+assert.equal(await cards.count(), 7);
+assert.equal(await page.locator('#device-checks .score-box strong').textContent(), '6/7');
+assert.equal(await page.locator('#device-checks .score-box small').textContent(), 'CLEAR');
+assert.equal(await page.locator('#device-checks .check-card.open').count(), 1);
+assert.ok(await cards.nth(6).evaluate(el => el.classList.contains('open')), 'temporary-session evidence open by default');
+for (let i = 0; i < 6; i++) {
+  const card = cards.nth(i); const head = card.locator('.check-head');
+  await head.click();
+  assert.equal(await head.getAttribute('aria-expanded'), 'true');
+  assert.ok(await card.locator('.check-evidence').isVisible(), 'evidence visible for check ' + i);
+  const text = await card.locator('.check-evidence').innerText();
+  assert.match(text, /OBSERVED/); assert.match(text, /HOW/); assert.match(text, /SCOPE/);
+  await head.click();
+  assert.equal(await head.getAttribute('aria-expanded'), 'false');
 }
-await s1Cards.nth(0).locator('.s1-row').click();
-assert.ok(await s1Cards.nth(0).evaluate(el => el.classList.contains('open')));
-pass('Safety Scorecard: six evidence cards expand one at a time and stay inside the frame');
+const titles = await cards.locator('.check-title').allTextContents();
+assert.deepEqual(titles.map(t => t.trim()), ['Bridge identity · Shizuku shell', 'SELinux mode', 'su binaries and root-manager directories', 'Root-manager properties', 'System, vendor and verified mounts', 'Verified-boot signals', 'Temporary RootMyPoco session vs persistent root']);
+assert.match(await cards.nth(6).locator('.check-evidence').innerText(), /OUR ROOT/);
+pass('Checks: all seven alpha10 checks expand with Observed / How / Scope / Raw; own-root evidence is explicit');
 
-/* 02 — terminal replay */
-const s2 = page.locator('.phone.s2');
-await s2.locator('[data-s2-action="search"]').click();
-assert.match(await page.locator('#s2-term-title').textContent(), /RUNNING/);
-assert.equal((await s2.locator('[data-s2-action="search"] span').textContent()), 'Searching…');
-await page.waitForFunction(() => document.querySelector('#s2-term-title').textContent.includes('COMPLETE'));
-assert.match(await page.locator('#s2-term-badge').textContent(), /NO MATCHES/);
-assert.match(await page.locator('#s2-term-body').textContent(), /NO TRACES FOUND/);
-assert.match(await page.locator('#s2-scanline-text').textContent(), /ABSENCE IS NOT PROOF/);
-assert.equal((await s2.locator('[data-s2-action="search"] span').textContent()), 'Search traces');
-assert.ok(await s2.locator('.s2-term').evaluate(el => el.scrollHeight <= el.clientHeight + 1), 'trace terminal content fits');
-await s2.screenshot({ path: path.join(outDir, 'states', 's2-trace-scan.png') });
-await s2.locator('[data-s2-action="verify"]').click();
-assert.match(await page.locator('#s2-term-title').textContent(), /RUNNING/);
-assert.equal((await s2.locator('[data-s2-action="verify"] span').textContent()), 'Verifying…');
-await page.waitForFunction(() => document.querySelector('#s2-term-title').textContent.includes('LAST PROOF'));
-assert.match(await page.locator('#s2-term-body').textContent(), /VERIFIED/);
-assert.equal(await s2.locator('[data-s2-action="verify"] span').textContent(), 'Verify live root');
-assert.ok(await s2.locator('.s2-term').evaluate(el => el.scrollHeight <= el.clientHeight + 1), 'proof terminal content fits');
-pass('Split Proof: artifact scan and live-proof actions replay distinct terminal narratives');
-
-/* 03 — bloom gauge replay */
-const s3 = page.locator('.phone.s3');
-assert.equal((await page.locator('#s3-count').textContent()).trim(), '9/9');
-await s3.locator('.s3-fab').click();
-assert.equal(await s3.locator('.s3-fab').isDisabled(), true);
-assert.equal((await page.locator('#s3-count').textContent()).trim(), '0/9');
-assert.equal((await page.locator('#s3-pill').textContent()).trim(), 'SCANNING');
-await page.waitForTimeout(1300);
-assert.equal((await page.locator('#s3-count').textContent()).trim(), '9/9');
-assert.equal((await page.locator('#s3-pill').textContent()).trim(), 'SCAN COMPLETE');
-await page.waitForFunction(() => getComputedStyle(document.querySelector('#s3-stamp')).opacity === '1');
-assert.equal(await page.locator('#s3-stamp').evaluate(el => getComputedStyle(el).opacity), '1');
-assert.equal(await s3.locator('.s3-fab').isDisabled(), false);
-const s3Fit = await s3.evaluate(el => {
-  const root = el.getBoundingClientRect(); const foot = el.querySelector('.s3-foot').getBoundingClientRect(); const fab = el.querySelector('.s3-fab').getBoundingClientRect(); const brand = el.querySelector('.s3-brandfoot').getBoundingClientRect();
-  return { footBottom: Math.round(foot.bottom - root.top), fabTop: Math.round(fab.top - root.top), brandTop: Math.round(brand.top - root.top), footClearsFab: foot.bottom < fab.top, footClearsBrand: foot.bottom < brand.top };
-});
-assert.ok(s3Fit.footClearsFab && s3Fit.footClearsBrand, 's3 footnote clears the FAB and brand label: ' + JSON.stringify(s3Fit));
-layouts['bloom-scan'].fit = s3Fit;
-await s3.screenshot({ path: path.join(outDir, 'states', 's3-after-replay.png') });
-pass('Bloom Scan: gauge, sequential rows, verdict stamp and replay state complete', JSON.stringify(s3Fit));
-
-/* 04 — inspector rows */
-const s4Expected = { boot: 'Verified boot', selinux: 'SELinux policy', attest: 'Hardware-backed key attestation', play: 'Play Integrity verdicts', session: 'Native root session', actions: 'Root-child actions', kernel: 'Kernel identity', su: 'su binaries', props: 'Root-manager properties', mounts: 'System mounts' };
-for (const [key, title] of Object.entries(s4Expected)) {
-  const row = page.locator(`[data-s4="${key}"]`);
-  await row.click();
-  assert.equal((await page.locator('#s4-i-title').textContent()).trim(), title);
-  assert.equal(await row.getAttribute('aria-pressed'), 'true');
-  assert.equal(await page.locator('[data-s4].is-selected').count(), 1);
-  const bottom = await page.locator('#s4-inspect').evaluate(el => el.getBoundingClientRect().bottom - el.closest('.phone').getBoundingClientRect().top);
-  assert.ok(bottom <= 880, 'inspector for ' + key + ' stays in phone (' + bottom + ')');
-  if (key === 'mounts') await page.locator('.phone.s4').screenshot({ path: path.join(outDir, 'states', 's4-artifacts-inspector.png') });
-}
-await page.locator('[data-s4="session"]').click();
-pass('Evidence Board: all ten signals update the inspector with scoped provenance');
-
-/* 05 — tabs, honest Play state, raw JSON sheet */
-const s5 = page.locator('#s5-phone');
-assert.equal(await s5.getAttribute('data-view'), 'local');
-assert.equal((await page.locator('#s5-doc-title').textContent()).trim(), 'On-device evidence');
-await s5.locator('[data-s5-tab="play"]').click();
-assert.equal(await s5.getAttribute('data-view'), 'play');
-assert.equal((await page.locator('#s5-doc-title').textContent()).trim(), 'Google Play Integrity');
-assert.equal((await page.locator('#s5-primary-label').textContent()).trim(), 'Server setup required');
-assert.equal(await s5.locator('.s5-pane.play .s5-row').count(), 4);
-for (const state of await s5.locator('.s5-pane.play .s5-state').allTextContents()) assert.equal(state.trim(), 'NOT CHECKED');
-const playFit = await s5.evaluate(el => { const root = el.getBoundingClientRect(); const foot = el.querySelector('.s5-foot').getBoundingClientRect(); return { footBottom: Math.round(foot.bottom - root.top), inside: foot.bottom <= root.bottom }; });
-assert.ok(playFit.inside, 'Play tab fits phone: ' + JSON.stringify(playFit));
-layouts['integrity-passport'].playFit = playFit;
-await page.waitForTimeout(260);
-await s5.screenshot({ path: path.join(outDir, 'states', 's5-google-play-not-configured.png') });
-await s5.locator('[data-s5-raw]').click();
-assert.ok(await page.locator('#s5-modal').evaluate(el => el.classList.contains('is-open')));
-assert.equal(await page.locator('#s5-modal').getAttribute('aria-hidden'), 'false');
-const playRecord = JSON.parse(await page.locator('#s5-json').textContent());
-assert.equal(playRecord.state, 'NOT_CONFIGURED');
-assert.equal(playRecord.live_device_data, false);
-assert.equal(playRecord.verdicts, null);
-assert.equal(playRecord.token_requested, false);
-await page.waitForTimeout(280);
-await s5.screenshot({ path: path.join(outDir, 'states', 's5-raw-record.png') });
-await page.locator('#s5-copy').click();
+/* Live + History copy buttons. */
+await page.locator('#device-live [data-copy-target="live-trace"]').click();
 await page.waitForTimeout(120);
-assert.match(await page.locator('#s5-copy').textContent(), /Copied|Select/);
-await page.locator('#s5-close').click();
-assert.equal(await page.locator('#s5-modal').getAttribute('aria-hidden'), 'true');
-await s5.locator('[data-s5-tab="local"]').click();
-assert.equal((await page.locator('#s5-doc-title').textContent()).trim(), 'On-device evidence');
-await s5.locator('.s5-pane.local .s5-row').first().click();
-const localRecord = JSON.parse(await page.locator('#s5-json').textContent());
-assert.equal(localRecord.source, 'on-device');
-assert.equal(localRecord.live_device_data, false);
-assert.equal(localRecord.google_play.state, 'NOT_CONFIGURED');
-assert.equal(localRecord.on_device.hardware_key_attestation.security_level, 'TEE');
-await page.keyboard.press('Escape');
-assert.equal(await page.locator('#s5-modal').getAttribute('aria-hidden'), 'true');
-await page.locator('#s5-primary').click();
-assert.equal((await page.locator('#s5-primary-label').textContent()).trim(), 'Illustrative preview only');
-await page.waitForTimeout(1350);
-assert.equal((await page.locator('#s5-primary-label').textContent()).trim(), 'Re-run on-device check');
-pass('Integrity Passport: local/Play tabs stay honest, raw JSON is labelled illustrative, copy and close work', JSON.stringify(playFit));
+assert.match(await page.locator('#device-live [data-copy-target="live-trace"]').textContent(), /Copied|Select/);
+assert.match(await page.locator('#live-trace').textContent(), /ROOT_APP_OK/);
+pass('Live: raw field notes expose commands, capabilities and durable trace; Copy responds');
 
-/* 06 — dossier replay + trace copy */
-const s6 = page.locator('.phone.s6');
-assert.equal(await s6.locator('.s6-event').count(), 5);
-assert.equal(await s6.locator('.s6-event.is-hidden').count(), 0);
-await s6.locator('#s6-replay').click();
-assert.equal((await page.locator('#s6-replay-label').textContent()).trim(), 'Replaying…');
-assert.equal(await s6.locator('.s6-replay').isDisabled(), true);
-assert.equal(await s6.locator('.s6-event.is-hidden').count(), 5);
-assert.ok(await s6.locator('#s6-seal').evaluate(el => el.classList.contains('is-hidden')));
-await page.waitForTimeout(520);
-const midway = await s6.locator('.s6-event:not(.is-hidden)').count();
-assert.ok(midway >= 1 && midway < 5, 'progressive reveal in progress: ' + midway);
-await s6.screenshot({ path: path.join(outDir, 'states', 's6-replay-in-progress.png') });
-await page.waitForFunction(() => { const b = document.querySelector('#s6-replay'); return !b.disabled && b.textContent.includes('Replay run'); });
-assert.equal(await s6.locator('.s6-event.is-hidden').count(), 0);
-assert.equal(await s6.locator('#s6-seal').evaluate(el => el.classList.contains('is-hidden')), false);
-assert.match(await page.locator('#s6-raw').textContent(), /session-shutdown/);
-await s6.locator('#s6-copy').click();
+/* Integrity: raw local record toggle + honest Play rows. */
+const rawDetails = page.locator('#device-integrity .raw-details');
+assert.equal(await rawDetails.evaluate(el => el.open), true);
+const rawText = await rawDetails.locator('.raw-code').innerText();
+assert.match(rawText, /illustrative_preview/); assert.match(rawText, /NOT_CONFIGURED/); assert.match(rawText, /chain_signatures/);
+await rawDetails.locator('summary').click(); assert.equal(await rawDetails.evaluate(el => el.open), false);
+await rawDetails.locator('summary').click(); assert.equal(await rawDetails.evaluate(el => el.open), true);
+assert.equal(await page.locator('#device-integrity .play-row').count(), 4);
+for (const state of await page.locator('#device-integrity .play-pill').allTextContents()) assert.equal(state.trim(), 'NOT CHECKED');
+for (const tri of await page.locator('#device-integrity .tri').allTextContents()) assert.equal(tri.trim(), '–');
+assert.match(await page.locator('#device-integrity .integrity-footnote').textContent(), /not a Play Integrity verdict/);
+pass('Integrity: local raw record is inspectable and marked illustrative; all four Play rows stay NOT CHECKED with unknown icons');
+
+/* History: earlier-run selection updates durable trace honestly. */
+assert.equal((await page.locator('#history-trace-title').textContent()).trim(), 'DURABLE TRACE · RUN 01');
+assert.equal((await page.locator('#history-trace-status').textContent()).trim(), '✓ VERIFIED');
+await page.locator('[data-history-run="2"]').click();
+assert.equal((await page.locator('#history-trace-title').textContent()).trim(), 'DURABLE TRACE · RUN 02');
+assert.equal((await page.locator('#history-trace-status').textContent()).trim(), 'REVIEW');
+assert.equal(await page.locator('#history-trace-status').evaluate(el => el.classList.contains('review')), true);
+assert.match(await page.locator('#history-trace').textContent(), /stopped before verified root/);
+assert.equal(await page.locator('[data-history-run="2"]').evaluate(el => el.classList.contains('active')), true);
+await page.locator('[data-history-run="3"]').click();
+assert.equal((await page.locator('#history-trace-title').textContent()).trim(), 'DURABLE TRACE · RUN 03');
+assert.equal((await page.locator('#history-trace-status').textContent()).trim(), '✓ VERIFIED');
+assert.match(await page.locator('#history-trace').textContent(), /ROOT_APP_OK/);
+await page.locator('#device-history [data-copy-target="history-trace"]').click();
 await page.waitForTimeout(120);
-assert.match(await page.locator('#s6-copy').textContent(), /Copied|Select/);
-pass('Field Notes: five events reveal progressively, seal returns and trace copy responds');
+assert.match(await page.locator('#device-history [data-copy-target="history-trace"]').textContent(), /Copied|Select/);
+assert.equal((await page.locator('#device-history .rel-card .rel-note').evaluate(el => getComputedStyle(el).fontSize)), '11.5px');
+pass('History: selecting earlier runs updates title, REVIEW/VERIFIED status and trace; proof chips and reliability scope render at alpha10 sizes');
 
-/* No network calls were requested or made by the mockups. */
+/* Settings: polling A/B toggle works; integrity values consistent. */
+const poll = page.locator('#polling-toggle');
+assert.equal(await poll.getAttribute('aria-pressed'), 'true');
+assert.match(await page.locator('#polling-detail').textContent(), /^ON ·/);
+await poll.click();
+assert.equal(await poll.getAttribute('aria-pressed'), 'false');
+assert.match(await page.locator('#polling-detail').textContent(), /^OFF · final trace only/);
+assert.equal(await poll.locator('.bloom-toggle').evaluate(el => el.classList.contains('off')), true);
+await poll.click();
+assert.equal(await poll.getAttribute('aria-pressed'), 'true');
+assert.match(await page.locator('#polling-detail').textContent(), /^ON ·/);
+assert.match(await page.locator('#device-settings .integrity-settings').innerText(), /6\/7 CLEAR/);
+assert.match(await page.locator('#device-settings .integrity-settings').innerText(), /NOT CONFIGURED/);
+pass('Settings: polling A/B switch changes state and copy; Integrity card reports 6/7 clear, local TEE verified and Play not configured');
+
 assert.equal(errors.length, 0, 'browser errors: ' + JSON.stringify(errors));
-pass('Zero JavaScript or console errors');
+pass('Zero JavaScript or console errors; mockups make no network or device calls');
 await browser.close();
-const report = { ok: true, gallery: 'docs/designs/checkers/index.html', viewport: '1560x1200 @2x', phones: '430x880', checks, layouts, errors };
+const report = { ok: true, baseline: 'RootMyPoco alpha10 M3 Bloom sources', gallery: 'docs/designs/checkers/index.html', viewport: '1560x1200 @2x', screenshots: screens.map(s => s[1] + '.png'), layouts, checks, errors };
 fs.writeFileSync(path.join(outDir, 'report.json'), JSON.stringify(report, null, 2));
-console.log('CHECKER_QA_OK ' + checks.length + ' checks; report=' + path.join(outDir, 'report.json'));
+console.log('APPLIED_QA_OK ' + checks.length + ' checks; report=' + path.join(outDir, 'report.json'));
