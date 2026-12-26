@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="en" data-theme="dark"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Current RootMyPoco alpha10 · baseline screens for comparison</title><link rel="stylesheet" href="../checkers/style.css"><style>body{display:flex;flex-direction:column;align-items:center;gap:64px;padding:30px 12px 70px}.baseline-label{font:800 10px Consolas,monospace;letter-spacing:.12em;color:#a996bf;text-transform:uppercase;margin-bottom:-48px}</style></head>
+<body>
+<div class="baseline-label">Current RootMyPoco alpha10 · reconstructed from installed M3 Bloom source · dark theme · shared illustrative verified-run sample</div>
+
+<!-- CURRENT HOME -->
+<div class="device" id="current-home">
+  <div class="sb"><span>09:41</span><span class="sbr"><span class="sig"><i></i><i></i><i></i><i></i></span>5G<span class="batt"></span></span></div>
+  <div class="app-content">
+    <header class="bloom-head"><div class="head-row"><span class="bloom-mark">✓</span><span class="brand">RootMyPoco</span><span class="pill">M3 Bloom · 01</span></div><h3>Good to go.</h3><p class="subtitle">Your root session, clearly presented.</p></header>
+    <div class="hero"><div class="hero-icon">✓</div><h4>Root active!</h4><p>Temporary memory-only root is verified in this session. Reboot to return to stock.</p></div>
+    <button class="primary-btn" type="button">Reboot to clean up ↻</button>
+    <div class="tile-grid">
+      <div class="tile tone-mint"><div class="label">Root check</div><div><div class="tile-value">6/7</div><div class="tile-support">offline integrity scan</div></div></div>
+      <div class="tile tone-sky"><div class="label">Hardware proof</div><div><div class="tile-value">LOCKED</div><div class="tile-support">boot · verity · TEE</div></div></div>
+      <div class="tile tone-lavender"><div class="label">Run archive</div><div><div class="tile-value">3 saved</div><div class="tile-support">local memories</div></div></div>
+      <div class="tile tone-peach compact"><div class="label">Play Integrity</div><div><div class="tile-value">NOT CONFIGURED</div><div class="tile-support">server required</div></div></div>
+    </div>
+    <div class="home-links"><button type="button" class="live-link">View live trace →</button><span class="version">v0.3.0-alpha.10 · 2a934e5</span></div>
+  </div>
+  <div class="dock-wrap"><nav class="dock" data-active="home" aria-label="RootMyPoco bottom navigation"></nav></div>
+</div>
+
+<!-- CURRENT LIVE -->
+<div class="device" id="current-live">
+  <div class="sb"><span>09:41</span><span class="sbr"><span class="sig"><i></i><i></i><i></i><i></i></span>5G<span class="batt"></span></span></div>
+  <div class="app-content">
+    <header class="bloom-head"><div class="head-row"><span class="bloom-mark">✓</span><span class="brand">RootMyPoco</span><span class="pill">LIVE · 02</span></div><h3>Live session</h3><p class="subtitle">Verified root session · temporary until reboot</p></header>
+    <div class="live-hero"><div class="live-top"><span class="label">Session verified</span><span class="status-pill">✓ VERIFIED</span></div><h4>Root verified</h4><p>uid 0 · clean gid · full effective capabilities</p><div class="phase-bars"><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="elapsed-row"><span>ELAPSED</span><b>00:32</b></div></div>
+    <button class="primary-btn" type="button">Reboot to clean up ↻</button>
+    <div class="tcard tone-raised timeline-card">
+      <div class="label">Phase timeline</div>
+      <div class="step-row"><span class="step-dot">✓</span><div class="step-copy"><span class="step-title">Preflight</span><span class="step-detail">Kernel, shell uid and Enforcing boot accepted</span></div></div>
+      <div class="step-row"><span class="step-dot">✓</span><div class="step-copy"><span class="step-title">Memory leak</span><span class="step-detail">Kernel sampling completed</span></div></div>
+      <div class="step-row"><span class="step-dot">✓</span><div class="step-copy"><span class="step-title">Stage 1 · SELinux</span><span class="step-detail">Permissive write acknowledged by the orchestrator</span></div></div>
+      <div class="step-row"><span class="step-dot">✓</span><div class="step-copy"><span class="step-title">Stage 3 · credentials</span><span class="step-detail">Credential write reached session-ready</span></div></div>
+      <div class="step-row"><span class="step-dot">✓</span><div class="step-copy"><span class="step-title">Repair &amp; cleanup</span><span class="step-detail">Clean gid, generic cleanup and shutdown logged</span></div></div>
+      <div class="step-row"><span class="step-dot">✓</span><div class="step-copy"><span class="step-title">Verified</span><span class="step-detail">uid 0, clean gid, full caps and ROOT_APP_OK</span></div></div>
+    </div>
+    <div class="terminal">
+      <div class="term-head"><span class="term-title">FIELD NOTES · LIVE</span><span class="term-right"><span class="term-status">✓ AUTO_RC=0</span></span></div>
+      <pre class="term-code" id="current-live-trace"><span class="dim">[auto]</span> kernel=4.19.157-perf-g1f9b135a6fcc · uid=2000
+<span class="ok">[+] stage1 permissive write acknowledged</span>
+<span class="ok">[+] stage3 credential write reached session-ready</span>
+<span class="ok">[+] repair &amp; cleanup complete</span>
+<span class="cyan">[session-cmd] id</span>
+uid=0(root) gid=0(root) groups=0(root) context=u:r:kernel:s0
+<span class="cyan">[session-cmd] cat /proc/self/status | grep -E "Uid|Gid|CapEff"</span>
+CapEff: 0000003fffffffff
+<span class="cyan">[session-cmd] uname -a</span>
+Linux localhost 4.19.157-perf-g1f9b135a6fcc #1 SMP PREEMPT aarch64 Toybox
+<span class="cyan">[session-cmd] cat /proc/self/attr/current</span>
+u:r:kernel:s0
+<span class="cyan">[session-cmd] grep Cap /proc/self/status</span>
+CapPrm · CapEff · CapBnd: 0000003fffffffff
+<span class="cyan">[session-cmd] echo ROOT_APP_OK</span>
+<span class="ok">ROOT_APP_OK</span>
+<span class="cyan">[session-exit] status=0x0</span>
+<span class="warm">--- DURABLE TRACE ---</span>
+auto-start · auto-preflight-ok · auto-stage1-ok
+auto-stage3-exec · root-cred-pair-active
+session-ready · session-eof · session-shutdown
+<span class="ok">AUTO_RC=0 · NATIVE_RC=0</span></pre>
+    </div>
+  </div>
+  <div class="dock-wrap"><nav class="dock" data-active="live" aria-label="RootMyPoco bottom navigation"></nav></div>
+</div>
+
+<!-- CURRENT CHECKS -->
+<div class="device" id="current-checks">
+  <div class="sb"><span>09:41</span><span class="sbr"><span class="sig"><i></i><i></i><i></i><i></i></span>5G<span class="batt"></span></span></div>
+  <div class="app-content">
+    <header class="bloom-head"><div class="head-row"><span class="bloom-mark">✓</span><span class="brand">RootMyPoco</span><span class="pill">CHECKS · 03</span></div><h3>A clearer picture.</h3><p class="subtitle">Offline diagnostics · no network permission</p></header>
+    <div class="tcard tone-mint checks-summary"><div class="checks-summary-top"><div class="score-box"><div><strong>6/7</strong><small>CHECKS</small></div></div><div class="summary-copy"><h4>A clearer picture.</h4><p>6 clear · 0 need review · 1 informational</p><span class="pill summary-pill">TEMPORARY SESSION ≠ PERSISTENT ROOT</span></div></div></div>
+    <div class="tcard check-card tone-lavender"><div class="check-head"><span class="check-copy"><span class="check-title">Bridge identity · Shizuku shell</span><span class="check-detail">uid=2000(shell) gid=2000(shell) · u:r:shell:s0 — normal ADB-shell identity. RootMyPoco root exists only inside its verified native child session.</span></span><span class="check-tail"><span class="pill">INFO</span></span></div></div>
+    <div class="tcard check-card tone-peach"><div class="check-head"><span class="check-copy"><span class="check-title">SELinux mode</span><span class="check-detail">Enforcing.</span></span><span class="check-tail"><span class="pill">CLEAR</span></span></div></div>
+    <div class="tcard check-card tone-mint"><div class="check-head"><span class="check-copy"><span class="check-title">su binaries and root-manager directories</span><span class="check-detail">None found in the checked common paths.</span></span><span class="check-tail"><span class="pill">CLEAR</span></span></div></div>
+    <div class="tcard check-card tone-sky"><div class="check-head"><span class="check-copy"><span class="check-title">Root-manager properties</span><span class="check-detail">No Magisk, KernelSU or APatch properties in the getprop snapshot.</span></span><span class="check-tail"><span class="pill">CLEAR</span></span></div></div>
+    <div class="tcard check-card tone-pink"><div class="check-head"><span class="check-copy"><span class="check-title">System, vendor and verified mounts</span><span class="check-detail">Checked mounts report read-only operation; no writable overlay in this snapshot.</span></span><span class="check-tail"><span class="pill">CLEAR</span></span></div></div>
+    <div class="tcard check-card tone-lemon"><div class="check-head"><span class="check-copy"><span class="check-title">Verified-boot signals</span><span class="check-detail">verifiedBootState=green · deviceState=locked · flash.locked=1 · veritymode=enforcing.</span></span><span class="check-tail"><span class="pill">CLEAR</span></span></div></div>
+    <div class="tcard check-card tone-lavender"><div class="check-head"><span class="check-copy"><span class="check-title">Temporary RootMyPoco session vs persistent root</span><span class="check-detail">Durable trace records the RootMyPoco memory-only chain, cleanup and shutdown. This is a temporary session, not a persistent root install.</span></span><span class="check-tail"><span class="pill">CLEAR</span></span></div></div>
+    <p class="checks-footnote">A clean disk doesn’t cancel a temporary memory root. RootMyPoco installs no su and changes no partition. These are shell-visible checks, not hardware attestation or Play Integrity.</p>
+    <button class="primary-btn lavender" type="button">Re-run offline checks ↻</button>
+  </div>
+  <div class="dock-wrap"><nav class="dock" data-active="checks" aria-label="RootMyPoco bottom navigation"></nav></div>
+</div>
+
+<!-- CURRENT INTEGRITY -->
+<div class="device" id="current-integrity">
+  <div class="sb"><span>09:41</span><span class="sbr"><span class="sig"><i></i><i></i><i></i><i></i></span>5G<span class="batt"></span></span></div>
+  <div class="app-content">
+    <header class="bloom-head"><div class="head-row"><button class="backbtn" type="button" aria-label="Back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5m7-7-7 7 7 7"/></svg></button><span class="brand">RootMyPoco</span><span class="pill">INTEGRITY · 04</span></div><h3>Honest proof.</h3><p class="subtitle">Hardware signals now. Server verdicts only when configured.</p></header>
+    <div class="tcard tone-mint hardware-card">
+      <div class="hw-top"><span class="hw-icon">✓</span><div class="hw-copy"><h5>Hardware attestation verified.</h5><p>Live AndroidKeyStore probe + shell-reported boot properties · offline, no quota.</p></div></div>
+      <div class="fact-grid">
+        <div class="fact"><span>Bootloader</span><b>LOCKED</b></div><div class="fact"><span>Verified boot</span><b>GREEN</b></div>
+        <div class="fact"><span>dm-verity</span><b>ENFORCING</b></div><div class="fact"><span>TEE backend</span><b>TEE</b></div>
+        <div class="fact"><span>StrongBox</span><b>NOT REPORTED</b></div><div class="fact"><span>Checked</span><b>OFFLINE · NOW</b></div>
+        <div class="fact"><span>Key attestation</span><b>TEE · VERIFIED · LOCKED=TRUE</b></div><div class="fact"><span>Attestation chain</span><b>SIGNATURES OK · 3 CERTS</b></div>
+      </div>
+    </div>
+    <div class="tcard tone-peach play-card">
+      <span class="pill server-pill">SERVER REQUIRED</span>
+      <h4>Not configured</h4>
+      <p class="small">A trusted backend is not configured in this build. No Play Integrity verdict is requested or displayed.</p>
+      <div class="play-row"><span class="tri">–</span><div class="play-copy"><strong>Basic integrity</strong><small>meets basic Android integrity</small></div><span class="play-pill">NOT CHECKED</span></div>
+      <div class="play-row"><span class="tri">–</span><div class="play-copy"><strong>Device integrity</strong><small>genuine device · passes policy</small></div><span class="play-pill">NOT CHECKED</span></div>
+      <div class="play-row"><span class="tri">–</span><div class="play-copy"><strong>Strong integrity</strong><small>hardware-backed strong integrity</small></div><span class="play-pill">NOT CHECKED</span></div>
+      <div class="play-why"><div class="label">To turn this on</div><p>Google Cloud project with Play Integrity enabled · Play Console linkage for package and signing certificate · trusted verification server · service-account credentials only on backend.</p></div>
+      <button class="primary-btn" type="button">Configure backend in Settings →</button>
+    </div>
+    <p class="integrity-footnote">Hardware signals are shell-visible properties. The attestation row comes from a fresh AndroidKeyStore key whose extension was parsed and certificate signatures checked offline; unavailable devices say so. This is not a Play Integrity verdict, and PASS is never shown without a real server response.</p>
+    <button class="primary-btn lavender" type="button">Refresh offline evidence ↻</button>
+  </div>
+</div>
+
+<!-- CURRENT HISTORY -->
+<div class="device" id="current-history">
+  <div class="sb"><span>09:41</span><span class="sbr"><span class="sig"><i></i><i></i><i></i><i></i></span>5G<span class="batt"></span></span></div>
+  <div class="app-content">
+    <header class="bloom-head"><div class="head-row"><span class="bloom-mark">✓</span><span class="brand">RootMyPoco</span><span class="pill">HISTORY · 05</span></div><h3>Your runs.</h3><p class="subtitle">Little moments, kept locally. Nothing leaves the phone.</p></header>
+    <div class="tcard tone-raised rel-card"><div class="label">Observed reliability · this device only</div><div class="metric-row"><div class="metric"><span>RECORDED</span><b>3</b></div><div class="metric"><span>VERIFIED</span><b class="success">67%</b></div><div class="metric"><span>INTERRUPTED*</span><b class="warning">0</b></div></div><p class="rel-note">Descriptive local history only. *Interrupted = controller recorded a start but no completion before the app stopped; panic/reboot is suspected, not confirmed. Small samples are not a stable reliability rate.</p></div>
+    <div class="tcard tone-lavender featured"><span class="pill">RUN 01 · FEATURED · DEC 27 · 09:38:12</span><h4>Root verified!</h4><p>uid 0 · clean gid · full effective capabilities · ROOT_APP_OK · AUTO_RC=0 · NATIVE_RC=0</p><div class="featured-metrics"><div class="metric"><span>ELAPSED</span><b>32.7 s</b></div><div class="metric"><span>NATIVE_RC</span><b>0</b></div><div class="metric"><span>VERSION</span><b>0.3.0-alpha.10</b></div><span class="pill">COMPLETE</span></div></div>
+    <div class="earlier-label">EARLIER RUNS</div>
+    <div class="run-list"><div class="run-row"><span class="run-icon fail">!</span><span class="run-copy"><strong>Not verified</strong><small>Dec 26 · 17:46:20 · 0.3 s</small></span><span class="run-index">#2</span></div><div class="run-row"><span class="run-icon">✓</span><span class="run-copy"><strong>Root verified</strong><small>Dec 26 · 17:16:24 · 26.9 s</small></span><span class="run-index">#3</span></div></div>
+    <div class="terminal"><div class="term-head"><span class="term-title" id="history-trace-title">DURABLE TRACE · RUN 01</span><span class="term-status" id="history-trace-status">✓ VERIFIED</span></div><pre class="term-code" id="history-trace"><span class="cyan">[session-cmd] id</span>
+uid=0(root) gid=0(root) groups=0(root) context=u:r:kernel:s0
+<span class="cyan">[session-cmd] cat /proc/self/status | grep -E "Uid|Gid|CapEff"</span>
+CapEff: 0000003fffffffff
+<span class="cyan">[session-cmd] grep Cap /proc/self/status</span>
+CapPrm · CapEff · CapBnd: 0000003fffffffff
+<span class="cyan">[session-cmd] echo ROOT_APP_OK</span>
+<span class="ok">ROOT_APP_OK</span>
+<span class="cyan">[session-exit] status=0x0</span>
+<span class="warm">--- DURABLE TRACE ---</span>
+auto-start · auto-preflight-ok · auto-stage1-ok
+auto-stage3-exec · root-cred-pair-active
+session-ready · session-eof · session-shutdown
+<span class="ok">AUTO_RC=0 · NATIVE_RC=0</span></pre></div>
+    <div class="btn-row"><button class="primary-btn lavender" type="button">Copy trace</button><button class="primary-btn peach" type="button">Clear history</button></div>
+  </div>
+  <div class="dock-wrap"><nav class="dock" data-active="history" aria-label="RootMyPoco bottom navigation"></nav></div>
+</div>
+
+<!-- CURRENT SETTINGS -->
+<div class="device" id="current-settings">
+  <div class="sb"><span>09:41</span><span class="sbr"><span class="sig"><i></i><i></i><i></i><i></i></span>5G<span class="batt"></span></span></div>
+  <div class="app-content">
+    <header class="bloom-head"><div class="head-row"><span class="bloom-mark">✓</span><span class="brand">RootMyPoco</span><span class="pill">SETTINGS · 06</span></div><h3>Make it yours.</h3><p class="subtitle">M3 Bloom appearance, safeguards and build identity.</p></header>
+    <div class="tcard tone-lavender appearance-card"><div class="label">Appearance</div><div class="segmented" role="group" aria-label="Appearance"><button type="button" class="on">DARK</button><button type="button">SYSTEM</button><button type="button">LIGHT</button></div><p class="appearance-note" id="appearance-note">M3 Bloom · deep tonal dark · saved on this device. SYSTEM follows Android’s appearance.</p></div>
+    <div class="tcard tone-mint safety-card"><div class="label">Safety</div>
+      <div class="info-row"><div class="info-copy"><strong>Require fresh Enforcing boot</strong><small>LOCKED · native preflight checks kernel, uid 2000, Enforcing state and this-boot marker</small></div><span class="bloom-toggle on"><i></i></span></div>
+      <div class="info-row"><div class="info-copy"><strong>Verify payload SHA-256</strong><small>LOCKED · bundled asset and staged on-device file must both match</small></div><span class="bloom-toggle on"><i></i></span></div>
+      <div class="info-row"><div class="info-copy"><strong>Temporary memory-only root</strong><small>Reboot restores stock state · no partition is written</small></div><span class="bloom-toggle on"><i></i></span></div>
+      <div class="info-row"><div class="info-copy"><strong>Privileged bridge</strong><small>Running — permission granted</small></div><span class="bloom-toggle on"><i></i></span></div>
+      <div class="info-row"><div class="info-copy"><strong>Live log polling · 1200 ms</strong><small id="polling-detail">ON · durable trace polled while a run is active</small></div><button class="toggle-button" id="polling-toggle" type="button" aria-label="Toggle live log polling" aria-pressed="true"><span class="bloom-toggle on"><i></i></span></button></div>
+    </div>
+    <div class="tcard tone-pink integrity-settings"><div class="label">Integrity</div>
+      <div class="info-row"><div class="info-copy"><strong>Hardware key attestation</strong><small>TEE · chain signatures verified · boot Verified · device locked=true</small></div><span class="pill pink-soft">VERIFIED</span></div>
+      <div class="info-row"><div class="info-copy"><strong>Offline root/tamper checks</strong><small>7 shell-visible checks · no network permission</small></div><span class="pill pink-soft">OFFLINE</span></div>
+      <div class="info-row"><div class="info-copy"><strong>Play Integrity backend</strong><small>Not configured · trusted server required · credentials never in APK</small></div><span class="pill pink-config">NOT CONFIGURED</span></div>
+      <button class="primary-btn" type="button">Open integrity report →</button>
+    </div>
+    <div class="tcard tone-lemon payload-card"><div class="label">Payload &amp; build</div><div class="cells"><div class="cell"><span>App version</span><b>v0.3.0-alpha.10</b></div><div class="cell"><span>Payload build</span><b>2a934e5 · 63.4 KB</b></div><div class="cell"><span>Payload SHA-256</span><b>6337bc73…b37377</b></div><div class="cell"><span>Signer</span><b>6a4a3181…fa0d</b></div><div class="cell"><span>Updates</span><b>off · manual</b></div><div class="cell"><span>Min Android</span><b>13 · API 33</b></div></div><p class="build-note">Run archive · 3 saved locally</p></div>
+    <button class="primary-btn lavender" type="button">Check for updates on GitHub ↗</button>
+    <p class="settings-foot">Experimental temporary in-memory research tool · root is lost on reboot · no partition modified · GPL-2.0-only upstream research, see NOTICE. Hardware signals are platform-reported properties, not a verified attestation chain. This build requests no network permission.</p>
+  </div>
+  <div class="dock-wrap"><nav class="dock" data-active="settings" aria-label="RootMyPoco bottom navigation"></nav></div>
+</div>
+
+<!-- CURRENT RECOVERY -->
+<div class="device" id="current-recovery">
+  <div class="sb"><span>09:41</span><span class="sbr"><span class="sig"><i></i><i></i><i></i><i></i></span>5G<span class="batt"></span></span></div>
+  <div class="app-content">
+    <header class="bloom-head"><div class="head-row"><button class="backbtn" type="button" aria-label="Back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5m7-7-7 7 7 7"/></svg></button><span class="brand">RootMyPoco</span><span class="pill">RECOVERY · 07</span></div><h3>Verified, safely.</h3><p class="subtitle">A clear report after the run.</p></header>
+    <div class="tcard tone-mint recovery-hero"><span class="big-icon">✓</span><h4>Root was verified.</h4><p>uid 0 · clean gid · full effective capabilities · ROOT_APP_OK · AUTO_RC=0 · NATIVE_RC=0</p><div class="pill-row"><span class="recovery-pill">MEMORY ONLY</span><span class="recovery-pill">NATIVE_RC=0</span><span class="recovery-pill">THIS SESSION</span></div></div>
+    <div class="tcard tone-mint safety-card"><h4>The phone is safe.</h4><p>RootMyPoco changes kernel memory only. A reboot clears temporary root, Permissive SELinux and credential changes. No partition or persistent boot image is modified; this is not a persistent brick.</p><div class="safe-grid"><span class="safe-cell">✓ Memory-only root</span><span class="safe-cell">✓ No su installed</span><span class="safe-cell">✓ No partition writes</span><span class="safe-cell">✓ Reboot restores stock</span></div></div>
+    <div class="guidance"><div class="guidance-row"><span class="guidance-num">1</span><span class="guidance-text">Review the saved trace and last durable marker.</span></div><div class="guidance-row"><span class="guidance-num">2</span><span class="guidance-text">Stay on this fresh Enforcing boot.</span></div><div class="guidance-row"><span class="guidance-num">3</span><span class="guidance-text">Confirm Shizuku is running and permission granted.</span></div><div class="guidance-row"><span class="guidance-num">4</span><span class="guidance-text">Retry only with healthy battery and thermal state.</span></div><div class="guidance-row"><span class="guidance-num">5</span><span class="guidance-text">After success, reboot to restore stock state.</span></div></div>
+    <div class="btn-row"><button class="primary-btn lavender" type="button">View trace</button><button class="primary-btn" type="button">Reboot to clean up ↻</button></div>
+  </div>
+</div>
+<script src="../checkers/app.js"></script>
+</body></html>
