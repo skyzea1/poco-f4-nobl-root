@@ -136,7 +136,7 @@ fun HomeScreen(colors: BloomPalette, compatible: Boolean, bridgeGranted: Boolean
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         Text("View live trace →", modifier = Modifier.clip(RoundedCornerShape(8.dp)).clickable { onNavigate(AppScreen.LIVE) }.padding(vertical = 4.dp), style = MaterialTheme.typography.bodySmall, color = colors.primary, fontWeight = FontWeight.Bold)
         Spacer(Modifier.weight(1f))
-        Text("v0.3.0-alpha.11 · 2a934e5", style = MaterialTheme.typography.bodySmall, color = colors.muted)
+        Text("v0.3.0-alpha.12 · 2a934e5", style = MaterialTheme.typography.bodySmall, color = colors.muted)
     }
     if (!compatible) TonalCard(colors.peach, colors.onPeach) { Text("Unsupported exact build", style = MaterialTheme.typography.titleMedium); Text("Expected munch · 4.19.157-perf-g1f9b135a6fcc. The run action is disabled.", style = MaterialTheme.typography.bodySmall) }
 }
@@ -155,7 +155,7 @@ private fun BloomTile(modifier: Modifier, background: Color, foreground: Color, 
 }
 
 @Composable
-fun LiveScreen(colors: BloomPalette, running: Boolean, analysis: RootAnalysis, sessionVerified: Boolean, elapsedMs: Long, log: String, onRun: () -> Unit, onReboot: () -> Unit, compatible: Boolean, bridgeGranted: Boolean, prepLabel: String = "") {
+fun LiveScreen(colors: BloomPalette, running: Boolean, analysis: RootAnalysis, sessionVerified: Boolean, elapsedMs: Long, log: String, onRun: () -> Unit, onReboot: () -> Unit, compatible: Boolean, bridgeGranted: Boolean, prepLabel: String = "", onOpenRecovery: (() -> Unit)? = null) {
     val clipboard = LocalClipboardManager.current
     var copied by remember { mutableStateOf(false) }
     val subtitle = when { running -> "Rooting in progress · stay close"; sessionVerified -> "Verified root session · temporary until reboot"; analysis.failureExplanation != null -> "Last run stopped without verified root"; else -> "A clear view of every phase." }
@@ -192,6 +192,12 @@ fun LiveScreen(colors: BloomPalette, running: Boolean, analysis: RootAnalysis, s
             RunEvidenceNote(colors, "✓", "Direct proof, not a heuristic", "uid 0 · clean gid · full effective capabilities · ROOT_APP_OK · AUTO_RC=0 · NATIVE_RC=0.")
             RunEvidenceNote(colors, "i", "Some steps are ours", "The Stage 1 permissive write is RootMyPoco’s own temporary path inside this run—not persistent tampering.")
             RunEvidenceNote(colors, "i", "Scope: this boot, this run", "No su is installed and no partition is written. Reboot clears the root and returns to stock.")
+            if (onOpenRecovery != null) {
+                Spacer(Modifier.height(2.dp))
+                Surface(onClick = onOpenRecovery, shape = RoundedCornerShape(50), color = colors.onSky.copy(alpha = 0.12f), contentColor = colors.onSky, modifier = Modifier.fillMaxWidth()) {
+                    Text("View recovery report →", modifier = Modifier.padding(vertical = 10.dp), textAlign = TextAlign.Center, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.ExtraBold)
+                }
+            }
         }
     }
     TimelineCard(colors, analysis.steps)
@@ -325,6 +331,7 @@ fun IntegrityScreen(colors: BloomPalette, report: OfflineReport?, strongBoxAdver
     BloomHeader(colors, "INTEGRITY · 04", "Honest proof.", "Hardware signals now. Server verdicts only when configured.", onBack)
     val hw = report?.hardware ?: HardwareSummary(strongBoxAdvertised = strongBoxAdvertised)
     var rawRecordOpen by remember { mutableStateOf(true) }
+    val teeBackend = hw.teeType.ifBlank { hw.keystoreHardware }.ifBlank { attestation?.parsed?.attestationLevelLabel ?: "not reported" }
     val rawRecord = buildString {
         appendLine("{")
         appendLine("  \"record\": \"RootMyPoco local attestation\",")
@@ -341,7 +348,7 @@ fun IntegrityScreen(colors: BloomPalette, report: OfflineReport?, strongBoxAdver
         appendLine("  \"bootloader\": \"${hw.deviceState.ifBlank { "unknown" }}\",")
         appendLine("  \"verified_boot\": \"${hw.bootState.ifBlank { "unknown" }}\",")
         appendLine("  \"dm_verity\": \"${hw.verityMode.ifBlank { "unknown" }}\",")
-        appendLine("  \"tee_backend\": \"${hw.teeType.ifBlank { hw.keystoreHardware }.ifBlank { "not reported" }}\",")
+        appendLine("  \"tee_backend\": \"$teeBackend\",")
         appendLine("  \"play_integrity\": \"NOT_CONFIGURED\"")
         append("}")
     }
@@ -352,10 +359,10 @@ fun IntegrityScreen(colors: BloomPalette, report: OfflineReport?, strongBoxAdver
             Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(1f)) { Text(proofTitle, style = MaterialTheme.typography.titleLarge, color = colors.onMint); Text("Live AndroidKeyStore probe + shell-reported boot properties · offline, no quota.", style = MaterialTheme.typography.bodySmall, color = colors.onMint.copy(alpha = 0.9f)) }
         }
-        val facts = listOf("Bootloader" to hw.deviceState.ifBlank { "unknown" }.uppercase(), "Verified boot" to hw.bootState.ifBlank { "unknown" }.uppercase(), "dm-verity" to hw.verityMode.ifBlank { "unknown" }.uppercase(), "TEE backend" to hw.teeType.ifBlank { hw.keystoreHardware }.ifBlank { "not reported" }.uppercase(), "StrongBox" to if (hw.strongBoxAdvertised) "ADVERTISED" else "not reported", "Checked" to if (report?.available == true) "offline · now" else "refresh")
+        val facts = listOf("Bootloader" to hw.deviceState.ifBlank { "unknown" }.uppercase(), "Verified boot" to hw.bootState.ifBlank { "unknown" }.uppercase(), "dm-verity" to hw.verityMode.ifBlank { "unknown" }.uppercase(), "TEE backend" to teeBackend.uppercase(), "StrongBox" to if (hw.strongBoxAdvertised) "ADVERTISED" else "not reported", "Checked" to if (report?.available == true) "offline · now" else "refresh")
         val attValue = when { attestation == null -> "CHECKING…"; !attestation.available -> "UNAVAILABLE"; attestation.hardwareBacked -> "${attestation.parsed?.attestationLevelLabel} · ${attestation.verifiedBootStateLabel} · locked=${attestation.deviceLocked}".uppercase(); else -> "PARSED · CHECK FAILED" }
         val chainValue = when { attestation == null -> "CHECKING…"; attestation.chainSignaturesValid -> "SIGNATURES OK · ${attestation.chainLength} CERTS"; else -> "NOT VERIFIED" }
-        (facts + listOf("Key attestation" to attValue, "Attestation chain" to chainValue)).chunked(2).forEach { row -> Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(7.dp)) { row.forEach { (label, value) -> Column(Modifier.weight(1f).background(Color.White.copy(alpha = if (colors.dark) 0.08f else 0.42f), RoundedCornerShape(14.dp)).padding(horizontal = 10.dp, vertical = 8.dp)) { Text(label, style = MaterialTheme.typography.labelSmall, color = colors.onMint.copy(alpha = 0.76f)); Text(value, style = MaterialTheme.typography.labelMedium, color = colors.onMint, maxLines = 1) } }; if (row.size == 1) Spacer(Modifier.weight(1f)) } }
+        (facts + listOf("Key attestation" to attValue, "Attestation chain" to chainValue)).chunked(2).forEach { row -> Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(7.dp)) { row.forEach { (label, value) -> Column(Modifier.weight(1f).background(Color.White.copy(alpha = if (colors.dark) 0.08f else 0.42f), RoundedCornerShape(14.dp)).padding(horizontal = 10.dp, vertical = 8.dp)) { Text(label, style = MaterialTheme.typography.labelSmall, color = colors.onMint.copy(alpha = 0.76f)); Text(value, style = MaterialTheme.typography.labelMedium.copy(fontSize = 11.sp, lineHeight = 14.sp), color = colors.onMint, maxLines = 2) } }; if (row.size == 1) Spacer(Modifier.weight(1f)) } }
         Surface(onClick = { rawRecordOpen = !rawRecordOpen }, shape = RoundedCornerShape(16.dp), color = Color.Black.copy(alpha = if (colors.dark) 0.16f else 0.06f), contentColor = colors.onMint, modifier = Modifier.fillMaxWidth()) {
             Column(Modifier.padding(11.dp)) {
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
