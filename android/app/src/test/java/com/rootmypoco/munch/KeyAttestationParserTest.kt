@@ -31,7 +31,7 @@ class KeyAttestationParserTest {
         assertEquals("01020304", parsed.challengeHex); assertTrue(parsed.hardwareBacked)
         assertEquals("TEE", parsed.attestationLevelLabel)
         val trust = parsed.rootOfTrust; assertNotNull(trust); assertTrue(trust!!.deviceLocked); assertEquals("Verified", trust.bootStateLabel)
-        assertEquals("AB".repeat(32), trust.verifiedBootKeyHex); assertEquals("11".repeat(32), trust.verifiedBootHashHex)
+        assertEquals("ab".repeat(32), trust.verifiedBootKeyHex); assertEquals("11".repeat(32), trust.verifiedBootHashHex)
     }
 
     @Test fun softwareOnlyAttestationIsNotTreatedAsHardwareBacked() {
