@@ -69,6 +69,9 @@ jobs:
           set -euo pipefail
           mkdir -p _site
           cp docs/designs/html/index.html _site/index.html
+          mkdir -p _site/previews
+          cp design-qa/screens/final-*-app.png _site/previews/
+          cp design-qa/screens/final-home-app.png _site/final-preview.png
       - name: Upload GitHub Pages site
         if: success()
         uses: actions/upload-pages-artifact@v3

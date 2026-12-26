@@ -360,6 +360,47 @@ record("interactions", "mixExitReturnsToDirection", mixExited && mixBannerHidden
 await page.locator("#tab-a").click();
 await page.locator(".screen-button[data-screen='home']").click();
 
+/* ---------- Final Edition: standardized version of the user's selected mix ---------- */
+const finalExpected = { home: "i", live: "e", checks: "d", integrity: "d", history: "i", settings: "d", recovery: "e" };
+const finalResults = {};
+await page.goto(`${pageUrl}#mix/i,e,d,d,i,d,e/recovery`, { waitUntil: "load" });
+await page.waitForSelector("body.is-final");
+await page.waitForTimeout(180);
+for (const screen of SCREENS) {
+  await page.locator(`.screen-button[data-screen='${screen}']`).click();
+  const expectedPane = `concept-${finalExpected[screen]}`;
+  await page.waitForFunction(({ paneId, screenName }) => {
+    const visible = [...document.querySelectorAll(".concept-pane")].find((pane) => !pane.hidden);
+    return document.body.classList.contains("is-final") && visible?.id === paneId && visible.querySelector(".app")?.dataset.activeScreen === screenName;
+  }, { paneId: expectedPane, screenName: screen });
+  await page.waitForTimeout(120);
+  const pane = await page.locator(".concept-pane:visible").getAttribute("id");
+  const source = await page.locator(".concept-pane:visible .app").getAttribute("data-app");
+  const article = page.locator(".concept-pane:visible .app article[data-screen]:visible");
+  const metrics = await article.evaluate((el) => {
+    const appRect = el.closest(".app").getBoundingClientRect();
+    let overflowRight = 0;
+    for (const node of el.querySelectorAll("*")) {
+      const cs = getComputedStyle(node);
+      if (cs.display === "none" || cs.visibility === "hidden" || Number(cs.opacity) === 0) continue;
+      const r = node.getBoundingClientRect();
+      if (r.width < 1 || r.height < 1) continue;
+      overflowRight = Math.max(overflowRight, r.right - appRect.right);
+    }
+    return { verticalOverflow: el.scrollHeight - el.clientHeight, horizontalOverflow: el.scrollWidth - el.clientWidth, overflowRight: Math.round(Math.max(0, overflowRight) * 10) / 10 };
+  });
+  const banner = await page.locator("#mix-banner-title").textContent();
+  const sourceNames = { d: "M3 Bloom", e: "Liquid Glass", i: "Soft Clay" };
+  const screenNames = { home: "Home", live: "Live Root", checks: "Checks", integrity: "Integrity", history: "History", settings: "Settings", recovery: "Recovery" };
+  const pass = pane === expectedPane && source === finalExpected[screen] && metrics.verticalOverflow <= 1 && metrics.horizontalOverflow <= 1 && metrics.overflowRight <= 1 && banner === `Final Edition · ${screenNames[screen]} from ${sourceNames[source]}`;
+  finalResults[screen] = { pass, pane, source, banner, ...metrics };
+  await page.locator(".concept-pane:visible .app-shell").screenshot({ path: path.join(screenshots, `final-${screen}-app.png`) });
+}
+const finalLabel = await page.locator("#mix-toggle strong").textContent();
+const finalSub = await page.locator("#mix-toggle small").textContent();
+const finalTitle = await page.title();
+record("interactions", "finalStandardizedMix", Object.values(finalResults).every((r) => r.pass) && finalLabel === "Final Edition" && finalSub === "Standardized selected mix" && finalTitle.includes("Final Edition"), { screens: finalResults, finalLabel, finalSub, finalTitle });
+
 /* ---------- Deep link + mobile smoke tests ---------- */
 const deep = await context.newPage();
 await deep.goto(`${pageUrl}#compare/a,d,i/integrity`, { waitUntil: "load" });

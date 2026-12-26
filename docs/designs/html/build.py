@@ -19,6 +19,7 @@ for key, name in {
     "{{MIX_CSS}}": "mix.css",
     "{{MIX_WIZARD_CSS}}": "mix-wizard.css",
     "{{BOTTOM_CSS}}": "bottom.css",
+    "{{FINAL_CSS}}": "final.css",
     **{f"{{{{{k.upper()}_CSS}}}}": f"{k}.css" for k in keys},
     **{f"{{{{{k.upper()}_HTML}}}}": f"{k}.html" for k in keys},
     "{{APP_JS}}": "app.js",

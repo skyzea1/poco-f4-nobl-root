@@ -12,6 +12,7 @@
   const SCREEN_META = { home: ["Home", "01"], live: ["Live Root", "02"], checks: ["Checks", "03"], integrity: ["Integrity", "04"], history: ["History", "05"], settings: ["Settings", "06"], recovery: ["Recovery", "07"] };
   const SHORT_NAMES = { a: "Aurora", b: "Neon", c: "Calm", d: "Bloom", e: "Glass", f: "Fluent", g: "Glyph", h: "Brick", i: "Clay" };
   const DEFAULT_MIX = { home: "d", live: "e", checks: "f", integrity: "g", history: "h", settings: "i", recovery: "c" };
+  const FINAL_MIX = { home: "i", live: "e", checks: "d", integrity: "d", history: "i", settings: "d", recovery: "e" };
   const root = document.documentElement;
   const stageEl = document.querySelector(".review-stage");
   const tabs = Array.from(document.querySelectorAll(".review-tab"));
@@ -258,10 +259,13 @@
 
   function apply() {
     const mixSource = state.mix[state.screen];
+    const isFinal = state.mixMode && SCREENS.every((screen) => state.mix[screen] === FINAL_MIX[screen]);
     root.style.setProperty("--active-accent", state.compare ? "#ece5d5" : state.mixMode ? (ACCENTS[mixSource] || "#ffd447") : ACCENTS[state.design]);
     document.body?.classList.toggle("is-comparing", state.compare);
     stageEl.classList.toggle("is-compare", state.compare);
     stageEl.classList.toggle("is-mix", state.mixMode);
+    document.body?.classList.toggle("is-final", isFinal);
+    document.title = isFinal ? "RootMyPoco · Final Edition — Standardized Mix" : "RootMyPoco · Nine distinct app directions";
 
     tabs.forEach((tab) => {
       const active = !state.compare && !state.mixMode && tab.dataset.design === state.design;
@@ -282,13 +286,13 @@
     compareToggle.querySelector("strong").textContent = state.compare ? `Comparing ${state.compareKeys.length}` : "Compare designs";
     compareToggle.querySelector("small").textContent = state.compare ? "Edit selection" : "Pick any designs";
     mixToggle.setAttribute("aria-pressed", state.mixMode ? "true" : "false");
-    mixToggle.querySelector("strong").textContent = state.mixMode ? "My Mix active" : "My Mix";
-    mixToggle.querySelector("small").textContent = state.mixMode ? "Edit 7-screen mix" : "Customize every screen";
+    mixToggle.querySelector("strong").textContent = isFinal ? "Final Edition" : state.mixMode ? "My Mix active" : "My Mix";
+    mixToggle.querySelector("small").textContent = isFinal ? "Standardized selected mix" : state.mixMode ? "Edit 7-screen mix" : "Customize every screen";
     mixBanner.hidden = !state.mixMode;
     if (state.mixMode) {
       const assigned = SCREENS.filter((screen) => Boolean(state.mix[screen])).length;
-      mixBannerTitle.textContent = mixSource ? `${SCREEN_META[state.screen][0]} from ${designName(mixSource)}` : `${SCREEN_META[state.screen][0]} still needs a design`;
-      mixBannerSub.textContent = `Your hybrid preview · screen ${SCREEN_META[state.screen][1]} of 07 · ${assigned}/7 screens saved`;
+      mixBannerTitle.textContent = isFinal ? `Final Edition · ${SCREEN_META[state.screen][0]} from ${designName(mixSource)}` : mixSource ? `${SCREEN_META[state.screen][0]} from ${designName(mixSource)}` : `${SCREEN_META[state.screen][0]} still needs a design`;
+      mixBannerSub.textContent = isFinal ? `Standardized mix · unified type, spacing & navigation · screen ${SCREEN_META[state.screen][1]} of 07` : `Your hybrid preview · screen ${SCREEN_META[state.screen][1]} of 07 · ${assigned}/7 screens saved`;
     }
 
     screenButtons.forEach((btn) => {
