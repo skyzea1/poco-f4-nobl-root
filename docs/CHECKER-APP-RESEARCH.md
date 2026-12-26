@@ -180,4 +180,6 @@ All six are live, interactive HTML at [the hosted gallery](https://skyzea1.githu
 
 The gallery is static, offline HTML with no external requests, fonts, libraries or trackers. A headless Chromium QA pass is defined in [`verify.mjs`](designs/checkers/qa/verify.mjs) and runs in the existing cloud [design workflow](../.github/workflows/design-qa.yml). It checks all six phones at 430 × 880, verifies no visible default text is clipped or escapes its frame, exercises every interaction above, parses the raw JSON to confirm illustrative/unconfigured flags, asserts Play rows stay `NOT CHECKED`, and fails on any browser error. Screenshots and `report.json` are uploaded as workflow artifacts; the six default PNG previews are copied to the hosted gallery under `/checkers/previews/`.
 
+**Latest successful cloud run:** [design QA and Pages deployment 52003524909](https://github.com/skyzea1/poco-f4-nobl-root/actions/runs/52003524909) — all nine checker QA checks passed, including the final Bloom Scan status-bar contrast adjustment. All six hosted previews and static assets returned HTTP 200 after deployment.
+
 *No phone was touched, no native payload was run, and no Android APK was built or changed for this study.*
