@@ -8,7 +8,7 @@ development timeline. This project does not yet publish numbered releases.
 - **Five navigation items unchanged:** Home, Live, Checks, History and Settings stay the five bottom destinations. Integrity remains a secondary screen reached from Home/Settings; no sixth tab was added.
 - **Applied Integrity screen upgraded:** [`docs/designs/checkers/index.html`](docs/designs/checkers/index.html) now combines the local TEE card/raw record with **Play Integrity API Checker**-style plain tri-state rows and **SPIC**-style grouped Device Integrity / App Integrity / Account Details / Request Details plus a dark raw-response dialog.
 - **Honest default + future preview:** current build remains `SERVER REQUIRED · NOT CONFIGURED` with four neutral `NOT CHECKED` rows. A gallery-only switch labelled **Future backend preview** shows a clearly marked illustrative ✓/× result, grouped details, raw JSON Copy/OK; switching back restores NOT CHECKED. No real Google verdict is claimed.
-- **QA:** applied mockup QA extended to 10 checks — future preview visibility, three pass + one fail badge, groups, raw JSON flags (`illustrative_preview:true`, `live_google_response:false`), Copy/Close and return to current state. No Android code, APK or phone state changed.
+- **QA:** cloud run `52013446537` passed all 10 applied-screen checks — future preview visibility, three pass + one fail badge, groups, raw JSON flags (`illustrative_preview:true`, `live_google_response:false`), Copy/Close and return to current state. Hosted gallery, updated default Integrity preview and new future-backend preview all returned HTTP 200. No Android code, APK or phone state changed.
 
 ## 2026-12-27 — Play Store photos retrieved; SPIC, Play Integrity API Checker and Advanced Root Checker rebuilt as HTML
 

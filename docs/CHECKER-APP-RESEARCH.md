@@ -201,6 +201,6 @@ The gallery is static, offline HTML with no external requests, fonts, libraries 
 
 Screenshots and `report.json` are uploaded as workflow artifacts; the seven full-length PNG previews are copied to the hosted gallery under `/checkers/previews/`.
 
-**Latest successful cloud run:** [design QA and Pages deployment 52013004133](https://github.com/skyzea1/poco-f4-nobl-root/actions/runs/52013004133) — all ten applied-screen QA checks passed, including the SPIC/Play Integrity Checker future-backend preview and raw dialog, and the updated gallery deployed.
+**Latest successful cloud run:** [design QA and Pages deployment 52013446537](https://github.com/skyzea1/poco-f4-nobl-root/actions/runs/52013446537) — all ten applied-screen QA checks passed, including the SPIC/Play Integrity Checker future-backend preview and raw dialog, and the updated gallery deployed.
 
 *No phone was touched, no native payload was run, and no Android APK or runtime code was changed for this study.*
