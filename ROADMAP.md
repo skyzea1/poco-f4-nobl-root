@@ -282,6 +282,7 @@ optional history/reboot-button polish and native trigger reliability statistics 
 - [x] Add six more research-led systems (M3 Expressive, Liquid Glass, Fluent 2, Glyph Matrix, Neo-brutalist Brick Pop, Soft Clay): nine directions total
 - [x] User selected a custom mix: Soft Clay Home/History, Liquid Glass Live/Recovery, M3 Bloom Checks/Integrity/Settings
 - [x] Produce and deploy standardized Final Edition of the selected mix (unified type, spacing, navigation and icon set)
+- [x] Add Final Themes on the standardized layout: Liquid Glass, M3 Bloom and Soft Clay, each with complete dark and light appearances across all seven screens, plus contrast/geometry QA
 - [ ] Implement chosen design without regressing verified root flow
 - [ ] Build persistently signed prerelease and validate on phone
 

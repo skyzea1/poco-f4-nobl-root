@@ -266,3 +266,34 @@ Direct hosted link: <https://skyzea1.github.io/poco-f4-nobl-root/#mix/i,e,d,d,i,
 Opening that exact mix hash automatically activates **Final Edition** styling while keeping each chosen screen's material identity. The header also exposes an “Open Final Edition” shortcut. Standardization includes one font family for UI copy, shared title/subtitle/body scale, one bottom-navigation footprint, one icon set, aligned margins and status spacing, plus copy/wrapping fixes identified in the remote previews.
 
 Standardized previews are hosted at /previews/final-home-app.png, /previews/final-live-app.png, /previews/final-checks-app.png, /previews/final-integrity-app.png, /previews/final-history-app.png, /previews/final-settings-app.png, and /previews/final-recovery-app.png. Final remote verification: **GitHub Actions run 51888911841 — success**, 63/63 lab screens, all interactions including all seven Final Edition fit checks, mobile smoke checks and zero browser errors.
+
+## Final Themes — Liquid Glass, M3 Bloom and Soft Clay in dark + light
+
+The approved Final Edition layout now also powers **Final Themes**: three complete, standardized design directions, each delivered for all seven screens in both dark and light. Open Final Themes from the header or a direct link, then use the toolbar above the phone to switch direction and appearance. The URL hash updates for sharing and survives screen changes; the Appearance selector on Settings mirrors the active appearance.
+
+| Direction | Dark appearance | Light appearance |
+|---|---|---|
+| **Liquid Glass** | Original deep-aurora glass: blue, violet and pink refraction with luminous white type and a capsule dock. [Open dark](https://skyzea1.github.io/poco-f4-nobl-root/#theme/e/dark/home) | New daylight aurora: cyan, lilac and peach light with milky frosted glass, deep navy ink, stronger positive/amber status colours and a bright glass dock. [Open light](https://skyzea1.github.io/poco-f4-nobl-root/#theme/e/light/home) |
+| **M3 Bloom** | New deep tonal dark: plum-charcoal canvas with lavender, rose, mint, sky and peach containers, bright tonal text and a rounded Material navigation bar. [Open dark](https://skyzea1.github.io/poco-f4-nobl-root/#theme/d/dark/home) | Original expressive pastel light: lavender hero, pink blooms, explicit mint/sky/lavender/peach action tiles, tonal cards and Material navigation. [Open light](https://skyzea1.github.io/poco-f4-nobl-root/#theme/d/light/home) |
+| **Soft Clay** | New midnight clay: deep navy canvas with indigo, rose, teal and sky clay tiles, tinted shadows, luminous inset highlights and pastel accent text. [Open dark](https://skyzea1.github.io/poco-f4-nobl-root/#theme/i/dark/home) | Original pastel light clay: lavender, mint, peach and sky puffy surfaces with soft extruded controls and a rounded clay dock. [Open light](https://skyzea1.github.io/poco-f4-nobl-root/#theme/i/light/home) |
+
+### What stays standardized
+
+All six modes use the same approved Final Edition structure: seven screens, one UI font stack and mono stack, shared title/subtitle/body hierarchy, 20px horizontal rhythm, the same bottom-navigation footprint and icon set, and consistent status wording and sample product data. Only the material, palette, depth treatment and surface-specific styling change. These are designed appearances—not automatic colour inversion or CSS filters.
+
+### Visual audit fixes
+
+- **M3 Bloom Home:** every quick-action tile now owns an explicit tonal surface. This fixes the pale Run History tile with white text in dark mode and the three default-gray tiles in light mode. The light screen now reads as a full pastel M3 Bloom bento.
+- **Destructive actions:** Clear history uses a semantic danger style instead of inline colours, producing readable warm labels on M3 Bloom dark and Soft Clay dark and a deep rose label on Liquid Glass daylight.
+- **Liquid Glass daylight:** the second Checks badge now uses a clearly visible violet glyph on a lilac glass chip; the appearance helper is readable navy copy; the danger action has its own rose glass treatment. Both appearances gain visible bottom breathing room inside the Checks cards.
+- **Soft Clay dark:** inactive live-step captions are brighter and slightly larger for legibility.
+- **Settings copy:** subtitles no longer claim a dark default while a light appearance is active.
+
+### Final Themes verification and previews
+
+GitHub Actions run **51898593523 — success** built and deployed commit 56b323 entirely in the cloud. It passed **63/63** original lab screens, all interaction checks including the six theme modes, toolbar switching and distinct dark/light palettes, mobile smoke checks and zero browser errors. The six theme modes add **42** theme screen renders (6 modes × 7 screens), each checked for vertical, horizontal and right-edge overflow and active Settings appearance.
+
+The QA suite also asserts readability and geometry rather than only layout fit. M3 Bloom Home label/value contrast against each tile's computed surface ranges from **6.30:1 to 8.54:1 in dark** and **5.89:1 to 11.50:1 in light**. Clear history contrast is **7.50:1** for M3 Bloom dark, **5.16:1** for M3 Bloom light, **7.42:1** for Soft Clay dark and **7.50:1** for Liquid Glass light. Liquid Glass daylight's artifact badge measures **8.20:1**, both Checks groups leave a **12px** gap below the final row, and Soft Clay dark live-step captions measure **8.43–10.62:1**.
+
+Every rendered screen is published under /themes/theme-{direction}-{appearance}-{screen}.png, where direction is  (Liquid Glass), d (M3 Bloom) or i (Soft Clay), appearance is dark or light, and screen is home, live, checks, integrity, history, settings or 
+ecovery. Example: <https://skyzea1.github.io/poco-f4-nobl-root/themes/theme-e-light-home.png>. These remain HTML design proposals; the Android app has not yet been rewritten to any of the six modes.
