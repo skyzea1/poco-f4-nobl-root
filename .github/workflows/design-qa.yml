@@ -72,6 +72,8 @@ jobs:
           mkdir -p _site/previews
           cp design-qa/screens/final-*-app.png _site/previews/
           cp design-qa/screens/final-home-app.png _site/final-preview.png
+          mkdir -p _site/themes
+          for f in design-qa/screens/theme-*-app.png; do cp "$f" "_site/themes/$(basename "$f" -app.png).png"; done
       - name: Upload GitHub Pages site
         if: success()
         uses: actions/upload-pages-artifact@v3

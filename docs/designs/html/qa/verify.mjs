@@ -401,6 +401,69 @@ const finalSub = await page.locator("#mix-toggle small").textContent();
 const finalTitle = await page.title();
 record("interactions", "finalStandardizedMix", Object.values(finalResults).every((r) => r.pass) && finalLabel === "Final Edition" && finalSub === "Standardized selected mix" && finalTitle.includes("Final Edition"), { screens: finalResults, finalLabel, finalSub, finalTitle });
 
+/* ---------- Final Themes: Liquid Glass, M3 Bloom and Soft Clay in dark + light ---------- */
+const finalThemes = [{ key: "e", name: "Liquid Glass" }, { key: "d", name: "M3 Bloom" }, { key: "i", name: "Soft Clay" }];
+const themeAppearances = ["dark", "light"];
+const themeColors = {};
+for (const theme of finalThemes) {
+  for (const appearance of themeAppearances) {
+    await page.goto(`${pageUrl}#theme/${theme.key}/${appearance}/home`, { waitUntil: "load" });
+    await page.waitForFunction(({ key, mode }) => document.body.classList.contains("theme-mode") && document.body.classList.contains(`theme-${key}`) && document.body.classList.contains(`theme-${mode}`), { key: theme.key, mode: appearance });
+    await page.waitForTimeout(160);
+    const results = {};
+    for (const screen of screens) {
+      await page.locator(`.screen-button[data-screen='${screen}']`).click();
+      await page.waitForFunction(({ key, name }) => {
+        const visible = [...document.querySelectorAll(".concept-pane")].find((pane) => !pane.hidden);
+        return document.body.classList.contains("is-theme") && visible?.id === `concept-${key}` && visible.querySelector(".app")?.dataset.activeScreen === name;
+      }, { key: theme.key, name: screen });
+      await page.waitForTimeout(110);
+      const article = page.locator(`#concept-${theme.key} .app article[data-screen="${screen}"]`);
+      const metrics = await article.evaluate((el) => {
+        const appRect = el.closest(".app").getBoundingClientRect();
+        let overflowRight = 0;
+        for (const node of el.querySelectorAll("*")) {
+          const cs = getComputedStyle(node);
+          if (cs.display === "none" || cs.visibility === "hidden" || Number(cs.opacity) === 0) continue;
+          const r = node.getBoundingClientRect();
+          if (r.width < 1 || r.height < 1) continue;
+          overflowRight = Math.max(overflowRight, r.right - appRect.right);
+        }
+        return { verticalOverflow: el.scrollHeight - el.clientHeight, horizontalOverflow: el.scrollWidth - el.clientWidth, overflowRight: Math.round(Math.max(0, overflowRight) * 10) / 10 };
+      });
+      let settingsSelection = null;
+      if (screen === "settings") settingsSelection = await page.locator(`#concept-${theme.key} .app article[data-screen="settings"] [class*="-seg"] span.on`).textContent();
+      const pass = metrics.verticalOverflow <= 1 && metrics.horizontalOverflow <= 1 && metrics.overflowRight <= 1 && (screen !== "settings" || settingsSelection === appearance.toUpperCase());
+      results[screen] = { pass, settingsSelection, ...metrics };
+      await page.locator(`#concept-${theme.key} .app-shell`).screenshot({ path: path.join(screenshots, `theme-${theme.key}-${appearance}-${screen}-app.png`) });
+    }
+    const themeInfo = await page.locator(`#concept-${theme.key} .app`).evaluate((el) => { const cs = getComputedStyle(el); return { textColor: cs.color, fontFamily: cs.fontFamily }; });
+    themeColors[`${theme.key}/${appearance}`] = themeInfo.textColor;
+    const toolbarVisible = await page.locator("#theme-toolbar").isVisible();
+    const activeTheme = await page.locator("[data-theme-design][aria-pressed='true']").getAttribute("data-theme-design");
+    const activeAppearance = await page.locator("[data-theme-appearance][aria-pressed='true']").getAttribute("data-theme-appearance");
+    const title = await page.title();
+    record("interactions", `finalTheme-${theme.key}-${appearance}`, Object.values(results).every((r) => r.pass) && toolbarVisible && activeTheme === theme.key && activeAppearance === appearance && title.includes(theme.name) && title.includes(appearance === "dark" ? "Dark" : "Light"), { screens: results, toolbarVisible, activeTheme, activeAppearance, title, themeInfo });
+  }
+}
+const distinctModes = finalThemes.every((theme) => themeColors[`${theme.key}/dark`] !== themeColors[`${theme.key}/light`]);
+record("interactions", "finalThemeAppearancePalettesDistinct", distinctModes, { themeColors });
+
+/* Toolbar switching: M3 Bloom dark -> light -> Liquid Glass light -> Soft Clay dark */
+await page.goto(`${pageUrl}#theme/e/dark/home`, { waitUntil: "load" });
+await page.waitForSelector("body.theme-mode.theme-e.theme-dark");
+await page.locator("[data-theme-design='d']").click();
+await page.waitForSelector("body.theme-mode.theme-d.theme-dark");
+const switchToBloom = await page.evaluate(() => ({ hash: location.hash, visible: [...document.querySelectorAll(".concept-pane")].find((pane) => !pane.hidden)?.id }));
+await page.locator("[data-theme-appearance='light']").click();
+await page.waitForSelector("body.theme-mode.theme-d.theme-light");
+const switchToLight = await page.evaluate(() => ({ hash: location.hash, visible: [...document.querySelectorAll(".concept-pane")].find((pane) => !pane.hidden)?.id }));
+await page.locator("[data-theme-design='i']").click();
+await page.locator("[data-theme-appearance='dark']").click();
+await page.waitForSelector("body.theme-mode.theme-i.theme-dark");
+const switchToClay = await page.evaluate(() => ({ hash: location.hash, visible: [...document.querySelectorAll(".concept-pane")].find((pane) => !pane.hidden)?.id }));
+record("interactions", "finalThemeToolbarSwitching", switchToBloom.hash === "#theme/d/dark/home" && switchToBloom.visible === "concept-d" && switchToLight.hash === "#theme/d/light/home" && switchToLight.visible === "concept-d" && switchToClay.hash === "#theme/i/dark/home" && switchToClay.visible === "concept-i", { switchToBloom, switchToLight, switchToClay });
+
 /* ---------- Deep link + mobile smoke tests ---------- */
 const deep = await context.newPage();
 await deep.goto(`${pageUrl}#compare/a,d,i/integrity`, { waitUntil: "load" });

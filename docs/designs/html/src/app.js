@@ -35,6 +35,9 @@
   const mixBanner = document.getElementById("mix-banner");
   const mixBannerTitle = document.getElementById("mix-banner-title");
   const mixBannerSub = document.getElementById("mix-banner-sub");
+  const themeToolbar = document.getElementById("theme-toolbar");
+  const themeDesignButtons = Array.from(document.querySelectorAll("[data-theme-design]"));
+  const themeAppearanceButtons = Array.from(document.querySelectorAll("[data-theme-appearance]"));
   const mixEdit = document.getElementById("mix-edit");
   const mixStepper = document.getElementById("mix-stepper");
   const mixKicker = document.getElementById("mix-kicker");
@@ -44,7 +47,7 @@
   const MIX_STORE = "rootmypoco.mix.v1";
   let savedMix = null;
   try { savedMix = JSON.parse(localStorage.getItem(MIX_STORE) || "null"); } catch { savedMix = null; }
-  const state = { design: "a", screen: "home", compare: false, compareKeys: [], mixMode: false, mixStep: 0, mix: { ...DEFAULT_MIX, ...(savedMix && typeof savedMix === "object" ? savedMix : {}) } };
+  const state = { design: "a", screen: "home", compare: false, compareKeys: [], mixMode: false, mixStep: 0, themeMode: false, themeDesign: "e", themeAppearance: "dark", mix: { ...DEFAULT_MIX, ...(savedMix && typeof savedMix === "object" ? savedMix : {}) } };
 
   /* Build the chooser from the A–I tabs so labels and colours stay in sync. */
   tabs.forEach((tab) => {
@@ -168,6 +171,7 @@
     if (open) {
       state.mixMode = true;
       state.compare = false;
+      state.themeMode = false;
       setCompareMenu(false);
       state.mixStep = Math.max(0, SCREENS.indexOf(state.screen));
       syncMixFromState();
@@ -208,6 +212,16 @@
     const raw = decodeURIComponent((window.location.hash || "").replace(/^#/, "")).trim().toLowerCase();
     if (!raw) return;
     const parts = raw.split("/").filter(Boolean);
+    if (parts[0] === "theme") {
+      state.themeMode = true;
+      state.compare = false;
+      state.mixMode = false;
+      if (["e", "d", "i"].includes(parts[1])) state.themeDesign = parts[1];
+      if (["dark", "light"].includes(parts[2])) state.themeAppearance = parts[2];
+      if (parts[3] && SCREENS.includes(parts[3])) state.screen = parts[3];
+      return;
+    }
+    state.themeMode = false;
     if (parts[0] === "mix") {
       state.mixMode = true;
       state.compare = false;
@@ -240,6 +254,7 @@
   }
 
   function hashForState() {
+    if (state.themeMode) return `#theme/${state.themeDesign}/${state.themeAppearance}/${state.screen}`;
     if (state.mixMode) return `#mix/${SCREENS.map((screen) => state.mix[screen]).join(",")}/${state.screen}`;
     return state.compare ? `#compare/${state.compareKeys.join(",")}/${state.screen}` : `#${state.design}/${state.screen}`;
   }
@@ -259,16 +274,34 @@
 
   function apply() {
     const mixSource = state.mix[state.screen];
+    const isTheme = state.themeMode;
+    const themeSource = isTheme ? state.themeDesign : null;
     const isFinal = state.mixMode && SCREENS.every((screen) => state.mix[screen] === FINAL_MIX[screen]);
-    root.style.setProperty("--active-accent", state.compare ? "#ece5d5" : state.mixMode ? (ACCENTS[mixSource] || "#ffd447") : ACCENTS[state.design]);
+    const isFinalLook = isFinal || isTheme;
+    root.style.setProperty("--active-accent", state.compare ? "#ece5d5" : isTheme ? ACCENTS[themeSource] : state.mixMode ? (ACCENTS[mixSource] || "#ffd447") : ACCENTS[state.design]);
     document.body?.classList.toggle("is-comparing", state.compare);
     stageEl.classList.toggle("is-compare", state.compare);
     stageEl.classList.toggle("is-mix", state.mixMode);
-    document.body?.classList.toggle("is-final", isFinal);
-    document.title = isFinal ? "RootMyPoco · Final Edition — Standardized Mix" : "RootMyPoco · Nine distinct app directions";
+    stageEl.classList.toggle("is-theme", isTheme);
+    document.body?.classList.toggle("is-final", isFinalLook);
+    for (const cls of ["theme-mode", "theme-d", "theme-e", "theme-i", "theme-dark", "theme-light"]) document.body?.classList.remove(cls);
+    if (isTheme) for (const cls of ["theme-mode", `theme-${state.themeDesign}`, `theme-${state.themeAppearance}`]) document.body?.classList.add(cls);
+    const themeNames = { e: "Liquid Glass", d: "M3 Bloom", i: "Soft Clay" };
+    document.title = isTheme ? `${themeNames[state.themeDesign]} · ${state.themeAppearance === "dark" ? "Dark" : "Light"} — RootMyPoco Final Themes` : isFinal ? "RootMyPoco · Final Edition — Standardized Mix" : "RootMyPoco · Nine distinct app directions";
+    themeToolbar.hidden = !isTheme;
+    themeDesignButtons.forEach((btn) => btn.setAttribute("aria-pressed", btn.dataset.themeDesign === state.themeDesign ? "true" : "false"));
+    themeAppearanceButtons.forEach((btn) => btn.setAttribute("aria-pressed", btn.dataset.themeAppearance === state.themeAppearance ? "true" : "false"));
+    if (isTheme) {
+      const settingsSelector = state.themeDesign === "d" ? ".d-segment span" : state.themeDesign === "e" ? ".e-seg span" : ".i-seg span";
+      const app = document.querySelector(`.app[data-app="${state.themeDesign}"]`);
+      app?.querySelectorAll(`article[data-screen="settings"] ${settingsSelector}`).forEach((span) => {
+        const label = span.textContent.trim();
+        span.classList.toggle("on", (state.themeAppearance === "dark" && label === "DARK") || (state.themeAppearance === "light" && label === "LIGHT"));
+      });
+    }
 
     tabs.forEach((tab) => {
-      const active = !state.compare && !state.mixMode && tab.dataset.design === state.design;
+      const active = !state.compare && !state.mixMode && !state.themeMode && tab.dataset.design === state.design;
       const picked = state.compare && state.compareKeys.includes(tab.dataset.design);
       tab.classList.toggle("is-active", active);
       tab.classList.toggle("is-compare-picked", picked);
@@ -277,8 +310,8 @@
     });
 
     panes.forEach((pane) => {
-      const visible = state.compare ? state.compareKeys.includes(pane.dataset.concept) : state.mixMode ? pane.dataset.concept === mixSource : pane.dataset.concept === state.design;
-      pane.classList.toggle("is-active", state.mixMode ? pane.dataset.concept === mixSource : !state.compare && pane.dataset.concept === state.design);
+      const visible = state.compare ? state.compareKeys.includes(pane.dataset.concept) : state.mixMode ? pane.dataset.concept === mixSource : state.themeMode ? pane.dataset.concept === themeSource : pane.dataset.concept === state.design;
+      pane.classList.toggle("is-active", state.themeMode ? pane.dataset.concept === themeSource : state.mixMode ? pane.dataset.concept === mixSource : !state.compare && pane.dataset.concept === state.design);
       pane.hidden = !visible;
     });
 
@@ -357,6 +390,7 @@
     state.design = design;
     state.compare = false;
     state.mixMode = false;
+    state.themeMode = false;
     setCompareMenu(false);
     setMixDialog(false);
     apply();
@@ -405,6 +439,7 @@
     state.compareKeys = keys;
     state.compare = true;
     state.mixMode = false;
+    state.themeMode = false;
     setCompareMenu(false);
     setMixDialog(false);
     apply();
@@ -477,6 +512,19 @@
     setMixDialog(false);
     apply();
   });
+
+  function activateTheme(design, appearance) {
+    if (["e", "d", "i"].includes(design)) state.themeDesign = design;
+    if (["dark", "light"].includes(appearance)) state.themeAppearance = appearance;
+    state.themeMode = true;
+    state.compare = false;
+    state.mixMode = false;
+    setMixDialog(false);
+    setCompareMenu(false);
+    apply();
+  }
+  themeDesignButtons.forEach((btn) => btn.addEventListener("click", () => activateTheme(btn.dataset.themeDesign, state.themeAppearance)));
+  themeAppearanceButtons.forEach((btn) => btn.addEventListener("click", () => activateTheme(state.themeDesign, btn.dataset.themeAppearance)));
 
   document.querySelectorAll("[data-step]").forEach((btn) => {
     btn.addEventListener("click", () => {

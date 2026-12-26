@@ -38,6 +38,14 @@
 {{BOTTOM_CSS}}
 
 {{FINAL_CSS}}
+
+{{THEME_TOOLBAR_CSS}}
+
+{{THEME_D_DARK_CSS}}
+
+{{THEME_E_LIGHT_CSS}}
+
+{{THEME_I_DARK_CSS}}
   </style>
 </head>
 <body>
@@ -45,7 +53,7 @@
   <header class="review-header">
     <div class="review-brand">
       <div class="review-mark" aria-hidden="true">R</div>
-      <div><p class="review-kicker">RootMyPoco · Interactive design review</p><h1>Nine directions. <em>Not nine skins.</em></h1><a class="final-edition-link" href="#mix/i,e,d,d,i,d,e/recovery">★ Open Final Edition</a></div>
+      <div><p class="review-kicker">RootMyPoco · Interactive design review</p><h1>Nine directions. <em>Not nine skins.</em></h1><div class="final-edition-links"><a class="final-edition-link" href="#mix/i,e,d,d,i,d,e/recovery">★ Open Final Edition</a><a class="final-edition-link final-theme-link" href="#theme/e/dark/home">◐ Final Themes · Dark / Light</a></div></div>
     </div>
     <div class="review-tabs-wrap">
       <div class="review-tabs" id="design-tabs" role="tablist" aria-label="Design directions">
@@ -92,6 +100,11 @@
     <div class="screen-step"><button type="button" data-step="-1" aria-label="Previous preview screen">←</button><output class="screen-position" aria-live="polite">01 / 07</output><button type="button" data-step="1" aria-label="Next preview screen">→</button></div>
   </nav>
   <main class="review-stage" id="main">
+    <div class="theme-toolbar" id="theme-toolbar" hidden aria-label="Final Themes controls">
+      <span class="theme-toolbar-label">Final layout · choose a direction</span>
+      <div class="theme-choice-group" role="group" aria-label="Theme direction"><button type="button" class="theme-choice" data-theme-design="e" style="--theme-accent:#8cecff">Liquid Glass</button><button type="button" class="theme-choice" data-theme-design="d" style="--theme-accent:#cba8ff">M3 Bloom</button><button type="button" class="theme-choice" data-theme-design="i" style="--theme-accent:#ffb9a5">Soft Clay</button></div>
+      <div class="theme-appearance" role="group" aria-label="Appearance"><button type="button" data-theme-appearance="dark">☾ Dark</button><button type="button" data-theme-appearance="light">☀ Light</button></div>
+    </div>
     <div class="mix-banner" id="mix-banner" hidden><div class="mix-banner-copy"><span>MY MIX · YOUR HYBRID</span><strong id="mix-banner-title"></strong><small id="mix-banner-sub"></small></div><button type="button" id="mix-edit">Edit mix</button></div>
 {{A_HTML}}
 {{B_HTML}}

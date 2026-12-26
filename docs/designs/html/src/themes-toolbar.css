@@ -1,0 +1,23 @@
+/* Final Themes — three complete standardized directions, each with dark and light appearance */
+.theme-toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px; max-width: 760px; margin: 0 auto 12px; padding: 8px; border-radius: 17px; border: 1px solid #34414b; background: linear-gradient(160deg,#182027,#11171d); box-shadow: 0 12px 30px rgba(0,0,0,.28); }
+.theme-toolbar[hidden] { display: none; }
+.theme-toolbar-label { padding: 0 6px; color: #8f9da7; font: 700 8.5px/1.2 "Cascadia Mono", Consolas, monospace; letter-spacing: .12em; text-transform: uppercase; }
+.theme-choice-group { display: flex; display: flex; gap: 4px; padding: 3px; border-radius: 12px; background: rgba(255,255,255,.035); }
+.theme-choice { border: 1px solid transparent; border-radius: 10px; background: transparent; color: #aebbc3; padding: 7px 11px; font-size: 11px; line-height: 1.1; font-weight: 650; white-space: nowrap; cursor: pointer; }
+.theme-choice:hover { background: rgba(255,255,255,.07); color: #fff; }
+.theme-choice[aria-pressed="true"] { background: var(--theme-accent, #8cecff); border-color: transparent; color: #10171c; }
+.theme-appearance { display: flex; gap: 2px; padding: 3px; border-radius: 12px; background: rgba(255,255,255,.06); }
+.theme-appearance button { border: 0; border-radius: 9px; background: transparent; color: #aebbc3; padding: 7px 10px; font-size: 10.5px; line-height: 1.1; font-weight: 650; cursor: pointer; }
+.theme-appearance button:hover { color: #fff; }
+.theme-appearance button[aria-pressed="true"] { background: #e8edf0; color: #12191e; }
+.review-stage.is-theme .focus-layout { grid-template-columns: minmax(0,430px); gap: 0; }
+.review-stage.is-theme .direction-sheet { display: none; }
+.review-stage.is-theme .concept-pane.is-active { display: block; }
+body.is-final.theme-mode .mix-banner { display: none; }
+.final-theme-link { margin-left: 5px; }
+@media (max-width: 720px) {
+  .theme-toolbar { gap: 5px; padding: 7px; }
+  .theme-toolbar-label { display: none; }
+  .theme-choice { padding: 7px 8px; font-size: 10px; }
+  .theme-appearance button { padding: 7px 8px; font-size: 10px; }
+}
