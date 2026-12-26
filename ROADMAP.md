@@ -187,7 +187,7 @@ pending installation and a running Shizuku service.
 - [x] Verify its SHA-256 before execution (bundled and on-device checks implemented)
 - [x] Start read-only preflight and display results (part of native `auto`; UI shows log)
 - [x] Run the three stages with progress UI (live phase timeline and streamed native log implemented in alpha6; compiled/tested in cloud, phone validation pending)
-- [x] Verify final uid/euid and capabilities in app logic (strict direct-evidence parser and JUnit tests in alpha6; alpha5 device run pending)
+- [x] Verify final uid/euid and capabilities in app logic and on device (alpha8 app-driven trial showed SESSION VERIFIED with uid/gid 0, full CapEff, ROOT_APP_OK and NATIVE_RC=0)
 - [ ] Provide general temporary-root actions through the root-session helper (alpha6 keeps the bounded native diagnostic list only)
 - [x] Provide clear cleanup/reboot state (warnings and post-run reboot status in UI)
 
@@ -196,8 +196,8 @@ pending installation and a running Shizuku service.
 - [x] Add GitHub Actions Gradle build workflow
 - [x] Build debug APK remotely
 - [x] Upload APK as Actions artifact
-- [x] Verify APK metadata, package name, ABI, permissions and signing certificate (alpha6 debug APK verified in Actions run 51913807806; release verification runs on the app-v tag)
-- [ ] Install alpha6 on the connected phone and test end-to-end (device-dependent; not performed in the cloud work round)
+- [x] Verify APK metadata, package name, ABI, permissions and signing certificate (alpha8 debug/release verified; signed prerelease installed in place on the phone)
+- [x] Install alpha8 on the connected phone and test end-to-end (signed prerelease installed; app-driven verified-root trial succeeded on fresh boot 5c580985-…, 26.9 s)
 
 **Build evidence:** Actions runs `51418404124` and `51420869153` succeeded.
 Hardened-payload APK SHA-256
@@ -214,8 +214,8 @@ locked was rejected by MIUI, so the phone still has the previous installed APK.
 
 ## Phase 4 — Release polish 🟡 M3 Bloom controller implemented and cloud-built; phone validation pending
 
-- [x] Improve UI: phase timeline, live logs, failure explanation, reboot button (M3 Bloom alpha6 implemented and compiled; phone visual validation pending)
-- [x] Add local run history / last-run result (up to eight records with full trace, copy and clear in alpha6)
+- [x] Improve UI: phase timeline, live logs, failure explanation, reboot button (alpha8 device-verified: dark/light screenshots, six-step verified timeline, retained log, Recovery explanation, confirmed reboot restored stock state)
+- [x] Add local run history / last-run result (alpha8 device-verified: four persisted records including verified Root verified! entry; copy/clear controls present)
 - [x] Add version and payload hash display
 - [x] Dark-first default theme with semantic mint/cyan/amber/red palette
 - [x] Verify persistently signed dark release app-driven end-to-end
@@ -250,21 +250,23 @@ optional history/reboot-button polish and native trigger reliability statistics 
 
 **M3 Bloom alpha6 update (2026-12-26):** added a synchronous pending-run journal and local observed reliability summary. Actions run `51916515760` passed eight JVM tests and verified debug APK SHA-256 `b9254055…49da7f9`. Tag run `51916902486` published persistently signed `app-v0.3.0-alpha.6` (`RootMyPoco-controller-app-v0.3.0-alpha.6.apk`, 40,792,980 bytes, SHA-256 `b78f38c5effeb7135f8287b0b9a861d4b60dc3a9a86c9b0aea90b2cfcd156d72`) with the same signer. Phone validation is still unavailable because the USB ADB interface reports Code 10.
 
+**On-device alpha7/alpha8 validation (2026-12-26):** signed alpha8 installed on the real POCO F4. Alpha6 SHA-256 formatting bug and alpha7 read-only-overlay false positive were caught and fixed. Alpha7 native trial 2 succeeded but was falsely classified; alpha8 accepted native zero-return evidence and its fresh-boot app-driven trial displayed SESSION VERIFIED with direct uid/gid 0, full capabilities, ROOT_APP_OK, five repaired children and clean shutdown in 26.9 s. In-app reboot restored boot `5666cc72-…`, SELinux Enforcing, AVB green/locked. Alpha8 signed asset SHA-256 `59a97dc701c58a545b3264ee441e4d5d26e796749dde4bffcec1d46c68aaa601`. One earlier alpha7 trial failed closed with NATIVE_RC=20 and made no kernel write; reliability is not yet a stable rate.
+
 ---
 
 ## Phase 5 — Live logs, integrity checks, and design refresh 🟡 M3 Bloom selected; cloud implementation in alpha6, device validation open
 
 ### 5.1 Live root logs in the app
 
-- [x] Stream durable native markers into the UI while `auto` is running (alpha6 low-frequency polling + stdout stream; cloud-tested, phone run pending)
+- [x] Stream durable native markers into the UI while `auto` is running (alpha8 device-verified: verified timeline reflected live native markers and final evidence)
 - [x] Show phase timeline: preflight → leak → stage 1 → stage 3 → repair → ready (six-step Compose timeline in alpha6)
 - [x] Keep full run log available after completion or failure (live terminal plus local history)
-- [ ] Validate low-frequency Shizuku log polling does not reduce trigger reliability
+- [ ] Measure low-frequency Shizuku polling effect in an A/B phone trial (alpha8 verified with polling enabled; no A/B comparison yet)
 
 ### 5.2 Independent root/tamper checker
 
-- [x] Offline shell identity and SELinux enforce checks (read-only Shizuku snapshot in alpha6; does not claim the shell is root)
-- [x] `su` paths, common root-manager properties/artifacts, mounts and verified-boot signals (offline parser + unit tests)
+- [x] Offline shell identity and SELinux enforce checks (alpha8 on-device snapshot showed uid=2000 shell context and SELinux Enforcing; not claimed as root)
+- [x] `su` paths, common root-manager properties/artifacts, mounts and verified-boot signals (alpha8 device-verified 5/7 clear + 2 informational, zero warnings after read-only overlay fix)
 - [x] Clearly distinguish persistent root artifacts from our temporary memory-only session
 - [x] No network permission needed for offline checks (verified APK has no INTERNET permission)
 - [x] Cite RootBeer/FOSS Root Checker/native detector references and respect licenses (research record in docs/INTEGRITY-CHECKER-RESEARCH.md; no third-party detector code copied)
@@ -287,8 +289,8 @@ optional history/reboot-button polish and native trigger reliability statistics 
 - [x] User selected a custom mix: Soft Clay Home/History, Liquid Glass Live/Recovery, M3 Bloom Checks/Integrity/Settings
 - [x] Produce and deploy standardized Final Edition of the selected mix (unified type, spacing, navigation and icon set)
 - [x] Add Final Themes as appearance-only Liquid Glass, M3 Bloom and Soft Clay skins in dark and light over the frozen Final Edition layout; prove geometry, typography and text equality in remote QA
-- [ ] Implement chosen design without regressing verified root flow (M3 Bloom dark/light implemented and cloud-built in alpha6; phone end-to-end regression validation pending)
-- [ ] Validate persistently signed alpha6 prerelease on phone (signed prerelease `app-v0.3.0-alpha.6` is already published; device validation pending)
+- [x] Implement chosen design without regressing verified root flow (alpha8 M3 Bloom dark/light rendered on-device and app-driven verified root + reboot-to-stock validated)
+- [x] Validate persistently signed prerelease on phone (alpha8 asset SHA-256 `59a97dc7…aaa601` installed in place and completed verified-root trial; signer `6a4a3181…fa0d`)
 
 Design proposals and research: `docs/APP-DESIGN-PROPOSALS.md` and
 `docs/INTEGRITY-CHECKER-RESEARCH.md`. Current interactive review:

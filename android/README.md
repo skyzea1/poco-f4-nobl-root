@@ -3,9 +3,9 @@
 This directory contains the first Compose + Shizuku controller for the verified
 munch native orchestrator. It is a research/debug app, not a public root release.
 
-> **Current source: `v0.3.0-alpha.6` (versionCode 7) — M3 Bloom controller.** This section describes the current app; the older validation notes below are retained as project history.
+> **Current source: `v0.3.0-alpha.8` (versionCode 9) — M3 Bloom controller.** This section describes the current app; the older validation notes below are retained as project history.
 
-## M3 Bloom alpha6 — current controller
+## M3 Bloom alpha8 — current controller
 
 - M3 Bloom dark, light and SYSTEM-following Compose appearance, with a new adaptive launcher icon (Bloom Seed) and version/payload label.
 - Seven screens: Home, Live, Checks, Integrity, History, Settings, Recovery. Five primary bottom destinations: Home, Live, Checks, History, Settings.
@@ -18,9 +18,11 @@ munch native orchestrator. It is a research/debug app, not a public root release
 - Reboot shortcut asks for confirmation and uses Shizuku; manual reboot is always available.
 - Temporary-root commands remain bounded to the native helper's verified diagnostic list. No arbitrary root shell is exposed.
 
-**Cloud verification:** Actions run `51916515760` passed eight JVM tests and assembled the alpha6 debug APK (SHA-256 `b9254055a6eadc73acf00a38a9e1182c33161bde12fb2ca36ffaafe3c49da7f9`). `aapt`/`apksigner` verified package `com.rootmypoco.munch`, versionCode 7, versionName `0.3.0-alpha.6`, minSdk 33, targetSdk 35, ABIs including `arm64-v8a`, only app/Shizuku permissions and no INTERNET permission. Tag run `51916902486` published persistently signed prerelease `app-v0.3.0-alpha.6` with `RootMyPoco-controller-app-v0.3.0-alpha.6.apk` (40,792,980 bytes, SHA-256 `b78f38c5effeb7135f8287b0b9a861d4b60dc3a9a86c9b0aea90b2cfcd156d72`), verified with persistent certificate `6a4a3181…fa0d`.
+**On-device validation (26 Dec 2026):** signed alpha8 was installed on the real POCO F4. M3 Bloom dark and light rendered correctly. On fresh Enforcing boot `5c580985-…`, the app-driven trial completed in 26.9 s and displayed `SESSION VERIFIED / Root verified`; direct output showed `uid=0(root) gid=0(root)`, `Uid/Gid: 0 0 0 0`, `CapEff: 0000003fffffffff`, `ROOT_APP_OK`, five repaired children, clean `session-shutdown` and `NATIVE_RC=0`. The confirmed in-app reboot shortcut restored boot `5666cc72-…` with SELinux Enforcing and AVB green/locked. Alpha7's native trial also succeeded but was falsely classified by its parser; alpha8 fixed that and added a regression test. Alpha6's pre-native payload-hash formatting bug and alpha7's read-only-overlay false positive were found and fixed during this validation. See [`docs/M3-BLOOM-CONTROLLER.md`](../docs/M3-BLOOM-CONTROLLER.md).
 
-**Still requires the phone:** alpha6 has not been installed or run end-to-end on-device in this round. Native trigger reliability/panic-rate statistics, low-frequency polling impact and UI/streaming/reboot behavior remain to be validated with direct device evidence. Full technical notes: [`docs/M3-BLOOM-CONTROLLER.md`](../docs/M3-BLOOM-CONTROLLER.md).
+**Cloud verification:** Actions run `51925735793` passed all 11 JVM tests and assembled/verified the alpha8 debug APK. Tag run `51926063853` published persistently signed prerelease `app-v0.3.0-alpha.8` with `RootMyPoco-controller-app-v0.3.0-alpha.8.apk` (40,792,980 bytes, SHA-256 `59a97dc701c58a545b3264ee441e4d5d26e796749dde4bffcec1d46c68aaa601`), verified with persistent certificate `6a4a3181…fa0d`. The debug APK uses the same verified package/SDK/ABI/no-INTERNET permission gates as previous builds.
+
+**Remaining limits:** one app-classified native success and one additional native success were observed in this round; this is not a stable reliability rate. The alpha7 trial-1 fail-closed refusal (`NATIVE_RC=20`, no write) shows native leak variance still exists. Low-frequency polling effect has not been measured in an A/B trial. Verified X.509 Key Attestation and an optional Play Integrity backend are not implemented. Full technical notes: [`docs/M3-BLOOM-CONTROLLER.md`](../docs/M3-BLOOM-CONTROLLER.md).
 
 ## What it does
 

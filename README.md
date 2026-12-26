@@ -10,7 +10,7 @@ HyperOS V816.0.12.0 firmware and kernel `4.19.157-perf-g1f9b135a6fcc`.
 > no partition or boot image is modified. Matched fork children now repair the
 > collateral gid/suid corruption before executing commands, producing clean uid/gid 0.
 
-> **Android app status (2026-12-26):** the selected **M3 Bloom** controller is implemented as `v0.3.0-alpha.6` (versionCode 7) in `android/`. It compiles, its JVM tests pass, and its APK metadata/signature are verified in GitHub Actions. It adds M3 Bloom dark/light/system themes, live native timeline/log streaming, local run history with a crash-safe pending-run journal and observed reliability panel, offline root/tamper checks, honest hardware-signal and Play Integrity states, and a new Bloom Seed app logo. A persistently signed experimental prerelease, `app-v0.3.0-alpha.6`, is published. **It has not yet been installed or validated end-to-end on the phone**, and the native success/panic rate remains unmeasured. See [`docs/M3-BLOOM-CONTROLLER.md`](docs/M3-BLOOM-CONTROLLER.md).
+> **Android app status (2026-12-26):** the selected **M3 Bloom** controller is implemented as `v0.3.0-alpha.8` (versionCode 9) in `android/`. It compiles, its 11 JVM tests pass, and signed alpha8 was installed on the real POCO F4. On a fresh Enforcing boot the app-driven native chain reached verified root (uid/gid 0, full capabilities, `ROOT_APP_OK`, clean children/shutdown, `NATIVE_RC=0`) and the app displayed **SESSION VERIFIED**. The reboot shortcut restored stock state (SELinux Enforcing, AVB green/locked). Dark and light M3 Bloom rendered correctly on-device. Earlier alpha6/alpha7 trials and the defects they exposed are recorded in [`docs/M3-BLOOM-CONTROLLER.md`](docs/M3-BLOOM-CONTROLLER.md). A stable reliability rate, verified Key Attestation chain and optional Play Integrity backend are not claimed.
 
 ## Project goals
 
@@ -96,7 +96,7 @@ live in these documents; this README stays a short overview and map.
 - [`docs/AI-REVIEW-LOG.md`](docs/AI-REVIEW-LOG.md) — record of Codex/subagent reviews, refusals, and the DSH questioning skill.
 - [`docs/INTEGRITY-CHECKER-RESEARCH.md`](docs/INTEGRITY-CHECKER-RESEARCH.md) — root-checker, Key Attestation, and Play Integrity feasibility/licensing review.
 - [`docs/APP-DESIGN-PROPOSALS.md`](docs/APP-DESIGN-PROPOSALS.md) — nine genuinely different UI directions in an [interactive HTML review](docs/designs/html/index.html), also **[hosted on GitHub Pages](https://skyzea1.github.io/poco-f4-nobl-root/)** with custom comparison selection, an autosaving seven-step My Mix studio, the user-selected standardized Final Edition, and Final Themes: Liquid Glass, M3 Bloom and Soft Clay as appearance-only dark/light skins over the frozen seven-screen Final Edition layout.
-- [`docs/M3-BLOOM-CONTROLLER.md`](docs/M3-BLOOM-CONTROLLER.md) — M3 Bloom controller alpha6: cloud verification, live root timeline, offline checks, honest integrity limits, app logo and remaining phone-validation work.
+- [`docs/M3-BLOOM-CONTROLLER.md`](docs/M3-BLOOM-CONTROLLER.md) — M3 Bloom controller alpha8: cloud verification and on-device verified-root evidence, live root timeline, offline checks, honest integrity limits, app logo and remaining phone-validation work.
 - [`.github/copilot-instructions.md`](.github/copilot-instructions.md) — short GitHub Copilot guidance.
 - [`.github/PULL_REQUEST_TEMPLATE.md`](.github/PULL_REQUEST_TEMPLATE.md) — pull request safety and docs checklist.
 - [`.github/ISSUE_TEMPLATE/bug_report.md`](.github/ISSUE_TEMPLATE/bug_report.md) — reproducible problem template.

@@ -1,10 +1,10 @@
-# RootMyPoco M3 Bloom controller — alpha6
+# RootMyPoco M3 Bloom controller — alpha8
 
-**Version:** `0.3.0-alpha.6` (versionCode 7)  
+**Version:** `0.3.0-alpha.8` (versionCode 9)  
 **Selected direction:** M3 Bloom, with dark, light and SYSTEM-following appearances.  
 **Build policy:** every compile, JUnit run, APK assembly, metadata check and signing check happens on GitHub Actions or the cloud Codespace. No Android/Gradle build runs on the user's PC.
 
-> **Verification boundary.** The alpha6 source compiles, its pure Kotlin tests pass, and its debug APK metadata/signature were verified in GitHub Actions. It has **not** been installed or run on the phone in this work round. Native trigger reliability and Shizuku-driven end-to-end behaviour still require direct device evidence. The app never reports root from a partial stage.
+> **Verification boundary.** The alpha8 source compiles, its pure Kotlin tests pass, and its debug APK metadata/signature were verified in GitHub Actions. It has **not** been installed or run on the phone in this work round. Native trigger reliability and Shizuku-driven end-to-end behaviour still require direct device evidence. The app never reports root from a partial stage.
 
 ## What is implemented
 
@@ -73,7 +73,36 @@ The new mark is **Bloom Seed**: four pastel tonal petals (lavender, pink, mint, 
 - `ReliabilityStats` computes descriptive local counts and rates: recorded runs, verified percentage, other completed failures and interrupted percentage. History shows these as **observed reliability on this device only**, with an explicit small-sample/suspected-not-confirmed warning.
 - JUnit coverage now includes three test classes and eight tests (root parser, offline parser, reliability summary). No numerical reliability rate is invented; real values can only come from actual phone trials.
 
+## On-device validation — 26 December 2026
+
+A real POCO F4 (`munch`, model `22021211RG`, HyperOS `V816.0.12.0.ULMMIXM`, kernel `4.19.157-perf-g1f9b135a6fcc`) was connected by USB ADB. Only device I/O used the PC's existing ADB client; all code, tests, builds, signing and documentation stayed in the cloud.
+
+### UI and platform checks
+
+- Signed **alpha6** installed over the prior signed alpha4 without uninstalling. M3 Bloom **dark and light** both rendered correctly on the 1080×2400 device; device screenshots were captured. Settings showed `Running — permission granted`, the seven offline checks, `OFFLINE`, version/payload identity and Play Integrity `NOT CONFIGURED`.
+- Device testing caught two alpha6 defects before any kernel write:
+  1. the bundled-payload check formatted raw asset bytes instead of computing SHA-256, so the controller correctly refused before native execution;
+  2. the mount check flagged the normal read-only `/product/overlay` as suspicious.
+- **Alpha7** fixed both: real SHA-256 with a standard known-vector JUnit test, and read-only overlay handling with a regression test. On-device Home then reported **5/7** checks (the other two are informational, no warnings).
+
+### Native trials and controller corrections
+
+| Trial | Build | Direct result |
+|---|---|---|
+| 0 | alpha6 | Controller preparation refused before native execution because of the SHA-256 formatting bug. No kernel write; same boot. |
+| 1 | alpha7, fresh boot `c153f68f-…` | Native preflight passed; KASLR leak sampled 1886 votes; current-task leak failed with `perf mmap errno=12`; orchestrator failed closed with `NATIVE_RC=20`, `auto-stage1-failed`. SELinux remained Enforcing; no panic/reboot. |
+| 2 | alpha7, same fresh boot after clean reboot | Native chain **succeeded**: `auto-stage1-ok`, credential pair active, `session-ready`, five `session-child-repair rg=0 ge=0 ru=0 ue=0` children, `session-eof`, `session-shutdown`, `NATIVE_RC=0`. Root output showed `uid=0(root) gid=0(root) groups=0(root)`, `Uid/Gid: 0 0 0 0`, `CapEff: 0000003fffffffff`, `ROOT_APP_OK`. Alpha7 falsely marked it Not verified because its parser required a textual `AUTO_RC=0` marker the native binary does not emit. |
+| 3 | **alpha8**, fresh boot `5c580985-…` | **App-driven verified root success.** UI showed `SESSION VERIFIED`, `Root verified`, elapsed `00:26`, all six timeline phases done. Direct root evidence matched trial 2; History stored `Root verified!`, `NATIVE_RC=0`, version `0.3.0-alpha.8`. |
+
+- **Alpha8 correction:** native `NATIVE_RC=0` now satisfies exit evidence even without an `AUTO_RC` text marker. Regression test added; total **11 JVM tests** across four test classes.
+- **Reboot shortcut validated on device:** alpha8's confirmed `Reboot to clean up` action requested reboot through Shizuku. ADB dropped and returned on boot ID `5666cc72-…` (`boot_count=856`); SELinux was Enforcing again, verified boot green, vbmeta locked, flash locked and dm-verity enforcing. Temporary root was gone after reboot as designed.
+- **Observed local reliability after the trials:** History displayed 4 recorded attempts, 25% verified, 0 interrupted. This is not a stable reliability rate: three earlier records are alpha6/alpha7 controller false-negatives or refusals, not three native successes. The alpha7 trial-2 native success and alpha8 trial-3 app-classified success are the direct native successes observed in this round. No panic/reboot occurred during these trials.
+- The ADB USB transport was intermittently slow for large screenshot pulls; screenshots were retrieved in base64 chunks. This did not change the native results.
+
 ## Cloud verification evidence
+
+- **Alpha8 debug/test build — GitHub Actions run `51925735793`, success:** all 11 JVM tests passed; debug APK assembled/verified, versionCode 9 / versionName `0.3.0-alpha.8`.
+- **Alpha8 signed prerelease — tag `app-v0.3.0-alpha.8`, GitHub Actions run `51926063853`, success:** `RootMyPoco-controller-app-v0.3.0-alpha.8.apk`, 40,792,980 bytes, SHA-256 `59a97dc701c58a545b3264ee441e4d5d26e796749dde4bffcec1d46c68aaa601`. Persistent signer `6a4a3181…fa0d` verified; published as experimental prerelease. This is the signed APK installed on the phone for the verified trial.
 - **Alpha6 debug/test build — GitHub Actions run `51916515760`, success:** eight JVM tests passed and the debug APK assembled. SHA-256 `b9254055a6eadc73acf00a38a9e1182c33161bde12fb2ca36ffaafe3c49da7f9`; `aapt` confirmed versionCode `7`, versionName `0.3.0-alpha.6`, same package/SDK/ABIs and only app dynamic-receiver + Shizuku permissions. Debug signer SHA-256 `9f95765c…18458f`.
 - **Alpha6 signed prerelease — tag `app-v0.3.0-alpha.6`, GitHub Actions run `51916902486`, success:** asset `RootMyPoco-controller-app-v0.3.0-alpha.6.apk`, 40,792,980 bytes, SHA-256 `b78f38c5effeb7135f8287b0b9a861d4b60dc3a9a86c9b0aea90b2cfcd156d72`. `apksigner` verified the same persistent certificate `6a4a3181…fa0d`; release `aapt` metadata and payload hash checks passed.
 
