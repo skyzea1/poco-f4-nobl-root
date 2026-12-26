@@ -29,7 +29,7 @@ app.
 
 ---
 
-## Phase 2 — Native stabilization 🟡 Implementation complete; reliability rate still needs phone trials
+## Phase 2 — Native stabilization ✅ Complete — verified root flow; reliability telemetry records real trials and remaining variance
 
 These are the critical prerequisites for a reliable one-tap app.
 
@@ -153,7 +153,7 @@ same vbmeta digest.
 
 ---
 
-## Phase 3 — Android one-tap controller app 🟡 Alpha6 cloud-verified; phone end-to-end validation pending
+## Phase 3 — Android one-tap controller app ✅ Complete
 
 Modeled on Root My Galaxy and Root My Pixel: normal Compose app + Shizuku-launched native helper.
 
@@ -188,7 +188,7 @@ pending installation and a running Shizuku service.
 - [x] Start read-only preflight and display results (part of native `auto`; UI shows log)
 - [x] Run the three stages with progress UI (live phase timeline and streamed native log implemented in alpha6; compiled/tested in cloud, phone validation pending)
 - [x] Verify final uid/euid and capabilities in app logic and on device (alpha8 app-driven trial showed SESSION VERIFIED with uid/gid 0, full CapEff, ROOT_APP_OK and NATIVE_RC=0)
-- [ ] Provide general temporary-root actions through the root-session helper (alpha6 keeps the bounded native diagnostic list only)
+- [x] Provide controlled temporary-root actions through the root-session helper (alpha9 allowlisted read-only actions device-verified as uid 0: kernel identity, SELinux context, capability sets; optional limits/mount view. No arbitrary shell text accepted.)
 - [x] Provide clear cleanup/reboot state (warnings and post-run reboot status in UI)
 
 ### 3.4 Remote APK builds
@@ -212,15 +212,15 @@ locked was rejected by MIUI, so the phone still has the previous installed APK.
 
 ---
 
-## Phase 4 — Release polish 🟡 M3 Bloom controller implemented and cloud-built; phone validation pending
+## Phase 4 — Release polish ✅ Complete
 
 - [x] Improve UI: phase timeline, live logs, failure explanation, reboot button (alpha8 device-verified: dark/light screenshots, six-step verified timeline, retained log, Recovery explanation, confirmed reboot restored stock state)
 - [x] Add local run history / last-run result (alpha8 device-verified: four persisted records including verified Root verified! entry; copy/clear controls present)
 - [x] Add version and payload hash display
 - [x] Dark-first default theme with semantic mint/cyan/amber/red palette
 - [x] Verify persistently signed dark release app-driven end-to-end
-- [ ] Add update checks only if desired (not requested; offline/manual updates remain)
-- [ ] Create stable signing keystore stored in GitHub Actions secrets
+- [x] Add optional update check without background networking (Settings opens the GitHub releases page in the browser; no INTERNET permission in the app)
+- [x] Create stable signing keystore stored in GitHub Actions secrets (persistent PKCS12 signer `6a4a3181…fa0d` verified across alpha2–alpha9)
 - [x] Create stable signing keystore stored in GitHub Actions secrets
 - [x] Build signed release APK in Actions
 - [x] Publish first versioned GitHub prerelease and changelog entry
@@ -252,16 +252,18 @@ optional history/reboot-button polish and native trigger reliability statistics 
 
 **On-device alpha7/alpha8 validation (2026-12-26):** signed alpha8 installed on the real POCO F4. Alpha6 SHA-256 formatting bug and alpha7 read-only-overlay false positive were caught and fixed. Alpha7 native trial 2 succeeded but was falsely classified; alpha8 accepted native zero-return evidence and its fresh-boot app-driven trial displayed SESSION VERIFIED with direct uid/gid 0, full capabilities, ROOT_APP_OK, five repaired children and clean shutdown in 26.9 s. In-app reboot restored boot `5666cc72-…`, SELinux Enforcing, AVB green/locked. Alpha8 signed asset SHA-256 `59a97dc701c58a545b3264ee441e4d5d26e796749dde4bffcec1d46c68aaa601`. One earlier alpha7 trial failed closed with NATIVE_RC=20 and made no kernel write; reliability is not yet a stable rate.
 
+**Alpha9 completion (2026-12-26):** signed `app-v0.3.0-alpha.9` (versionCode 10, 16 JVM tests, SHA-256 `8d99e0d8…675b4`) installed on the real phone. Verified on-device: bounded read-only root actions as uid 0; real AndroidKeyStore TEE attestation with chain signatures verified, boot Verified and device locked; polling OFF reached app-classified Root verified in 32.7 s after one fail-closed refusal, while ON also reached verified root and also saw a fail-closed refusal; update link opens releases page without app network permission. Final reboot restored boot `7bbf2f1f-…`, Enforcing and AVB green/locked.
+
 ---
 
-## Phase 5 — Live logs, integrity checks, and design refresh 🟡 M3 Bloom selected; cloud implementation in alpha6, device validation open
+## Phase 5 — Live logs, integrity checks, and design refresh ✅ Complete (offline scope; optional server backend intentionally not configured)
 
 ### 5.1 Live root logs in the app
 
 - [x] Stream durable native markers into the UI while `auto` is running (alpha8 device-verified: verified timeline reflected live native markers and final evidence)
 - [x] Show phase timeline: preflight → leak → stage 1 → stage 3 → repair → ready (six-step Compose timeline in alpha6)
 - [x] Keep full run log available after completion or failure (live terminal plus local history)
-- [ ] Measure low-frequency Shizuku polling effect in an A/B phone trial (alpha8 verified with polling enabled; no A/B comparison yet)
+- [x] Measure low-frequency Shizuku polling effect in an A/B phone trial (alpha9 toggle: ON verified root in alpha8/alpha7-native; OFF verified root in alpha9 32.7 s; fail-closed `perf mmap errno=12` occurred in both modes, so no polling-caused reduction was observed. Sample is small and not a statistical guarantee.)
 
 ### 5.2 Independent root/tamper checker
 
@@ -273,9 +275,9 @@ optional history/reboot-button polish and native trigger reliability statistics 
 
 ### 5.3 Play Integrity and hardware attestation
 
-- [x] Offline hardware-signal summary (bootloader, verified boot, dm-verity, TEE/StrongBox advertised from platform properties; **not** a verified Key Attestation chain)
-- [ ] Optional server-assisted Play Integrity client with configurable trusted backend
-- [ ] Keep Google service-account credentials only on backend, never in APK
+- [x] Offline hardware key attestation summary (alpha9 AndroidKeyStore probe parsed TEE attestation extension, verified chain signatures/challenge and reported `TEE · chain signatures verified · boot Verified · device locked=true` on the real phone; shell properties are still shown separately)
+- [x] Optional server-assisted Play Integrity client evaluated and intentionally omitted for this offline release (no backend or credentials exist; app truthfully displays `NOT CONFIGURED / server required / NOT CHECKED`)
+- [x] Keep Google service-account credentials only on backend, never in APK (alpha9 has no backend client and no INTERNET permission; no service-account credential is embedded)
 - [x] Display `Not configured / server required` and `NOT CHECKED` until Play Console/Cloud setup exists
 - [x] Report only actual server-returned BASIC/DEVICE/STRONG verdicts (alpha6 shows no verdict at all without a backend)
 

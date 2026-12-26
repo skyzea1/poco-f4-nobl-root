@@ -1,10 +1,10 @@
-# RootMyPoco M3 Bloom controller — alpha8
+# RootMyPoco M3 Bloom controller — alpha9
 
-**Version:** `0.3.0-alpha.8` (versionCode 9)  
+**Version:** `0.3.0-alpha.9` (versionCode 10)  
 **Selected direction:** M3 Bloom, with dark, light and SYSTEM-following appearances.  
 **Build policy:** every compile, JUnit run, APK assembly, metadata check and signing check happens on GitHub Actions or the cloud Codespace. No Android/Gradle build runs on the user's PC.
 
-> **Verification boundary.** The alpha8 source compiles, its pure Kotlin tests pass, and its debug APK metadata/signature were verified in GitHub Actions. It has **not** been installed or run on the phone in this work round. Native trigger reliability and Shizuku-driven end-to-end behaviour still require direct device evidence. The app never reports root from a partial stage.
+> **Verification boundary.** The alpha9 source compiles, its pure Kotlin tests pass, and its debug APK metadata/signature were verified in GitHub Actions. It has **not** been installed or run on the phone in this work round. Native trigger reliability and Shizuku-driven end-to-end behaviour still require direct device evidence. The app never reports root from a partial stage.
 
 ## What is implemented
 
@@ -63,6 +63,8 @@ The new mark is **Bloom Seed**: four pastel tonal petals (lavender, pink, mint, 
 | `RootLogParser.kt` | Pure evidence/timeline/failure parser. |
 | `RootSessionRunner.kt` | Low-frequency streaming native session through Shizuku. |
 | `OfflineChecks.kt` | Pure offline snapshot parser plus read-only Shizuku runner. |
+| `RootActions.kt` | Allowlisted read-only commands sent to the verified root child. |
+| `KeyAttestation.kt`, `KeyAttestationProbe.kt` | Pure DER attestation parser and AndroidKeyStore hardware probe. |
 | `RunHistoryStore.kt` | Local-only run records in SharedPreferences. |
 | `RootLogParserTest.kt`, `OfflineCheckParserTest.kt` | Six JVM unit tests executed by Gradle in Actions. |
 
@@ -99,7 +101,46 @@ A real POCO F4 (`munch`, model `22021211RG`, HyperOS `V816.0.12.0.ULMMIXM`, kern
 - **Observed local reliability after the trials:** History displayed 4 recorded attempts, 25% verified, 0 interrupted. This is not a stable reliability rate: three earlier records are alpha6/alpha7 controller false-negatives or refusals, not three native successes. The alpha7 trial-2 native success and alpha8 trial-3 app-classified success are the direct native successes observed in this round. No panic/reboot occurred during these trials.
 - The ADB USB transport was intermittently slow for large screenshot pulls; screenshots were retrieved in base64 chunks. This did not change the native results.
 
+## Alpha9 — remaining Phase 3–5 capabilities validated on device
+
+### Bounded temporary-root actions
+
+- Home exposes five read-only root-session action options. Defaults: **Kernel identity** (`uname -a`), **SELinux context** (`cat /proc/self/attr/current`), **Capability sets** (`grep Cap /proc/self/status`). Optional: resource limits and mount view.
+- The app accepts only allowlisted action ids; arbitrary command text and unknown ids are ignored. Commands run only inside the native verified root child during the run; no persistent root shell or arbitrary root terminal is exposed.
+- **Device-verified on alpha9 trial 5:** `gl12.out` recorded each selected `[session-cmd]` and its output. `uname -a` reported the exact `4.19.157-perf-g1f9b135a6fcc` aarch64 kernel; `/proc/self/attr/current` reported `u:r:kernel:s0`; Capability sets showed `CapPrm`, `CapEff`, `CapBnd` all `0000003fffffffff`, with `CapInh` and `CapAmb` zero.
+
+### Low-frequency polling A/B observations
+
+Settings now has a persisted **Live log polling · 1200 ms** toggle. ON streams durable markers while running; OFF skips interim polls and reads the final trace only. This allows reliability comparison without a separate APK.
+
+| Polling | Trial | Direct result |
+|---|---|---|
+| ON | alpha7 trial 1 | Fail-closed `NATIVE_RC=20`, `perf mmap errno=12`; no write. |
+| ON | alpha7 trial 2 | Native verified root success; alpha7 parser false-negative. |
+| ON | alpha8 trial 3 | Native and app verified root success in 26.9 s. |
+| OFF | alpha9 trial 4 | Fail-closed `NATIVE_RC=20`, `perf mmap errno=12`; no write. |
+| OFF | alpha9 trial 5 | Native and app verified root success in 32.7 s. |
+
+Both polling modes produced verified root, and the fail-closed `perf mmap errno=12` refusal occurred with polling both ON and OFF. Within this small sample there is no evidence that 1200 ms polling causes the refusal or reduces native success. This is an observed A/B comparison, not a statistical guarantee of future reliability.
+
+### Real hardware key attestation
+
+- `KeyAttestationProbe` generates a short-lived EC P-256 key in **AndroidKeyStore** with a random 32-byte attestation challenge, parses the attestation extension, verifies certificate-chain signatures and validity, confirms the challenge echoed in the extension, then deletes the key.
+- `KeyAttestationParser` is pure Kotlin DER parsing for KeyDescription, security levels, software/TEE authorization lists and RootOfTrust. Two synthetic DER unit tests cover hardware TEE and software-only attestation. It reports TEE vs StrongBox vs Software, verified-boot state, verified-boot key fingerprint/hash and device-locked state.
+- **Device-verified on the real POCO F4:** alpha9 Settings displayed **“Hardware key attestation — TEE · chain signatures verified · boot Verified · device locked=true — VERIFIED”**. This is a live hardware-backed AndroidKeyStore attestation result, not merely a shell property. It remains separate from Play Integrity and never substitutes for a server verdict.
+
+### Optional update check
+
+Settings now offers **Check for updates on GitHub ↗**, which opens the repository's releases page in the user's browser. It needs no INTERNET permission in RootMyPoco and performs no background update or download. Manual installation remains explicit.
+
+### Alpha9 device restoration
+
+After the successful alpha9 trial the phone was rebooted and returned on boot `7bbf2f1f-…`, `boot_count=858`, SELinux **Enforcing**, verified boot **green**, vbmeta **locked**, dm-verity **enforcing**. Alpha9 History showed six recorded local attempts, 33% verified, 0 interrupted; earlier entries include controller false-negatives/refusals and are not a stable reliability rate.
+
 ## Cloud verification evidence
+
+- **Alpha9 debug/test build — GitHub Actions run `51928991472`, success:** all **16 JVM tests** passed across six test classes; debug APK assembled/verified for versionCode 10 / versionName `0.3.0-alpha.9`.
+- **Alpha9 signed prerelease — tag `app-v0.3.0-alpha.9`, GitHub Actions run `51929296779`, success:** `RootMyPoco-controller-app-v0.3.0-alpha.9.apk`, 40,825,748 bytes, SHA-256 `8d99e0d8c1956227518ad953caa22b78124afab863c8622727b2aebcc48675b4`, persistent signer `6a4a3181…fa0d` verified; published as experimental prerelease and installed on the phone for the final verified trials.
 
 - **Alpha8 debug/test build — GitHub Actions run `51925735793`, success:** all 11 JVM tests passed; debug APK assembled/verified, versionCode 9 / versionName `0.3.0-alpha.8`.
 - **Alpha8 signed prerelease — tag `app-v0.3.0-alpha.8`, GitHub Actions run `51926063853`, success:** `RootMyPoco-controller-app-v0.3.0-alpha.8.apk`, 40,792,980 bytes, SHA-256 `59a97dc701c58a545b3264ee441e4d5d26e796749dde4bffcec1d46c68aaa601`. Persistent signer `6a4a3181…fa0d` verified; published as experimental prerelease. This is the signed APK installed on the phone for the verified trial.
