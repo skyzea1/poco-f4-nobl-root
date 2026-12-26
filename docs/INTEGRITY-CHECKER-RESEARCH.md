@@ -5,6 +5,8 @@ license identifiers were checked through GitHub; Play Integrity requirements wer
 checked against the projects' README files. None of these projects was installed or
 executed during this review.
 
+> **Update 27 December 2026:** for the deeper source/design review, verified licenses, RootMyPoco implementation proposals and six original mockups, see [`CHECKER-APP-RESEARCH.md`](CHECKER-APP-RESEARCH.md) and the [hosted checker gallery](https://skyzea1.github.io/poco-f4-nobl-root/checkers/).
+
 ## Offline root and tamper checkers
 
 | Project | License | Reported focus | Fit for RootMyPoco |
@@ -14,7 +16,7 @@ executed during this review.
 | [Chill-Astro/FOSS-Root-Checker](https://github.com/Chill-Astro/FOSS-Root-Checker) | MIT | 40+ paths, `su -c id`, BusyBox and common root-manager traces; offline variant | Good UX/checklist reference. Direct `su -c id` is not applicable to our temporary memory-only root because we do not install `su`. |
 | [reveny/Android-Native-Root-Detector](https://github.com/reveny/Android-Native-Root-Detector) | MIT | Native C/C++ syscall-level checks for root/hooking artifacts | Useful for a later native hardening pass; some checks target persistent frameworks we do not install. |
 | [juanma0511/kknd-Root-Detector](https://github.com/juanma0511/kknd-Root-Detector) | Check source license before reuse | Kotlin plus many native checks for SELinux, props and hooks | Reference for advanced detection; avoid code reuse until license is explicit. |
-| [Laert-Android/Advanced-Root-Checker](https://github.com/Laert-Android/Advanced-Root-Checker) | Check source license before reuse | Offline multi-check app with TEE/verified-boot information | Product reference for an offline report layout. |
+| [Laert-Android/Advanced-Root-Checker](https://github.com/Laert-Android/Advanced-Root-Checker) | GPL-3.0 (verified in the 27 Dec deep review) | Offline multi-check app with TEE/verified-boot information | Product reference for an offline report layout; GPL-3.0 code must not be copied into this Apache-2.0 project. |
 
 ### Recommended RootMyPoco root/tamper checker
 

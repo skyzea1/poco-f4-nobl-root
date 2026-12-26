@@ -3,6 +3,14 @@
 All notable project milestones, newest first. Dates are in the project's local
 development timeline. This project does not yet publish numbered releases.
 
+## 2026-12-27 — Checker design review and six original interactive mockups
+
+- **Cloud source/design review:** inspected fresh shallow clones of Advanced Root Checker (`9b2102b`, GPL-3.0), FOSS Root Checker (`48e70db`, MIT), RootBeer (`de7bc7b`, Apache-2.0), SPIC (`9d0a784`, MIT) and Play Integrity API Checker (`ee6316e`, MIT). Findings and implementation proposals are in [`docs/CHECKER-APP-RESEARCH.md`](docs/CHECKER-APP-RESEARCH.md).
+- **Six original studies:** Safety Scorecard (teal verdict ring + evidence accordion), Split Proof (centred Bloom emblem + split trace/live actions + terminal), Bloom Scan (coral gauge + resolved checklist + verdict stamp), Evidence Board (graphite/lime signal matrix + docked inspector), Integrity Passport (aubergine/cream layered local-vs-Play record + raw JSON sheet), Field Notes (parchment timestamped dossier + attached trace). No third-party code, screenshots, artwork or branding was copied.
+- **Honest sample states:** all views are illustrative, never presented as readings from the user’s phone. Play Integrity stays `NOT CHECKED / NOT CONFIGURED`; RootMyPoco’s own temporary root is labelled as expected and scoped to this run; absence of traces is not called proof of cleanliness.
+- **Cloud QA and hosting:** [`docs/designs/checkers/qa/verify.mjs`](docs/designs/checkers/qa/verify.mjs) renders all six at 430 × 880 in headless Chromium, checks for clipping/overflow, and exercises accordions, terminal replay, gauge replay, inspector updates, tabs, raw JSON copy/close and progressive dossier replay. The existing design workflow publishes the gallery and previews at **[skyzea1.github.io/poco-f4-nobl-root/checkers/](https://skyzea1.github.io/poco-f4-nobl-root/checkers/)**.
+- **Scope:** design research and static mockups only. No phone was touched, no native payload was run, and no Android APK or runtime behaviour changed in this entry.
+
 ## 2026-12-27 — Alpha10: weak-sample parked-worker watchdog
 
 - **Observed on phone:** alpha9 stayed on Live with timer running for over five minutes. Durable trace showed `w-stack-votes=860/879 n=879`, `w-stack-weak-fail-closed`, `w-weak-spin-abort`. Native source confirms the reliability gate refused before any trigger/write and the W thread then parks forever in `for(;;) pause()`. Alpha9's unbounded `process.waitFor()` could not finish a parked run.

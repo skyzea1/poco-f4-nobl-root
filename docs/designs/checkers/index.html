@@ -1,0 +1,261 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Six ways to show the proof — RootMyPoco checker studies</title>
+<meta name="description" content="Six original RootMyPoco interface mockups, each with a different layout, inspired by a review of three root checkers and two Play Integrity checkers.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="review-header">
+  <div>
+    <p class="review-kicker">RootMyPoco · Interface research · Original studies</p>
+    <h1>Six ways to show <em>the proof.</em></h1>
+    <p class="review-lede">After reviewing three root checkers and two Play Integrity checkers, we kept their best ideas—evidence on demand, clear scope, tri-state honesty, progressive results—and designed six distinct ways for RootMyPoco to explain what it knows. Different layouts, not just different colours.</p>
+  </div>
+  <aside class="review-aside">
+    <b>Illustrative previews — not your phone</b>
+    <p>Every state below is sample content for design review. No mockup scans a device or calls Google. On-device values are plausible examples; Play Integrity is shown only as <code>NOT CHECKED</code> because RootMyPoco has no trusted backend. The mockups are interactive: open rows, switch tabs, replay a run, inspect raw records.</p>
+  </aside>
+</header>
+<nav class="review-nav" aria-label="Jump to a mockup">
+  <button type="button" data-goto="safety-scorecard">01 · Safety Scorecard</button>
+  <button type="button" data-goto="split-proof">02 · Split Proof</button>
+  <button type="button" data-goto="bloom-scan">03 · Bloom Scan</button>
+  <button type="button" data-goto="evidence-board">04 · Evidence Board</button>
+  <button type="button" data-goto="integrity-passport">05 · Integrity Passport</button>
+  <button type="button" data-goto="field-notes">06 · Field Notes</button>
+</nav>
+<main class="gallery">
+
+<!-- 01 · SAFETY SCORECARD -->
+<article class="study" id="safety-scorecard">
+  <div class="study-top"><span class="study-no">01</span><div><h2>Safety Scorecard</h2><p>Dark teal instrument panel. A compact verdict, then expandable evidence cards that explain how and why.</p></div></div>
+  <div class="study-tags"><span class="study-tag">VERDICT RING + ACCORDION</span><span class="study-tag hot">ADVANCED ROOT CHECKER → EVIDENCE-FIRST ROWS</span></div>
+  <div class="phone s1" aria-label="Safety Scorecard original mockup">
+    <div class="sb"><span>09:41</span><span class="sbr"><span class="sig"><i></i><i></i><i></i><i></i></span>5G<span class="batt"></span></span></div>
+    <div class="s1-top"><span class="s1-mark">R</span><b>RootMyPoco</b><small>Checkers</small><span class="s1-offline">OFFLINE</span></div>
+    <div class="s1-head"><h3>Evidence first.</h3><p>A calm verdict, with the reasoning one tap away.</p></div>
+    <div class="s1-summary">
+      <div class="s1-ring" style="background:conic-gradient(#67efd3 0 89%,rgba(255,255,255,.1) 89% 100%)"><div><strong>8/9</strong><small>CLEAR</small></div></div>
+      <div><h4>No persistent root found.</h4><p>Eight clear. One cannot be evaluated offline.</p><div class="s1-chips"><span class="s1-chip">NO ARTIFACTS FOUND</span><span class="s1-chip warm">1 UNVALUATED</span></div></div>
+    </div>
+    <div class="s1-tabs"><span class="on">Evidence</span><span>Attestation</span><span>History</span><small>9 checks</small></div>
+    <div class="s1-list">
+      <div class="s1-card open">
+        <button class="s1-row" type="button" aria-expanded="true"><span class="s1-ico t">✓</span><span class="txt"><strong>Hardware-backed attestation</strong><small>TEE · chain signatures verified · challenge bound</small></span><span class="s1-badge t">VERIFIED</span><span class="s1-chev">▾</span></button>
+        <div class="s1-body">
+          <div class="s1-evidence"><div><span>Security level</span><b>TEE</b></div><div><span>Chain signatures</span><b>VERIFIED</b></div><div><span>Verified boot</span><b>Verified</b></div><div><span>Device locked</span><b>true</b></div></div>
+          <div class="s1-how"><b>How it works.</b> A fresh AndroidKeyStore EC key signs a challenge. RootMyPoco checks the certificate chain and TEE extension before trusting the result. <b>Scope:</b> hardware state at scan time.</div>
+        </div>
+      </div>
+      <div class="s1-card">
+        <button class="s1-row" type="button" aria-expanded="false"><span class="s1-ico g">✓</span><span class="txt"><strong>SELinux policy</strong><small>Enforcing at scan time. Not permissive.</small></span><span class="s1-badge g">PASS</span><span class="s1-chev">▾</span></button>
+        <div class="s1-body"><div class="s1-evidence"><div><span>Observed</span><b>Enforcing</b></div><div><span>Source</span><b>getenforce</b></div></div><div class="s1-how"><b>What it means.</b> Mandatory access control is active for this scan. A permissive SELinux state during a native run is expected for RootMyPoco and is labelled separately from persistent tampering.</div></div>
+      </div>
+      <div class="s1-card">
+        <button class="s1-row" type="button" aria-expanded="false"><span class="s1-ico g">✓</span><span class="txt"><strong>Verified boot</strong><small>green · bootloader locked · dm-verity enforcing</small></span><span class="s1-badge g">PASS</span><span class="s1-chev">▾</span></button>
+        <div class="s1-body"><div class="s1-evidence"><div><span>Boot state</span><b>green</b></div><div><span>Device state</span><b>locked</b></div></div><div class="s1-how"><b>What it means.</b> Boot-chain properties describe the starting state of this boot. They are read-only evidence, not a guarantee that no runtime modification occurred.</div></div>
+      </div>
+      <div class="s1-card">
+        <button class="s1-row" type="button" aria-expanded="false"><span class="s1-ico g">✓</span><span class="txt"><strong>Persistent root artifacts</strong><small>No su binary or root-manager properties found.</small></span><span class="s1-badge g">CLEAR</span><span class="s1-chev">▾</span></button>
+        <div class="s1-body"><div class="s1-evidence"><div><span>su paths searched</span><b>42</b></div><div><span>Matches</span><b>0</b></div></div><div class="s1-how"><b>Read the limit.</b> A finite search can miss renamed binaries, hidden mounts or a kernel implant. “Clear” means nothing matched here, not “the device is clean.”</div></div>
+      </div>
+      <div class="s1-card">
+        <button class="s1-row" type="button" aria-expanded="false"><span class="s1-ico n">–</span><span class="txt"><strong>This app’s root session</strong><small>No verified root child is alive now.</small></span><span class="s1-badge n">NOT ACTIVE</span><span class="s1-chev">▾</span></button>
+        <div class="s1-body"><div class="s1-evidence"><div><span>Session state</span><b>none</b></div><div><span>Credential scope</span><b>child only</b></div></div><div class="s1-how"><b>Why it is separate.</b> RootMyPoco’s memory-only root belongs to a verified child during a run. Its own expected artifacts must never be scored as a hostile infection.</div></div>
+      </div>
+      <div class="s1-card">
+        <button class="s1-row" type="button" aria-expanded="false"><span class="s1-ico n">–</span><span class="txt"><strong>Play Integrity verdicts</strong><small>No trusted backend; no verdict invented.</small></span><span class="s1-badge w">NOT CHECKED</span><span class="s1-chev">▾</span></button>
+        <div class="s1-body"><div class="s1-evidence"><div><span>Backend</span><b>not configured</b></div><div><span>Network</span><b>not requested</b></div></div><div class="s1-how"><b>Why unvaluated.</b> A trustworthy Play verdict needs a server to verify Google’s signed response and bind it to a nonce, package and timestamp. The offline app shows missing prerequisites instead of a green badge.</div></div>
+      </div>
+    </div>
+    <div class="s1-foot"><span>Illustrative scan · not your device</span><span class="s1-legend"><span><i class="a"></i>Review</span><span><i class="b"></i>Clear</span><span><i class="c"></i>Flagged</span></span></div>
+  </div>
+</article>
+
+<!-- 02 · SPLIT PROOF -->
+<article class="study" id="split-proof">
+  <div class="study-top"><span class="study-no">02</span><div><h2>Split Proof</h2><p>Near-black, centred and expressive. A living Bloom emblem asks one question; two large actions separate a trace scan from live root proof.</p></div></div>
+  <div class="study-tags"><span class="study-tag">CENTERED EMBLEM + DUAL ACTION</span><span class="study-tag hot">FOSS ROOT CHECKER → MOTION WITH MEANING</span></div>
+  <div class="phone s2" aria-label="Split Proof original mockup">
+    <div class="sb"><span>09:41</span><span class="sbr"><span class="sig"><i></i><i></i><i></i><i></i></span>5G<span class="batt"></span></span></div>
+    <div class="s2-top"><span class="s2-mark">R</span><div class="s2-device"><strong>RootMyPoco</strong><small>munch · offline only</small></div><button class="s2-gear" type="button" aria-label="Appearance settings"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v2.3M12 18.9v2.3M2.8 12h2.3M18.9 12h2.3M5.5 5.5l1.6 1.6M16.9 16.9l1.6 1.6M18.5 5.5l-1.6 1.6M7.1 16.9l-1.6 1.6"/></svg></button></div>
+    <div class="s2-stage">
+      <div class="s2-emblem"><div class="s2-blob"></div><svg class="s2-glyph" viewBox="0 0 72 72" aria-hidden="true"><path d="M36 36C25 28 24 15 36 6c12 9 11 22 0 30Z" fill="#15121e"/><path d="M36 36c8-11 21-12 30 0-9 12-22 11-30 0Z" fill="#15121e"/><path d="M36 36c11 8 12 21 0 30-12-9-11-22 0-30Z" fill="#15121e"/><path d="M36 36c-8 11-21 12-30 0 9-12 22-11 30 0Z" fill="#15121e"/><circle cx="36" cy="36" r="10" fill="#8ef0cc"/><path d="m31.5 36.2 3.2 3.3 6-6.6" fill="none" stroke="#0d1715" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+      <h3>Ready to verify?</h3>
+      <p>Scan for traces on disk. Or ask the native session to prove root right now.</p>
+      <div class="s2-scanline"><i></i><span id="s2-scanline-text">LAST PROOF · NATIVE SESSION VERIFIED · 32.7 s</span></div>
+    </div>
+    <div class="s2-actions">
+      <button class="s2-action ghost" type="button" data-s2-action="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.2"/><path d="m15.2 15.2 4.3 4.3"/></svg><span>Search traces</span></button>
+      <button class="s2-action solid" type="button" data-s2-action="verify"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M12 3 4.5 6v5.3c0 4.5 3 7.7 7.5 9.7 4.5-2 7.5-5.2 7.5-9.7V6L12 3Z"/><path d="m8.5 11.8 2.4 2.4 4.6-4.8"/></svg><span>Verify live root</span></button>
+    </div>
+    <div class="s2-term" aria-live="polite">
+      <div class="s2-termhead"><span id="s2-term-title">LAST PROOF · NATIVE SESSION</span><b id="s2-term-badge">VERIFIED</b></div>
+      <div id="s2-term-body"><span class="line"><span class="cmd">$ search-root --paths 42</span></span><span class="line">  su · magisk · busybox ........ <span class="ok">none</span></span><span class="line">  manager properties ............ <span class="ok">none</span></span><span class="line">  SELinux ....................... <span class="ok">Enforcing</span></span><span class="line">  verified boot ................. <span class="ok">green</span></span><span class="line"><span class="cmd">$ verify-live-root --bounded</span></span><span class="line">  uid=0 · full capabilities ..... <span class="ok">ok</span></span><span class="line">  ROOT_APP_OK ................... <span class="ok">received</span></span><span class="line">  verdict ....................... <span class="ok">VERIFIED</span></span></div>
+    </div>
+    <div class="s2-guides"><div class="s2-guide"><strong>Trace ≠ proof</strong><small>Absence on disk is only a clue.</small></div><div class="s2-guide"><strong>Proof has a scope</strong><small>Verified root lives only in this boot.</small></div></div>
+    <div class="s2-dock" aria-hidden="true"><span><b>⌂</b>Home</span><span class="on"><b>✓</b>Checks</span><span><b>≡</b>Guide</span><span><b>↺</b>History</span><span><b>⚙</b>Settings</span></div>
+  </div>
+</article>
+
+<!-- 03 · BLOOM SCAN -->
+<article class="study" id="bloom-scan">
+  <div class="study-top"><span class="study-no">03</span><div><h2>Bloom Scan</h2><p>Warm, playful and optimistic. A coral header, blooming completion gauge, resolved checklist and a rubber-stamp verdict you can replay.</p></div></div>
+  <div class="study-tags"><span class="study-tag">GAUGE + CHECKLIST + STAMP</span><span class="study-tag hot">ROOTBEER → RESULTS ARRIVE IN SEQUENCE</span></div>
+  <div class="phone s3" aria-label="Bloom Scan original mockup">
+    <div class="sb"><span>09:41</span><span class="sbr"><span class="sig"><i></i><i></i><i></i><i></i></span>5G<span class="batt"></span></span></div>
+    <div class="s3-head">
+      <div class="s3-titlebar"><span class="s3-logo"><svg viewBox="0 0 72 72" aria-hidden="true"><path d="M36 36C25 28 24 15 36 6c12 9 11 22 0 30Z" fill="#f14d57"/><path d="M36 36c8-11 21-12 30 0-9 12-22 11-30 0Z" fill="#f14d57"/><path d="M36 36c11 8 12 21 0 30-12-9-11-22 0-30Z" fill="#f14d57"/><path d="M36 36c-8 11-21 12-30 0 9-12 22-11 30 0Z" fill="#f14d57"/><circle cx="36" cy="36" r="10" fill="#fff7e9"/><path d="m31.5 36.2 3.2 3.3 6-6.6" fill="none" stroke="#f14d57" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span><div><h3>Bloom Scan</h3><p>A gentle checkup for your phone’s roots.</p></div><button class="s3-mini" type="button" data-s3-replay aria-label="Replay scan animation"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M19 8V4m0 0h-4m4 0-3.2 3.2A7 7 0 1 0 19 12"/></svg></button></div>
+    </div>
+    <div class="s3-body">
+      <div class="s3-gauge"><div class="s3-ring" id="s3-ring" style="--p:100%"><div><strong id="s3-count">9/9</strong><small>CHECKED</small></div></div><div><h4>All petals open.</h4><p>Nine checks resolved. Eight positive, one unavailable offline.</p><span class="s3-pill" id="s3-pill">SCAN COMPLETE</span></div></div>
+      <div class="s3-list" id="s3-list">
+        <div class="s3-row"><span class="s3-dot pass">✓</span><span class="name">SU binaries</span><span class="result">CLEAR</span></div>
+        <div class="s3-row"><span class="s3-dot pass">✓</span><span class="name">Magisk / KernelSU properties</span><span class="result">CLEAR</span></div>
+        <div class="s3-row"><span class="s3-dot pass">✓</span><span class="name">Read-write system paths</span><span class="result">CLEAR</span></div>
+        <div class="s3-row"><span class="s3-dot pass">✓</span><span class="name">Dangerous properties</span><span class="result">CLEAR</span></div>
+        <div class="s3-row"><span class="s3-dot pass">✓</span><span class="name">SELinux</span><span class="result">ENFORCING</span></div>
+        <div class="s3-row"><span class="s3-dot pass">✓</span><span class="name">Verified boot</span><span class="result">GREEN · LOCKED</span></div>
+        <div class="s3-row"><span class="s3-dot pass">✓</span><span class="name">Hardware key attestation</span><span class="result">TEE VERIFIED</span></div>
+        <div class="s3-row"><span class="s3-dot root">◆</span><span class="name">This temporary root session</span><span class="result root">VERIFIED</span></div>
+        <div class="s3-row"><span class="s3-dot unknown">–</span><span class="name">Play Integrity</span><span class="result unknown">NOT CHECKED</span></div>
+      </div>
+      <div class="s3-verdict"><span class="s3-stamp" id="s3-stamp">ROOT VERIFIED*</span></div>
+      <p class="s3-foot">* Evidence from this illustrative run only. Temporary root ends at reboot; absent traces are not proof of a clean device.</p>
+    </div>
+    <span class="s3-brandfoot">ROOTMYPOCO · BLOOM SCAN</span>
+    <button class="s3-fab" type="button" data-s3-replay aria-label="Replay scan animation"><svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M19 8V4m0 0h-4m4 0-3.2 3.2A7 7 0 1 0 19 12"/></svg></button>
+  </div>
+</article>
+
+<!-- 04 · EVIDENCE BOARD -->
+<article class="study" id="evidence-board">
+  <div class="study-top"><span class="study-no">04</span><div><h2>Evidence Board</h2><p>Graphite and acid lime. A narrow instrument rail, compact signal matrix and docked inspector—dense enough for provenance without hiding the reading.</p></div></div>
+  <div class="study-tags"><span class="study-tag">RAIL + MATRIX + INSPECTOR</span><span class="study-tag hot">SPIC / PLAY INTEGRITY CHECKER → SCOPE &amp; RAW EVIDENCE</span></div>
+  <div class="phone s4" aria-label="Evidence Board original mockup">
+    <div class="sb"><span>09:41</span><span class="sbr"><span class="sig"><i></i><i></i><i></i><i></i></span>5G<span class="batt"></span></span></div>
+    <aside class="s4-rail" aria-label="Mockup navigation">
+      <span class="s4-railmark">R/</span>
+      <nav><button class="on" type="button"><b>01</b>Board</button><button type="button"><b>02</b>Trace</button><button type="button"><b>03</b>Raw</button><button type="button"><b>04</b>Log</button></nav>
+      <span class="s4-railfoot">OFFLINE · ON DEVICE</span>
+    </aside>
+    <div class="s4-main">
+      <div class="s4-head"><div><div class="s4-kicker">ROOTMYPOCO / SIGNAL BOARD</div><h3>Evidence matrix</h3><p>Ten signals, each with its scope.</p></div><div class="s4-run"><b>RUN A10</b>ILLUSTRATIVE</div></div>
+      <div class="s4-stats"><div class="s4-stat"><b>10</b><small>OBSERVED</small></div><div class="s4-stat good"><b>08</b><small>CLEAR</small></div><div class="s4-stat info"><b>01</b><small>CONTEXT</small></div><div class="s4-stat warn"><b>01</b><small>NOT CHECKED</small></div></div>
+      <div class="s4-board" role="group" aria-label="Illustrative signal matrix">
+        <div class="s4-cols"><span>OBSERVATION</span><span>READING</span><span>STATE</span></div>
+        <div class="s4-group">ROOT OF TRUST</div>
+        <button class="s4-row" type="button" data-s4="boot" aria-label="Inspect Verified boot"><span class="s4-obs">Verified boot</span><span class="s4-read">green · locked</span><span class="s4-glyph pass" title="Pass">✓</span></button>
+        <button class="s4-row" type="button" data-s4="selinux" aria-label="Inspect SELinux policy"><span class="s4-obs">SELinux policy</span><span class="s4-read">Enforcing</span><span class="s4-glyph pass" title="Pass">✓</span></button>
+        <button class="s4-row" type="button" data-s4="attest" aria-label="Inspect Key attestation"><span class="s4-obs">Key attestation</span><span class="s4-read">TEE · verified</span><span class="s4-glyph verified" title="Verified">✓</span></button>
+        <button class="s4-row" type="button" data-s4="play" aria-label="Inspect Play Integrity"><span class="s4-obs">Play Integrity</span><span class="s4-read">not configured</span><span class="s4-glyph unknown" title="Not checked">–</span></button>
+        <div class="s4-group">THIS ROOT SESSION</div>
+        <button class="s4-row is-selected" type="button" data-s4="session" aria-label="Inspect Native root session" aria-pressed="true"><span class="s4-obs">Native root session</span><span class="s4-read">uid=0 · verified</span><span class="s4-glyph verified" title="Verified this run">✓</span></button>
+        <button class="s4-row" type="button" data-s4="actions" aria-label="Inspect Root-child actions"><span class="s4-obs">Root-child actions</span><span class="s4-read">3 of 3 returned</span><span class="s4-glyph pass" title="Pass">✓</span></button>
+        <button class="s4-row" type="button" data-s4="kernel" aria-label="Inspect Kernel identity"><span class="s4-obs">Kernel identity</span><span class="s4-read">4.19.157-perf</span><span class="s4-glyph info" title="Context">i</span></button>
+        <div class="s4-group">PERSISTENT ARTIFACTS</div>
+        <button class="s4-row" type="button" data-s4="su" aria-label="Inspect su binaries"><span class="s4-obs">su binaries</span><span class="s4-read">none found</span><span class="s4-glyph pass" title="Clear">✓</span></button>
+        <button class="s4-row" type="button" data-s4="props" aria-label="Inspect Root-manager properties"><span class="s4-obs">Root-manager props</span><span class="s4-read">none found</span><span class="s4-glyph pass" title="Clear">✓</span></button>
+        <button class="s4-row" type="button" data-s4="mounts" aria-label="Inspect System mounts"><span class="s4-obs">System mounts</span><span class="s4-read">ro overlay</span><span class="s4-glyph pass" title="Clear">✓</span></button>
+      </div>
+      <section class="s4-inspect" id="s4-inspect" aria-live="polite">
+        <div class="s4-ihead"><span>INSPECTOR · SELECTED SIGNAL</span><span id="s4-i-index">SESSION / 05</span></div>
+        <h4 id="s4-i-title">Native root session</h4>
+        <p id="s4-i-desc">Our own bounded child returned uid 0, full effective capabilities and ROOT_APP_OK. It is temporary privilege for this run—not evidence of an intruder.</p>
+        <div class="s4-code" id="s4-i-code">uid=0 · CapEff=0000003fffffffff · ROOT_APP_OK</div>
+        <div class="s4-ifoot"><span id="s4-i-how">HOW · native child proof</span><b id="s4-i-scope">SCOPE · THIS RUN ONLY</b></div>
+      </section>
+    </div>
+  </div>
+</article>
+
+<!-- 05 · INTEGRITY PASSPORT -->
+<article class="study" id="integrity-passport">
+  <div class="study-top"><span class="study-no">05</span><div><h2>Integrity Passport</h2><p>Aubergine atmosphere and a cream paper record. Layered verdict rows separate local hardware facts from Google Play’s server-checked answers.</p></div></div>
+  <div class="study-tags"><span class="study-tag">TABS + PAPER RECORD + RAW SHEET</span><span class="study-tag hot">SPIC + PLAY INTEGRITY CHECKER → HONEST TRI-STATE</span></div>
+  <div class="phone s5" id="s5-phone" data-view="local" aria-label="Integrity Passport original mockup">
+    <div class="sb"><span>09:41</span><span class="sbr"><span class="sig"><i></i><i></i><i></i><i></i></span>5G<span class="batt"></span></span></div>
+    <div class="s5-top"><div class="s5-brand"><span class="s5-mark">R</span><b>RootMyPoco</b></div><span class="s5-offline"><i></i>ON-DEVICE</span></div>
+    <div class="s5-head"><p class="s5-kicker">INTEGRITY PASSPORT</p><h3>Proof, <em>in layers.</em></h3><p>Keep local hardware facts separate from the verdict only Google Play can give.</p></div>
+    <div class="s5-tabs" role="tablist" aria-label="Evidence source">
+      <button class="s5-tab on" type="button" role="tab" aria-selected="true" data-s5-tab="local">This device</button>
+      <button class="s5-tab" type="button" role="tab" aria-selected="false" data-s5-tab="play">Google Play <i></i></button>
+    </div>
+    <div class="s5-doc">
+      <div class="s5-dochead"><span>ROOTMYPOCO // RECORD 010</span><span class="s5-live"><i></i>ILLUSTRATIVE</span></div>
+      <div class="s5-doctitle"><div><h4 id="s5-doc-title">On-device evidence</h4><p id="s5-doc-sub">Signed by hardware, read locally.</p></div><div class="s5-seal"><span>LOCAL</span><b>RECORD</b></div></div>
+      <div class="s5-pane local">
+        <button class="s5-row ok" type="button" data-s5-row aria-label="View raw record for hardware key attestation"><span class="s5-ico">✓</span><span class="s5-copy"><strong>Hardware key attestation</strong><small>TEE · chain verified · challenge bound</small></span><span class="s5-state ok">VERIFIED</span></button>
+        <button class="s5-row ok" type="button" data-s5-row aria-label="View raw record for verified boot and policy"><span class="s5-ico">✓</span><span class="s5-copy"><strong>Verified boot &amp; policy</strong><small>green · locked · SELinux Enforcing</small></span><span class="s5-state ok">VERIFIED</span></button>
+        <button class="s5-row root" type="button" data-s5-row aria-label="View raw record for temporary root session"><span class="s5-ico">◆</span><span class="s5-copy"><strong>Temporary root session</strong><small>uid 0 · full caps · ROOT_APP_OK</small></span><span class="s5-state root">VERIFIED<small>THIS RUN</small></span></button>
+        <button class="s5-row off" type="button" data-s5-row aria-label="View raw record for Google Play verdicts"><span class="s5-ico">–</span><span class="s5-copy"><strong>Google Play verdicts</strong><small>Device, strong, app &amp; account checks</small></span><span class="s5-state off">NOT CHECKED</span></button>
+        <div class="s5-mrz">RMP&lt;&lt;MUNCH&lt;&lt;LOCAL&lt;&lt;OFFLINE&lt;&lt;ILLUSTRATIVE</div>
+      </div>
+      <div class="s5-pane play">
+        <button class="s5-row off tech" type="button" data-s5-row aria-label="View raw record for device integrity"><span class="s5-ico">–</span><span class="s5-copy"><strong>Device integrity</strong><small>deviceRecognitionVerdict</small></span><span class="s5-state off">NOT CHECKED</span></button>
+        <button class="s5-row off tech" type="button" data-s5-row aria-label="View raw record for strong integrity"><span class="s5-ico">–</span><span class="s5-copy"><strong>Strong integrity</strong><small>MEETS_STRONG_INTEGRITY</small></span><span class="s5-state off">NOT CHECKED</span></button>
+        <button class="s5-row off tech" type="button" data-s5-row aria-label="View raw record for app integrity"><span class="s5-ico">–</span><span class="s5-copy"><strong>App integrity</strong><small>appRecognitionVerdict · licensing</small></span><span class="s5-state off">NOT CHECKED</span></button>
+        <button class="s5-row off tech" type="button" data-s5-row aria-label="View raw record for account and request details"><span class="s5-ico">–</span><span class="s5-copy"><strong>Account &amp; request</strong><small>accountDetails · requestDetails</small></span><span class="s5-state off">NOT CHECKED</span></button>
+        <div class="s5-why"><h5>Why are these rows empty?</h5><p>A Play verdict is only trustworthy after a server verifies Google’s signature and binds it to this nonce, package and request time.</p><div class="s5-prereq"><span>Play-distributed app</span><span>Cloud project</span><span>Trusted server</span></div></div>
+        <div class="s5-mrz">RMP&lt;&lt;GOOGLEPLAY&lt;&lt;NOTCONFIGURED&lt;&lt;NO NETWORK</div>
+      </div>
+    </div>
+    <div class="s5-actions">
+      <button class="s5-primary" id="s5-primary" type="button"><span id="s5-primary-label">Re-run on-device check</span><span class="go">→</span></button>
+      <button class="s5-raw" type="button" data-s5-raw><span>View raw record</span><code>&lt;/&gt;</code></button>
+      <p class="s5-foot">Illustrative preview · no Play verdict is fabricated</p>
+    </div>
+    <div class="s5-modal" id="s5-modal" aria-hidden="true">
+      <div class="s5-sheet" role="dialog" aria-modal="true" aria-label="Illustrative raw evidence record">
+        <div class="s5-sheettop"><span>RAW RECORD · <b id="s5-modal-kind">ON-DEVICE</b></span><button class="s5-close" id="s5-close" type="button" aria-label="Close raw record">×</button></div>
+        <div class="s5-sheetlabel"><i></i>ILLUSTRATIVE PREVIEW · NOT A LIVE RESPONSE</div>
+        <pre class="s5-json" id="s5-json" tabindex="0"></pre>
+        <div class="s5-sheetfoot"><span id="s5-copystate">Read-only preview</span><button class="s5-copybtn" id="s5-copy" type="button">Copy JSON</button></div>
+      </div>
+    </div>
+  </div>
+</article>
+
+<!-- 06 · FIELD NOTES -->
+<article class="study" id="field-notes">
+  <div class="study-top"><span class="study-no">06</span><div><h2>Field Notes</h2><p>A ruled-paper lab notebook with an oxblood spine. The run unfolds as a timestamped narrative; replay it to watch evidence arrive in order.</p></div></div>
+  <div class="study-tags"><span class="study-tag">EDITORIAL TIMELINE + ATTACHED TRACE</span><span class="study-tag hot">ROOTBEER + ADVANCED ROOT CHECKER → PROGRESSIVE PROVENANCE</span></div>
+  <div class="phone s6" id="field-notes-phone" aria-label="Field Notes original mockup">
+    <div class="sb"><span>09:41</span><span class="sbr"><span class="sig"><i></i><i></i><i></i><i></i></span>5G<span class="batt"></span></span></div>
+    <header class="s6-head">
+      <div class="s6-headrow"><span class="s6-kicker">ROOTMYPOCO · FIELD NOTES</span><button class="s6-replay" id="s6-replay" type="button"><svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 8V4m0 0h-4m4 0-3.2 3.2A7 7 0 1 0 19 12"/></svg><span id="s6-replay-label">Replay run</span></button></div>
+      <h3>Anatomy of a<br><em>root run.</em></h3>
+      <p>An illustrative dossier of one memory-only session.</p>
+    </header>
+    <div class="s6-specimen">
+      <div><span class="s6-lab">SPECIMEN</span><b>POCO F4 · munch</b><small>Memory-only root · offline record</small></div>
+      <div class="s6-verdict" id="s6-seal"><span>RUN RESULT</span><b>VERIFIED*</b></div>
+    </div>
+    <div class="s6-timeline" id="s6-timeline">
+      <div class="s6-event"><span class="s6-time">00.0</span><div class="s6-entry"><span class="s6-phase">01 · PREFLIGHT</span><h4>Starting state recorded</h4><p>SELinux <b>Enforcing</b> · verified boot <b>green</b> · bootloader locked.</p></div></div>
+      <div class="s6-event"><span class="s6-time">00.3</span><div class="s6-entry"><span class="s6-phase">02 · RELIABILITY GATE</span><h4>Enough evidence before any write</h4><p>W-stack votes <b>≥ 2100</b> and <b>n ≥ 2200</b>. Weak samples fail closed.</p></div></div>
+      <div class="s6-event is-root"><span class="s6-time">04.1</span><div class="s6-entry"><span class="s6-phase">03 · KERNEL CREDENTIALS</span><h4>Root child active <span class="s6-note">ours — this run only</span></h4><p><b>uid=0</b> · full effective capabilities · context <b>u:r:kernel:s0</b>.</p></div></div>
+      <div class="s6-event"><span class="s6-time">04.2</span><div class="s6-entry"><span class="s6-phase">04 · BOUNDED ACTIONS</span><h4>Three read-only actions returned</h4><p>Kernel identity · SELinux context · capability sets. All from the verified child.</p></div></div>
+      <div class="s6-event"><span class="s6-time">32.7</span><div class="s6-entry"><span class="s6-phase">05 · SHUTDOWN</span><h4>Session closed; stock returns on reboot</h4><p><b>ROOT_APP_OK</b> received · AUTO_RC=0 · NATIVE_RC=0. No persistent su or partition writes.</p></div></div>
+    </div>
+    <div class="s6-attach">
+      <div class="s6-attachhead"><span>ATTACHMENT A · NATIVE TRACE</span><button class="s6-copy" id="s6-copy" type="button">Copy trace</button></div>
+      <pre class="s6-raw" id="s6-raw">auto-start
+auto-preflight-ok
+auto-stage1-ok
+auto-stage3-exec
+root-cred-pair-active
+session-ready
+session-shutdown</pre>
+    </div>
+    <footer class="s6-foot"><span>— end of note —</span><p>Indicators are not proof. A clean list cannot rule out a hidden rootkit. *Illustrative run only; temporary root is gone after reboot.</p></footer>
+  </div>
+</article>
+
+</main>
+<script src="app.js"></script>
+</body>
+</html>
