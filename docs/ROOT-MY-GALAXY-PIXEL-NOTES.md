@@ -33,4 +33,4 @@ The named repositories exist and match the high-level descriptions:
 
 ## On-device context from the same session
 
-The alpha11/12 testing on the POCO F4 reinforced why vendor-specific claims must stay scoped: even the munch port can still fail closed (`n=879`) or reboot at the trigger on a strong-looking sample (`n=3586`), and one trial returned `NATIVE_RC=137` early. These are native reliability observations, not endorsement of another project’s reliability.
+The alpha11 native testing on the POCO F4 reinforced why vendor-specific claims must stay scoped: even the munch port can still fail closed (`n=879`, which the controller watchdog handled) or reboot at the trigger on a strong-looking sample (`n=3586`), and one trial returned `NATIVE_RC=137` early. Alpha12 was installed and its read-only UI was observed, but no alpha12 native trial was run at 32% battery. These are native reliability observations from alpha11, not endorsement of another project’s reliability and not a verified-root result for alpha12.

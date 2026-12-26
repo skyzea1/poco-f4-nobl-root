@@ -4,7 +4,7 @@
 **Full interactive new mockup:** [skyzea1.github.io/poco-f4-nobl-root/checkers/](https://skyzea1.github.io/poco-f4-nobl-root/checkers/)  
 **Source:** [`docs/designs/compare/`](designs/compare/) · [baseline HTML](designs/compare/current.html) · [comparison gallery](designs/compare/index.html)
 
-> **Implementation status (27 Dec 2026):** the current-build features in the “New” column were implemented in Android source as `v0.3.0-alpha.11` (versionCode 12), passed 20 JVM tests and were built/signed in the cloud. The illustrative future Play Integrity backend preview remains HTML-only and is not in the APK. Phone was not connected, so on-device UI observation of alpha11 is still pending.
+> **Implementation status (updated 27 Dec 2026):** the current-build features in the “New” column were implemented in Compose as `v0.3.0-alpha.11`, passed 20 JVM tests and were built/signed in the cloud. Signed alpha11 and alpha12 were then installed on the POCO F4. On-device testing found Integrity's missing TEE backend label/truncated values and the missing verified Recovery route; **alpha12** (versionCode 13, `deedfb0`, 20 tests, signed run `52023998931`) fixes them. Alpha12 Integrity, Checks, Settings and History were observed on-device. The verified-only Home/Live/Recovery and featured History proof-chip states still need a successful native run to observe live. The illustrative future Play Integrity backend preview remains HTML-only and is not in the APK.
 
 ## Method
 
@@ -66,4 +66,4 @@
 
 [`qa/verify.mjs`](designs/compare/qa/verify.mjs) verifies all seven comparison pairs, natural pixel dimensions, changed/same notes, at-a-glance rows, Integrity future callout and the current baseline HTML (seven devices, five docks) with zero browser errors. **Latest cloud run:** [52015530655](https://github.com/skyzea1/poco-f4-nobl-root/actions/runs/52015530655).
 
-*This comparison captures the source-rendered alpha10 baseline against the applied HTML proposal. After approval, the current-build features were implemented in Compose as alpha11 (20 JVM tests, signed cloud prerelease); the illustrative future Play Integrity state remains HTML-only. No phone state or native payload changed.*
+*This comparison captures the source-rendered alpha10 baseline against the applied HTML proposal. After approval, the current-build features were implemented in Compose as alpha11 (20 JVM tests, signed cloud prerelease); on-device testing led to alpha12 display/route fixes and signed prerelease `app-v0.3.0-alpha.12`. The illustrative future Play Integrity state remains HTML-only. No native payload changed; the alpha11 native trials are recorded in the changelog and controller notes and did not leave verified root.*
