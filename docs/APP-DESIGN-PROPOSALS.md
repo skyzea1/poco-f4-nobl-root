@@ -245,3 +245,24 @@ page back to `main` only when QA succeeds.
 ### Bottom navigation pass
 
 Navigation controls for **A Aurora Command, C Obsidian Calm, F Fluent Mica, G Glyph Matrix and H Brick Pop** now sit at the bottom of every screen, restyled in each direction's own visual language. B Neon Pulse, D M3 Bloom, E Liquid Glass and I Soft Clay already used bottom navigation. Remote QA run 51741842207 passed all 63 screens and geometry checks for the five moved bars.
+
+
+## Final Edition — user-selected standardized mix
+
+The user approved this custom mix:
+
+| Screen | Source direction | Standardized expression |
+|---|---|---|
+| Home | I · Soft Clay | Pastel clay material with unified typography, one-line hero headline, single-line status tiles and clearer copy. |
+| Live Root | E · Liquid Glass | Aurora-depth glass with shared title scale, cleaner feed spacing and consistent dock geometry. |
+| Checks | D · M3 Bloom | Tonal Material cards, shared type scale and floating rounded bottom navigation. |
+| Integrity | D · M3 Bloom | Tonal hardware proof and honest Play Integrity state with improved readability. |
+| History | I · Soft Clay | Puffy archive cards with larger trace type, clearer hierarchy and consistent controls. |
+| Settings | D · M3 Bloom | Readable labels, single-line NOT CONFIGURED badge, balanced padding and unified metadata. |
+| Recovery | E · Liquid Glass | Calm glass recovery report with unified type scale, spacing and navigation. |
+
+Direct hosted link: <https://skyzea1.github.io/poco-f4-nobl-root/#mix/i,e,d,d,i,d,e/recovery>
+
+Opening that exact mix hash automatically activates **Final Edition** styling while keeping each chosen screen's material identity. The header also exposes an “Open Final Edition” shortcut. Standardization includes one font family for UI copy, shared title/subtitle/body scale, one bottom-navigation footprint, one icon set, aligned margins and status spacing, plus copy/wrapping fixes identified in the remote previews.
+
+Standardized previews are hosted at /previews/final-home-app.png, /previews/final-live-app.png, /previews/final-checks-app.png, /previews/final-integrity-app.png, /previews/final-history-app.png, /previews/final-settings-app.png, and /previews/final-recovery-app.png. Final remote verification: **GitHub Actions run 51888911841 — success**, 63/63 lab screens, all interactions including all seven Final Edition fit checks, mobile smoke checks and zero browser errors.

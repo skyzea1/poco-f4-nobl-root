@@ -280,7 +280,8 @@ optional history/reboot-button polish and native trigger reliability statistics 
 - [x] Redesign beyond colour: three distinct layout/type/spacing systems as interactive HTML with tabs and compare mode
 - [x] Prepare Penpot-guided design tokens and verify all 21 screens on a remote GitHub Actions runner
 - [x] Add six more research-led systems (M3 Expressive, Liquid Glass, Fluent 2, Glyph Matrix, Neo-brutalist Brick Pop, Soft Clay): nine directions total
-- [ ] User selects Design A, B, C, or combination
+- [x] User selected a custom mix: Soft Clay Home/History, Liquid Glass Live/Recovery, M3 Bloom Checks/Integrity/Settings
+- [x] Produce and deploy standardized Final Edition of the selected mix (unified type, spacing, navigation and icon set)
 - [ ] Implement chosen design without regressing verified root flow
 - [ ] Build persistently signed prerelease and validate on phone
 
