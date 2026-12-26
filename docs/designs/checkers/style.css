@@ -357,3 +357,5 @@ button{font:inherit;cursor:pointer}
 .s5-primary{height:57px}
 .s6-raw{user-select:text}
 .s5[data-view="play"] .s5-row{padding-top:10px;padding-bottom:10px}
+/* Accessibility: the Bloom Scan status bar sits on the warm page gradient above the coral header, so use dark oxblood ink for contrast. */
+.s3 .sb{color:#642c2b}
