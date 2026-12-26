@@ -413,7 +413,8 @@ async function captureFrozenLayout(source, screen) {
     const pack = (root, origin) => [root, ...root.querySelectorAll("*")].map((node) => {
       const cs = getComputedStyle(node);
       const r = node.getBoundingClientRect();
-      const item = { tag: node.tagName, cls: typeof node.className === "string" ? node.className : node.getAttribute("class") || "", x: round(r.left - origin.left), y: round(r.top - origin.top), w: round(r.width), h: round(r.height) };
+      /* Class names are deliberately excluded: appearance selection toggles the .on state of Dark/Light labels. Geometry, typography and text are compared instead. */
+      const item = { tag: node.tagName, x: round(r.left - origin.left), y: round(r.top - origin.top), w: round(r.width), h: round(r.height) };
       for (const key of styleKeys) item[key] = cs[key];
       return item;
     });
