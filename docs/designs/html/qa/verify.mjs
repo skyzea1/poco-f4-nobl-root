@@ -415,7 +415,7 @@ for (const theme of finalThemes) {
       await page.locator(`.screen-button[data-screen='${screen}']`).click();
       await page.waitForFunction(({ key, name }) => {
         const visible = [...document.querySelectorAll(".concept-pane")].find((pane) => !pane.hidden);
-        return document.body.classList.contains("is-theme") && visible?.id === `concept-${key}` && visible.querySelector(".app")?.dataset.activeScreen === name;
+        return document.querySelector(".review-stage")?.classList.contains("is-theme") && visible?.id === `concept-${key}` && visible.querySelector(".app")?.dataset.activeScreen === name;
       }, { key: theme.key, name: screen });
       await page.waitForTimeout(110);
       const article = page.locator(`#concept-${theme.key} .app article[data-screen="${screen}"]`);
