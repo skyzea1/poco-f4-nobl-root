@@ -140,7 +140,16 @@ fun SettingsScreen(colors: BloomPalette, themeMode: ThemeMode, onThemeMode: (The
     TonalCard(colors.lemon, colors.onLemon, padding = 16.dp, spacing = 9.dp) {
         Text("PAYLOAD & BUILD", style = MaterialTheme.typography.labelMedium, color = colors.onLemon.copy(alpha = 0.8f))
         val cells = listOf("APP VERSION" to "v$versionName", "PAYLOAD BUILD" to "2a934e5 · 63.4 KB", "PAYLOAD SHA-256" to "6337bc73…b37377", "SIGNER" to if (debugBuild) "debug · disposable" else "6a4a3181…fa0d", "UPDATES" to "off · manual", "MIN ANDROID" to "13 · API 33")
-        cells.chunked(2).forEach { row -> Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(7.dp)) { row.forEach { (label, value) -> Column(Modifier.weight(1f).background(Color.White.copy(alpha = if (colors.dark) 0.08f else 0.42f), RoundedCornerShape(15.dp)).padding(horizontal = 10.dp, vertical = 8.dp)) { Text(label, style = MaterialTheme.typography.labelSmall, color = colors.onLemon.copy(alpha = 0.72f)); Text(value, style = MaterialTheme.typography.labelMedium, color = colors.onLemon, maxLines = 1) } } }
+        cells.chunked(2).forEach { row ->
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(7.dp)) {
+                row.forEach { (label, value) ->
+                    Column(Modifier.weight(1f).background(Color.White.copy(alpha = if (colors.dark) 0.08f else 0.42f), RoundedCornerShape(15.dp)).padding(horizontal = 10.dp, vertical = 8.dp)) {
+                        Text(label, style = MaterialTheme.typography.labelSmall, color = colors.onLemon.copy(alpha = 0.72f))
+                        Text(value, style = MaterialTheme.typography.labelMedium, color = colors.onLemon, maxLines = 1)
+                    }
+                }
+            }
+        }
         Text("Run archive · $runsCount saved locally", style = MaterialTheme.typography.bodySmall, color = colors.onLemon.copy(alpha = 0.84f))
     }
     Text("Experimental temporary in-memory research tool · root is lost on reboot · no partition modified · GPL-2.0-only upstream research, see NOTICE. Hardware signals are platform-reported properties, not a verified attestation chain. This build requests no network permission.", style = MaterialTheme.typography.bodySmall, color = colors.muted, modifier = Modifier.padding(horizontal = 3.dp, vertical = 4.dp))

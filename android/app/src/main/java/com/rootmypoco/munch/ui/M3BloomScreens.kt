@@ -193,7 +193,20 @@ fun ChecksScreen(colors: BloomPalette, report: OfflineReport?, loading: Boolean,
     }
     if (loading && report == null) Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) { CircularProgressIndicator(Modifier.size(24.dp), color = colors.primary, strokeWidth = 3.dp); Spacer(Modifier.width(10.dp)); Text("Running read-only checks…", color = colors.muted, style = MaterialTheme.typography.bodyMedium) }
     val pairs = listOf(colors.lavender to colors.onLavender, colors.peach to colors.onPeach, colors.mint to colors.onMint, colors.sky to colors.onSky, colors.pink to colors.onPink, colors.lemon to colors.onLemon, colors.lavender to colors.onLavender)
-    checks.forEachIndexed { index, check -> val pair = pairs[index % pairs.size]; TonalCard(pair.first, pair.second, padding = 15.dp, spacing = 4.dp) { Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Top) { Column(Modifier.weight(1f)) { Text(check.title, style = MaterialTheme.typography.titleMedium, color = pair.second); Spacer(Modifier.height(2.dp)); Text(check.detail, style = MaterialTheme.typography.bodySmall, color = pair.second.copy(alpha = 0.9f)) }; Spacer(Modifier.width(8.dp)); BloomPill(when (check.tone) { CheckTone.GOOD -> "CLEAR"; CheckTone.WARN -> "REVIEW"; else -> "INFO" }, pair.second.copy(alpha = 0.14f), pair.second) } }
+    checks.forEachIndexed { index, check ->
+        val pair = pairs[index % pairs.size]
+        TonalCard(pair.first, pair.second, padding = 15.dp, spacing = 4.dp) {
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Top) {
+                Column(Modifier.weight(1f)) {
+                    Text(check.title, style = MaterialTheme.typography.titleMedium, color = pair.second)
+                    Spacer(Modifier.height(2.dp))
+                    Text(check.detail, style = MaterialTheme.typography.bodySmall, color = pair.second.copy(alpha = 0.9f))
+                }
+                Spacer(Modifier.width(8.dp))
+                BloomPill(when (check.tone) { CheckTone.GOOD -> "CLEAR"; CheckTone.WARN -> "REVIEW"; else -> "INFO" }, pair.second.copy(alpha = 0.14f), pair.second)
+            }
+        }
+    }
     Text("A clean disk doesn’t cancel a temporary memory root. RootMyPoco installs no su and changes no partition. These are shell-visible checks, not hardware attestation or Play Integrity.", style = MaterialTheme.typography.bodySmall, color = colors.muted)
     PrimaryAction(if (loading) "Checking…" else "Re-run offline checks ↻", onRefresh, enabled = bridgeGranted && !loading, background = colors.lavender, foreground = colors.onLavender, icon = Icons.Rounded.Refresh)
 }
@@ -216,7 +229,7 @@ fun IntegrityScreen(colors: BloomPalette, report: OfflineReport?, strongBoxAdver
         Text("Not configured", style = MaterialTheme.typography.headlineSmall, color = colors.onPeach)
         Text("A trusted backend is not configured in this build. No Play Integrity verdict is requested or displayed.", style = MaterialTheme.typography.bodySmall, color = colors.onPeach.copy(alpha = 0.9f))
         listOf("Basic integrity" to "meets basic Android integrity", "Device integrity" to "genuine device · passes policy", "Strong integrity" to "hardware-backed strong integrity").forEach { (title, sub) ->
-            Row(Modifier.fillMaxWidth().padding(vertical = 5.dp), verticalAlignment = Alignment.CenterVertically) { Column(Modifier.weight(1f)) { Text(title, style = MaterialThemeTitle(colors), color = colors.onPeach); Text(sub, style = MaterialTheme.typography.bodySmall, color = colors.onPeach.copy(alpha = 0.82f)) }; BloomPill("NOT CHECKED", if (colors.dark) Color.Black.copy(alpha = 0.18f) else Color.White.copy(alpha = 0.46f), colors.onPeach) }
+            Row(Modifier.fillMaxWidth().padding(vertical = 5.dp), verticalAlignment = Alignment.CenterVertically) { Column(Modifier.weight(1f)) { Text(title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = colors.onPeach); Text(sub, style = MaterialTheme.typography.bodySmall, color = colors.onPeach.copy(alpha = 0.82f)) }; BloomPill("NOT CHECKED", if (colors.dark) Color.Black.copy(alpha = 0.18f) else Color.White.copy(alpha = 0.46f), colors.onPeach) }
         }
         Column(Modifier.fillMaxWidth().background(if (colors.dark) Color.Black.copy(alpha = 0.15f) else Color.White.copy(alpha = 0.34f), RoundedCornerShape(16.dp)).padding(11.dp)) { Text("TO TURN THIS ON", style = MaterialTheme.typography.labelSmall, color = colors.onPeach.copy(alpha = 0.8f)); Spacer(Modifier.height(3.dp)); Text("Google Cloud project with Play Integrity enabled · Play Console linkage for package and signing certificate · trusted verification server · service-account credentials only on backend.", style = MaterialTheme.typography.bodySmall, color = colors.onPeach.copy(alpha = 0.92f)) }
         PrimaryAction("Configure backend in Settings →", onOpenSettings, icon = null)
@@ -225,5 +238,3 @@ fun IntegrityScreen(colors: BloomPalette, report: OfflineReport?, strongBoxAdver
     PrimaryAction("Refresh offline evidence", onRefresh, background = colors.lavender, foreground = colors.onLavender, icon = Icons.Rounded.Refresh)
 }
 
-@Composable
-private fun MaterialThemeTitle(colors: BloomPalette) = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold, color = colors.onPeach)

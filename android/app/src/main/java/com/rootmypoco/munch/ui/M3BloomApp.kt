@@ -32,6 +32,9 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import com.rootmypoco.munch.BuildConfig
+import com.rootmypoco.munch.EXPECTED_KERNEL
+import com.rootmypoco.munch.EXPECTED_SHA256
+import com.rootmypoco.munch.REMOTE_PATH
 import com.rootmypoco.munch.OfflineChecksRunner
 import com.rootmypoco.munch.OfflineReport
 import com.rootmypoco.munch.RootLogParser
@@ -48,9 +51,6 @@ import kotlinx.coroutines.withContext
 import java.security.MessageDigest
 import java.util.UUID
 
-const val EXPECTED_KERNEL = "4.19.157-perf-g1f9b135a6fcc"
-const val EXPECTED_SHA256 = "6337bc7300c5ce760236fd60da7d06398362b4320c582c9479c4153067b37377"
-const val REMOTE_PATH = "/data/local/tmp/rootmypoco-munch-0.1"
 private const val SETTINGS = "rootmypoco.settings.v1"
 
 private fun sha256(bytes: ByteArray): String = bytes.joinToString("") { "%02x".format(it) }
@@ -133,7 +133,7 @@ fun RootMyPocoApp() {
                                 when (event) {
                                     is RootSessionEvent.Stdout -> { streamed = streamed + event.line + "\n"; if (prepLabel.isNotBlank() && event.line.isNotBlank()) prepLabel = "" }
                                     is RootSessionEvent.Trace -> trace = event.snapshot
-                                    is RootSessionEvent.Finished -> { finalRaw = event.rawLog; finishExit = event.exitCode; trace = event.snapshot; prepLabel = "" }
+                                    is RootSessionEvent.Finished -> { finalRaw = event.rawLog; finishExit = event.exitCode; prepLabel = "" }
                                 }
                             }
                         }
