@@ -87,6 +87,10 @@ object RootLogParser {
 
     private fun explainFailure(raw: String, evidence: RootEvidence, rc: Int?, transportExit: Int?): String {
         if (raw.contains("auto-refuse")) return "Refused before any kernel write. The boot was not clean Enforcing, or this boot already ran RootMyPoco. Reboot before retrying."
+        if (raw.contains("w-stack-weak-fail-closed") || raw.contains("w-weak-spin-abort")) {
+            val votes = Regex("""w-stack-votes=\d+/\d+\s+n=\d+""").find(raw)?.value
+            return "Reliability gate refused the trigger before any kernel write${if (votes != null) " (${votes.removePrefix("w-stack-votes=")})" else ""}: the W-stack sample was too sparse (requires n >= 2200 and votes >= 2100). The native fail-closed worker parked instead of exiting; the controller terminated the stuck attempt. SELinux and credentials were not changed. Reboot before retrying."
+        }
         if (raw.contains("auto-stage1-ok") && !raw.contains("session-ready")) return "Stage 1 changed SELinux, but the credential stages did not reach session-ready. Do not retry on this boot; inspect the trace and reboot."
         if (raw.contains("session-ready")) return "A session was reported, but the final uid/gid/capability or exit evidence is incomplete. Treat this run as NOT verified and reboot."
         if (raw.contains("w-stack-votes=") || raw.contains("pre-trigger") || raw.contains("stamp-ret")) return "The native chain stopped before a verified root session. A weak-sample refusal or kernel panic is possible. Preserve the trace, do not blind-retry, and reboot to a clean state."

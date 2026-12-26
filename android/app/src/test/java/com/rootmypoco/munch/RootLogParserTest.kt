@@ -64,4 +64,17 @@ class RootLogParserTest {
         assertTrue(result.evidence.verified)
         assertNull(result.failureExplanation)
     }
+
+    @Test fun weakSampleSpinAbortIsExplainedAsFailClosedNoWrite() {
+        val raw = listOf("auto-start", "auto-preflight-ok", "leak-start", "w-stack-votes=860/879 n=879 lo_sp=0xffffff8008033b30", "w-stack-weak-fail-closed", "w-weak-spin-abort", "---TRACE---", "CONTROLLER_ABORT=Native weak-sample reliability gate parked its worker before any kernel write; the controller terminated the stuck attempt.").joinToString("\n")
+        val result = RootLogParser.analyze(raw, running = false, transportExit = null)
+        assertTrue(result.finished)
+        assertFalse(result.evidence.verified)
+        org.junit.Assert.assertNotNull(result.failureExplanation)
+        assertTrue(result.failureExplanation!!.contains("refused the trigger before any kernel write"))
+        assertTrue(result.failureExplanation!!.contains("860/879 n=879"))
+        assertTrue(result.failureExplanation!!.contains("terminated the stuck attempt"))
+        assertEquals(StepState.FAILED, result.steps.first { it.key == "stage1" }.state)
+        assertEquals(StepState.DONE, result.steps.first { it.key == "leak" }.state)
+    }
 }
