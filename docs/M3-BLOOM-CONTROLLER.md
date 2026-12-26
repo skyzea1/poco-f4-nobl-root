@@ -1,10 +1,10 @@
-# RootMyPoco M3 Bloom controller — alpha9
+# RootMyPoco M3 Bloom controller — alpha10
 
-**Version:** `0.3.0-alpha.9` (versionCode 10)  
+**Version:** `0.3.0-alpha.10` (versionCode 11)  
 **Selected direction:** M3 Bloom, with dark, light and SYSTEM-following appearances.  
 **Build policy:** every compile, JUnit run, APK assembly, metadata check and signing check happens on GitHub Actions or the cloud Codespace. No Android/Gradle build runs on the user's PC.
 
-> **Verification boundary.** The alpha9 source compiles, its pure Kotlin tests pass, and its debug APK metadata/signature were verified in GitHub Actions. It has **not** been installed or run on the phone in this work round. Native trigger reliability and Shizuku-driven end-to-end behaviour still require direct device evidence. The app never reports root from a partial stage.
+> **Verification boundary.** The alpha10 source compiles, its pure Kotlin tests pass, and its debug APK metadata/signature were verified in GitHub Actions. It has **not** been installed or run on the phone in this work round. Native trigger reliability and Shizuku-driven end-to-end behaviour still require direct device evidence. The app never reports root from a partial stage.
 
 ## What is implemented
 
@@ -137,7 +137,34 @@ Settings now offers **Check for updates on GitHub ↗**, which opens the reposit
 
 After the successful alpha9 trial the phone was rebooted and returned on boot `7bbf2f1f-…`, `boot_count=858`, SELinux **Enforcing**, verified boot **green**, vbmeta **locked**, dm-verity **enforcing**. Alpha9 History showed six recorded local attempts, 33% verified, 0 interrupted; earlier entries include controller false-negatives/refusals and are not a stable reliability rate.
 
+## Alpha10 — weak-sample parked-worker incident and watchdog fix
+
+**Reported symptom:** on 27 December 2026 a user-started alpha9 run remained on the Live screen with elapsed time still counting after five minutes. The durable trace showed:
+
+```text
+w-stack-votes=860/879 n=879 ...
+w-stack-weak-fail-closed
+w-weak-spin-abort
+```
+
+**Root cause:** the native reliability gate correctly refused to trigger because the W-stack sample was too sparse (`n=879`, below `n>=2200` / `votes>=2100`). In `gl12_munch.c`, the W thread's weak-sample fail-closed path executes `for (;;) pause();`, so the native process intentionally parks forever instead of exiting. Alpha9's `RootSessionRunner` waited on `process.waitFor()` without a timeout, so it could not classify or finish a parked worker. The timer kept running because the controller still considered the attempt active.
+
+**Safe recovery performed:** the parked native processes `8452`/`8454` owned by shell were terminated with `kill -9`, then the waiting app was force-stopped. SELinux remained **Enforcing**, verified boot green, boot ID unchanged `7bbf2f1f-…`; no kernel write or trigger occurred. Battery was 31%, so no further native run was attempted.
+
+**Alpha10 fix:**
+
+- The safety watchdog now **always** reads the durable trace while a run is active: every 1200 ms when live polling is ON, or every 2500 ms when UI polling is OFF. OFF suppresses intermediate UI snapshots but not the safety check.
+- Seeing `w-stack-weak-fail-closed` or `w-weak-spin-abort` marks a terminal weak-sample abort. The controller kills only the staged `rootmypoco-munch-0.1` worker, destroys the remote shell, stops the timer and emits a finished failed result.
+- A hard **150 s** watchdog also terminates any other native path that does not exit.
+- `RootLogParser` now gives an explicit explanation: reliability gate refused the trigger before any kernel write, reports votes/n, states the native worker parked and was terminated, says SELinux/credentials were unchanged, and advises reboot before retry.
+- A regression unit test covers the exact weak-sample trace and controller-abort marker. Total tests: **17 across six test classes**.
+
+**Cloud verification:** Actions run `51997241943` succeeded with all 17 tests and debug APK verification. Signed tag run `51997663846` succeeded and published `app-v0.3.0-alpha.10` with `RootMyPoco-controller-app-v0.3.0-alpha.10.apk` (40,842,128 bytes, SHA-256 `dbac7d361cdf76ea36e969c72b6849c84362725262497dc5cd8ae29fcd9bef0a`, persistent signer `6a4a3181…fa0d`). Signed alpha10 was installed over alpha9 on the phone; no native run was started afterward because battery was 31%. The watchdog fix is cloud-compiled and unit-tested but still needs a live weak-sample device occurrence to be observed end-to-end.
+
 ## Cloud verification evidence
+
+- **Alpha10 debug/test build — GitHub Actions run `51997241943`, success:** all **17 JVM tests** passed; debug APK assembled/verified, versionCode 11 / versionName `0.3.0-alpha.10`.
+- **Alpha10 signed prerelease — tag `app-v0.3.0-alpha.10`, GitHub Actions run `51997663846`, success:** `RootMyPoco-controller-app-v0.3.0-alpha.10.apk`, 40,842,128 bytes, SHA-256 `dbac7d361cdf76ea36e969c72b6849c84362725262497dc5cd8ae29fcd9bef0a`, persistent signer `6a4a3181…fa0d`; published and installed on the phone without running native code.
 
 - **Alpha9 debug/test build — GitHub Actions run `51928991472`, success:** all **16 JVM tests** passed across six test classes; debug APK assembled/verified for versionCode 10 / versionName `0.3.0-alpha.9`.
 - **Alpha9 signed prerelease — tag `app-v0.3.0-alpha.9`, GitHub Actions run `51929296779`, success:** `RootMyPoco-controller-app-v0.3.0-alpha.9.apk`, 40,825,748 bytes, SHA-256 `8d99e0d8c1956227518ad953caa22b78124afab863c8622727b2aebcc48675b4`, persistent signer `6a4a3181…fa0d` verified; published as experimental prerelease and installed on the phone for the final verified trials.

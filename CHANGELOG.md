@@ -3,6 +3,13 @@
 All notable project milestones, newest first. Dates are in the project's local
 development timeline. This project does not yet publish numbered releases.
 
+## 2026-12-27 — Alpha10: weak-sample parked-worker watchdog
+
+- **Observed on phone:** alpha9 stayed on Live with timer running for over five minutes. Durable trace showed `w-stack-votes=860/879 n=879`, `w-stack-weak-fail-closed`, `w-weak-spin-abort`. Native source confirms the reliability gate refused before any trigger/write and the W thread then parks forever in `for(;;) pause()`. Alpha9's unbounded `process.waitFor()` could not finish a parked run.
+- **Recovery:** killed only shell-owned parked PIDs `8452`/`8454`, force-stopped the app. SELinux stayed Enforcing, AVB green, boot ID unchanged `7bbf2f1f-…`; no kernel write. Battery 31%, so no further native attempt.
+- **Fix:** alpha10 safety watchdog reads durable trace at 1200 ms with polling ON or 2500 ms with UI polling OFF. On weak markers it kills only `rootmypoco-munch-0.1`, destroys the remote shell, stops the timer and returns a failed result with an explicit no-write explanation. Hard 150 s timeout covers other non-exiting paths. Parser regression test added; **17 JVM tests** total.
+- **Cloud artifacts:** debug run `51997241943` success; signed tag run `51997663846` published `app-v0.3.0-alpha.10` asset `RootMyPoco-controller-app-v0.3.0-alpha.10.apk`, 40,842,128 bytes, SHA-256 `dbac7d361cdf76ea36e969c72b6849c84362725262497dc5cd8ae29fcd9bef0a`, persistent signer `6a4a3181…fa0d`. Installed on phone over alpha9. Watchdog is compiled/unit-tested but not yet observed during a live weak-sample device event.
+
 ## 2026-12-26 — M3 Bloom controller alpha5, cloud Phases 3–5, and Bloom Seed logo
 
 ### Added and implemented

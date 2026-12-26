@@ -3,9 +3,9 @@
 This directory contains the first Compose + Shizuku controller for the verified
 munch native orchestrator. It is a research/debug app, not a public root release.
 
-> **Current source: `v0.3.0-alpha.9` (versionCode 10) — M3 Bloom controller.** This section describes the current app; the older validation notes below are retained as project history.
+> **Current source: `v0.3.0-alpha.10` (versionCode 11) — M3 Bloom controller.** This section describes the current app; the older validation notes below are retained as project history.
 
-## M3 Bloom alpha9 — current controller
+## M3 Bloom alpha10 — current controller
 
 - M3 Bloom dark, light and SYSTEM-following Compose appearance, with a new adaptive launcher icon (Bloom Seed) and version/payload label.
 - Seven screens: Home, Live, Checks, Integrity, History, Settings, Recovery. Five primary bottom destinations: Home, Live, Checks, History, Settings.
@@ -20,6 +20,7 @@ munch native orchestrator. It is a research/debug app, not a public root release
 - Live log polling has a persisted ON/OFF toggle for reliability A/B comparison. ON and OFF both reached verified root; fail-closed `perf mmap errno=12` occurred in both modes in this small sample.
 - Hardware key attestation generates a short-lived AndroidKeyStore EC key, parses the TEE attestation extension and verifies chain signatures/challenge offline. On-device result: `TEE · chain signatures verified · boot Verified · device locked=true · VERIFIED`.
 - Optional `Check for updates on GitHub ↗` opens the releases page in the browser without adding INTERNET permission or background updating.
+- **Alpha10 liveness hardening:** weak-sample fail-closed native workers park forever by design (`for(;;) pause()`). The controller watchdog reads durable markers even when UI polling is OFF, kills only the staged parked worker, stops the timer, explains the no-write refusal and enforces a hard 150 s timeout. Alpha10 is installed on the phone; live weak-sample termination has not yet been observed on-device.
 
 **On-device validation (26 Dec 2026):** signed alpha8 was installed on the real POCO F4. M3 Bloom dark and light rendered correctly. On fresh Enforcing boot `5c580985-…`, the app-driven trial completed in 26.9 s and displayed `SESSION VERIFIED / Root verified`; direct output showed `uid=0(root) gid=0(root)`, `Uid/Gid: 0 0 0 0`, `CapEff: 0000003fffffffff`, `ROOT_APP_OK`, five repaired children, clean `session-shutdown` and `NATIVE_RC=0`. The confirmed in-app reboot shortcut restored boot `5666cc72-…` with SELinux Enforcing and AVB green/locked. Alpha6's pre-native hash-formatting bug, alpha7's read-only-overlay false positive and alpha7's false-negative exit-evidence parser were all found on-device and fixed with regression tests. Signed alpha9 then validated bounded root actions, polling OFF (verified root in 32.7 s on the second clean boot after one fail-closed refusal), live TEE Key Attestation and the update link. Final reboot restored boot `7bbf2f1f-…`, SELinux Enforcing and AVB green/locked. See [`docs/M3-BLOOM-CONTROLLER.md`](../docs/M3-BLOOM-CONTROLLER.md).
 

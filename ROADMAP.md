@@ -254,6 +254,8 @@ optional history/reboot-button polish and native trigger reliability statistics 
 
 **Alpha9 completion (2026-12-26):** signed `app-v0.3.0-alpha.9` (versionCode 10, 16 JVM tests, SHA-256 `8d99e0d8…675b4`) installed on the real phone. Verified on-device: bounded read-only root actions as uid 0; real AndroidKeyStore TEE attestation with chain signatures verified, boot Verified and device locked; polling OFF reached app-classified Root verified in 32.7 s after one fail-closed refusal, while ON also reached verified root and also saw a fail-closed refusal; update link opens releases page without app network permission. Final reboot restored boot `7bbf2f1f-…`, Enforcing and AVB green/locked.
 
+**Alpha10 liveness hardening (2026-12-27):** a real alpha9 weak-sample run (`n=879`) confirmed the native reliability gate refuses safely before write but intentionally parks its W worker. Alpha10 adds an always-on durable-trace safety watchdog and 150 s hard timeout that terminate only the parked attempt and report a clear no-write explanation. Debug run `51997241943` passed 17 tests; signed run `51997663846` published alpha10 asset SHA-256 `dbac7d36…9bef0a`; installed on phone. The watchdog awaits a live weak-sample occurrence for end-to-end observation.
+
 ---
 
 ## Phase 5 — Live logs, integrity checks, and design refresh ✅ Complete (offline scope; optional server backend intentionally not configured)
