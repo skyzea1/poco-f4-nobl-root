@@ -85,4 +85,6 @@ All three are original, dependency-free HTML/CSS/JS pages that work offline with
 
 The workflow publishes the hub and pages under `/playstore/`, copies all reference photos and icons, and copies the 16 generated previews from `design-qa/playstore/` to `/playstore/previews/`.
 
+**Latest successful cloud run:** [design QA and Pages deployment 52010417389](https://github.com/skyzea1/poco-f4-nobl-root/actions/runs/52010417389) — all 14 recreation checks passed; hosted hub, three app pages, manifest, all 16 previews and reference photos verified over HTTPS (24/24 sampled assets returned HTTP 200). The hub’s 41 images (22 photos + 16 previews + 3 icons) all loaded locally with zero browser errors.
+
 **Scope:** independent third-party apps, reviewed from their public listing photos. No APK was downloaded, decompiled or modified; no phone was touched; no RootMyPoco Android code changed.
