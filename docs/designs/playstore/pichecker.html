@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Play Integrity API Checker · HTML recreation</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;min-height:100%}body{background:#09080d;display:flex;justify-content:center;padding:26px 12px 40px;font-family:Roboto,"Segoe UI",Arial,sans-serif}
+button{font-family:inherit}
+.pic-app{width:430px;height:932px;border-radius:34px;overflow:hidden;position:relative;background:#1b1b1d;color:#ededed;box-shadow:0 34px 80px rgba(0,0,0,.55),0 0 0 1px rgba(255,255,255,.08);user-select:none}
+.status{height:25px;display:flex;align-items:center;justify-content:space-between;padding:0 9px 0 10px;color:#f2f2f2;font-size:12.5px;line-height:1;font-weight:500}
+.status .right{display:flex;align-items:center;gap:5px;font-size:11.5px}.wifi{display:inline-block;width:14px;height:11px;background:#f2f2f2;clip-path:polygon(50% 100%,0 28%,15% 17%,50% 47%,85% 17%,100% 28%)}.cell{display:inline-block;width:11px;height:11px;background:#f2f2f2;clip-path:polygon(100% 100%,0 100%,0 75%,100% 0)}.battery{display:inline-block;width:8px;height:13px;background:#f2f2f2;border-radius:2px}
+.toolbar{height:58px;display:flex;align-items:center;padding:0 10px 0 16px;gap:0}
+.toolbar h1{margin:0;flex:1;color:#e9e9e9;font-size:17.5px;line-height:24px;font-weight:500;letter-spacing:.1px;white-space:nowrap}
+.iconbtn{width:42px;height:42px;border:0;border-radius:50%;background:transparent;color:#ededed;display:grid;place-items:center;cursor:pointer;padding:0;border-radius:50%}.iconbtn:hover{background:rgba(255,255,255,.08)}.iconbtn.code{font:400 21px Consolas,monospace;letter-spacing:-.12em;padding-right:3px}.iconbtn.more svg{width:22px;height:22px;fill:currentColor}
+.verdict-list{position:absolute;left:80px;top:378px;display:flex;flex-direction:column;gap:10px}
+.verdict{display:flex;align-items:center;gap:32px;height:40px;white-space:nowrap}
+.v-icon{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;flex:0 0 40px;transition:background .18s}.v-icon svg{width:27px;height:27px;fill:none;stroke:#122014;stroke-width:3.1;stroke-linecap:round;stroke-linejoin:round}
+.v-icon.unknown{background:#f6c945}.v-icon.pass{background:#43d35b}.v-icon.fail{background:#e33a34}.v-icon.fail svg{stroke:#2d0b09}
+.verdict span{font-size:18px;line-height:24px;font-weight:400;letter-spacing:.15px;color:#ededed}
+.check-btn{position:absolute;left:170px;top:591px;width:90px;height:40px;border:1px solid #686868;border-radius:3px;background:transparent;color:#e9e9e9;font-size:13.5px;font-weight:500;letter-spacing:.045em;cursor:pointer;transition:background .15s,border-color .15s}.check-btn:hover{background:#28282a;border-color:#8a8a8a}.check-btn:active{background:#323234}.check-btn.busy{color:#a9a9a9}
+.gesture{position:absolute;left:50%;bottom:5px;transform:translateX(-50%);width:120px;height:4px;border-radius:4px;background:#f1f1f1}
+.dialog-scrim{position:absolute;inset:0;background:rgba(0,0,0,.62);display:none;align-items:center;justify-content:center;z-index:10;padding:24px}.dialog-scrim.open{display:flex}
+.dialog{width:354px;max-height:560px;border-radius:24px;background:#2a2a2d;color:#f0f0f0;padding:22px 22px 15px;display:flex;flex-direction:column;box-shadow:0 20px 60px rgba(0,0,0,.5)}.dialog h2{margin:0 0 12px;font-size:19px;line-height:25px;font-weight:500}.dialog pre{margin:0;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;font:400 13px/1.55 Consolas,monospace;color:#e8e8e8;user-select:text;scrollbar-width:none}.dialog pre::-webkit-scrollbar{display:none}.dialog-actions{display:flex;justify-content:flex-end;gap:16px;margin-top:14px}.dialog-actions button{border:0;background:transparent;color:#d7c4ff;font-size:14px;font-weight:600;padding:6px 8px;cursor:pointer}
+</style></head>
+<body>
+<div class="pic-app" id="pichecker-app" data-state="unknown">
+ <div class="status"><span>11:00</span><span class="right"><span class="wifi"></span>LTE<span class="cell"></span><span class="battery"></span></span></div>
+ <header class="toolbar"><h1>Play Integrity API Checker</h1><button class="iconbtn code" type="button" id="pic-code" aria-label="Raw JSON response">&lt; &gt;</button><button class="iconbtn more" type="button" id="pic-more" aria-label="More options"><svg viewBox="0 0 24 24"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg></button></header>
+ <main class="verdict-list" aria-label="Play Integrity verdicts">
+  <div class="verdict" data-key="device"><span class="v-icon unknown"></span><span>MEETS_DEVICE_INTEGRITY</span></div>
+  <div class="verdict" data-key="basic"><span class="v-icon unknown"></span><span>MEETS_BASIC_INTEGRITY</span></div>
+  <div class="verdict" data-key="strong"><span class="v-icon unknown"></span><span>MEETS_STRONG_INTEGRITY</span></div>
+ </main>
+ <button class="check-btn" id="pic-check" type="button">CHECK</button>
+ <div class="gesture"></div>
+ <div class="dialog-scrim" id="pic-dialog" aria-hidden="true"><div class="dialog" role="dialog" aria-modal="true" aria-label="Raw JSON response"><h2>Raw JSON response</h2><pre id="pic-json"></pre><div class="dialog-actions"><button type="button" id="pic-copy">Copy</button><button type="button" id="pic-close">Close</button></div></div></div>
+</div>
+<script>
+(function(){
+ const app=document.getElementById('pichecker-app');const rows={device:document.querySelector('[data-key="device"] .v-icon'),basic:document.querySelector('[data-key="basic"] .v-icon'),strong:document.querySelector('[data-key="strong"] .v-icon')};
+ const icons={
+  unknown:'<svg viewBox="0 0 24 24" stroke="none"><text x="12" y="18.2" text-anchor="middle" font-family="Arial,sans-serif" font-size="19" font-weight="900" fill="#2a250d">?</text></svg>',
+  pass:'<svg viewBox="0 0 24 24"><path d="m5.5 12.5 4.2 4.2 8.8-9.1"/></svg>',
+  fail:'<svg viewBox="0 0 24 24"><path d="M6.2 6.2 17.8 17.8M17.8 6.2 6.2 17.8"/></svg>'};
+ const states={
+  unknown:{device:'unknown',basic:'unknown',strong:'unknown'},
+  pass:{device:'pass',basic:'pass',strong:'pass'},
+  basicfail:{device:'pass',basic:'pass',strong:'fail'},
+  deviceonly:{device:'pass',basic:'fail',strong:'fail'}};
+ const order=['unknown','pass','basicfail','deviceonly'];let state='unknown';let busy=false;
+ function render(name){state=name;app.dataset.state=name;for(const k of Object.keys(rows)){const v=states[name][k];rows[k].className='v-icon '+v;rows[k].innerHTML=icons[v];} }
+ function jsonFor(name){const s=states[name];return JSON.stringify({requestDetails:{requestPackageName:'gr.nikolasspyr.integritycheck',timestampMillis:'1740000000000'},appIntegrity:{appRecognitionVerdict:s.device==='pass'?'PLAY_RECOGNIZED':'UNEVALUATED'},deviceIntegrity:s.device==='pass'?{deviceRecognitionVerdict:s.strong==='pass'?['MEETS_DEVICE_INTEGRITY','MEETS_BASIC_INTEGRITY','MEETS_STRONG_INTEGRITY']:s.basic==='pass'?['MEETS_DEVICE_INTEGRITY','MEETS_BASIC_INTEGRITY']:['MEETS_DEVICE_INTEGRITY']}:{deviceRecognitionVerdict:[]},accountDetails:{appLicensingVerdict:'LICENSED'}},null,2);}
+ document.getElementById('pic-check').addEventListener('click',()=>{if(busy)return;busy=true;const b=document.getElementById('pic-check');b.classList.add('busy');b.textContent='CHECKING…';render('unknown');setTimeout(()=>{const next=order[(order.indexOf(state)+1)%order.length];render(next);b.classList.remove('busy');b.textContent='CHECK';busy=false;},650);});
+ const dlg=document.getElementById('pic-dialog'),json=document.getElementById('pic-json');function openDlg(){json.textContent=jsonFor(state);dlg.classList.add('open');dlg.setAttribute('aria-hidden','false');}function closeDlg(){dlg.classList.remove('open');dlg.setAttribute('aria-hidden','true');}
+ document.getElementById('pic-code').addEventListener('click',openDlg);document.getElementById('pic-more').addEventListener('click',openDlg);document.getElementById('pic-close').addEventListener('click',closeDlg);dlg.addEventListener('click',e=>{if(e.target===dlg)closeDlg();});document.addEventListener('keydown',e=>{if(e.key==='Escape')closeDlg();});document.getElementById('pic-copy').addEventListener('click',async e=>{let ok=false;try{await navigator.clipboard.writeText(json.textContent);ok=true;}catch(err){}const b=e.currentTarget;b.textContent=ok?'Copied':'Select text';setTimeout(()=>b.textContent='Copy',1200);});
+ const p=new URLSearchParams(location.search);render(states[p.get('state')]?p.get('state'):'unknown');
+})();
+</script>
+</body></html>

@@ -3,6 +3,14 @@
 All notable project milestones, newest first. Dates are in the project's local
 development timeline. This project does not yet publish numbered releases.
 
+## 2026-12-27 — Play Store photos retrieved; SPIC, Play Integrity API Checker and Advanced Root Checker rebuilt as HTML
+
+- **All unique photos fetched:** public listings expose 37 carousel slots but 22 unique screenshots — SPIC 4 (12 slots), Play Integrity API Checker 4, Advanced Root Checker 14 (21 slots). Original-resolution PNGs inspected; 540 px reference copies, icons and original URLs stored under [`docs/designs/playstore/references/`](docs/designs/playstore/references/).
+- **SPIC HTML:** [`spic.html`](docs/designs/playstore/spic.html) recreates all four photographed tabs (Play Integ., SafetyNet, Settings, About), working theme selection, and dark Raw JSON dialog with Copy/OK.
+- **Play Integrity API Checker HTML:** [`pichecker.html`](docs/designs/playstore/pichecker.html) recreates the single photographed dark screen in all four verdict states; CHECK cycles unknown → all pass → strong fails → device only.
+- **Advanced Root Checker HTML:** [`anu.html`](docs/designs/playstore/anu.html) recreates the five-tab mobile design — Root Check ready/live scanning/Not rooted result, Build Info + Manufacturer dialog, light searchable Why Root? FAQ, Settings Night Mode + Mountain Meadow/Bam Red accents. About is explicitly marked inferred because no About-tab photo was published.
+- **Gallery + QA:** [`index.html`](docs/designs/playstore/index.html) shows all 22 source photos and all 16 recreation previews. Cloud Chromium QA passed 14 checks. Published at **[skyzea1.github.io/poco-f4-nobl-root/playstore/](https://skyzea1.github.io/poco-f4-nobl-root/playstore/)**. HTML design study only; third-party apps are unaffiliated, no APK was decompiled/modified and no phone or RootMyPoco Android code changed.
+
 ## 2026-12-27 — Checker ideas applied inside existing M3 Bloom screens (supersedes standalone sketches)
 
 - **Scope correction:** the first checker gallery invented six standalone app concepts. That did not answer “how would this be implemented in my app”. The gallery at [`docs/designs/checkers/`](docs/designs/checkers/) was replaced with one integrated proposal reconstructed from the real alpha10 `M3BloomTheme.kt`, `M3BloomComponents.kt`, `M3BloomScreens.kt` and `M3BloomSecondaryScreens.kt` sources.

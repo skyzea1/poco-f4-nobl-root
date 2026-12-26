@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>SPIC - Play Integrity Checker · HTML recreation</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;min-height:100%}body{background:#09080d;color:#eee9f5;font-family:Roboto,"Segoe UI",Arial,sans-serif;display:flex;justify-content:center;padding:26px 12px 40px}
+button,input{font-family:inherit}
+.spic-app{--bg:#fcfaff;--surface:#fff;--text:#1c1b1f;--muted:#49454f;--primary:#6200ee;--primary-soft:#ede7f6;--border:#ddd5e8;--appbar:#5e00e8;--status:#290b70;--nav:#5e00e8;--nav-active:#7a3ff2;--nav-text:#fff;--nav-inactive:#d5c2ff;--result-gray:#777;--result-red:#b3261e;--divider:#d9d1e5;--input:#6200ee;width:430px;height:908px;border-radius:34px;overflow:hidden;position:relative;display:flex;flex-direction:column;background:var(--bg);color:var(--text);box-shadow:0 34px 80px rgba(0,0,0,.55),0 0 0 1px rgba(255,255,255,.08);user-select:none}
+.spic-app[data-theme="dark"]{--bg:#121212;--surface:#1d1b20;--text:#e7e0ec;--muted:#cac4d0;--primary:#cfbcff;--primary-soft:#372e50;--border:#49454f;--appbar:#1b1528;--status:#0c0912;--nav:#15121d;--nav-active:#2d2344;--nav-text:#e9ddff;--nav-inactive:#938f99;--result-gray:#aaa;--result-red:#ffb4ab;--divider:#49454f;--input:#cfbcff}
+.status{height:24px;flex:0 0 24px;background:var(--status);color:#fff;display:flex;align-items:center;justify-content:space-between;padding:0 18px;font-size:12px;font-weight:500}
+.status .icons{display:flex;align-items:center;gap:6px}.wifi{width:13px;height:10px;display:inline-block;background:currentColor;clip-path:polygon(50% 100%,0 30%,15% 18%,50% 48%,85% 18%,100% 30%)}.signal{width:12px;height:10px;display:inline-block;background:currentColor;clip-path:polygon(100% 100%,0 100%,0 72%,100% 0)}.battery{width:9px;height:14px;border-radius:2px;background:currentColor;border-radius:2px}
+.appbar{height:66px;flex:0 0 66px;background:var(--appbar);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+.appbar h1{margin:0;font-size:21px;line-height:25px;font-weight:600;letter-spacing:.1px}.appbar p{margin:0;font-size:13px;line-height:17px;font-weight:400;opacity:.96}
+.content{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;padding:13px 16px 16px;background:var(--bg);scrollbar-width:none}.content::-webkit-scrollbar{display:none}
+.page{display:none}.page.active{display:block}
+.spic-card{background:var(--surface);border:1px solid var(--border);border-radius:11px;padding:15px 15px 17px;box-shadow:0 1px 2px rgba(0,0,0,.045)}
+.page-title{margin:0 0 13px;color:var(--primary);font-size:22px;line-height:28px;font-weight:400;letter-spacing:0}
+.group-label{margin:0 0 7px;color:var(--primary);font-size:13.5px;line-height:18px;font-weight:500;display:flex;align-items:center;gap:7px}
+.help{display:inline-grid;place-items:center;width:17px;height:17px;border-radius:50%;background:var(--primary);color:var(--surface);font-size:12px;font-weight:800;line-height:1;font-family:Arial,sans-serif}
+.seg{display:flex;width:100%;border:1.3px solid var(--muted);border-radius:6px;overflow:hidden;margin-bottom:14px;background:var(--surface)}
+.seg button{flex:1;height:35px;border:0;border-right:1px solid var(--divider);background:transparent;color:var(--muted);font-size:15px;font-weight:500;letter-spacing:.1px;cursor:pointer}
+.seg button:last-child{border-right:0}.seg button.on{background:var(--primary-soft);color:var(--primary);border-color:var(--primary);font-weight:600;box-shadow:inset 0 0 0 .7px var(--primary)}
+.seg.three button.on{box-shadow:inset 0 0 0 .7px var(--primary)}
+.outlined-btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:49px;padding:8px 10px;border:1px solid var(--border);border-radius:11px;background:var(--surface);color:var(--primary);font-size:14.5px;line-height:19px;font-weight:600;cursor:pointer;text-align:center}
+.outlined-btn svg{width:19px;height:19px;flex:0 0 19px}.request-btn{margin:12px 0}.outlined-btn:active{filter:brightness(.96)}
+.result-title{margin:0 0 10px;color:var(--primary);font-size:22px;line-height:28px;font-weight:400}
+.result-section{margin:0 0 9px}.result-section:last-child{margin-bottom:0}
+.result-section h3{margin:0 0 1px;color:var(--primary);font-size:18px;line-height:23px;font-weight:500}
+.result-sub{margin:0 0 2px;color:var(--primary);font-size:13px;line-height:17px;font-weight:500}
+.verdict-row{display:flex;align-items:center;gap:2px;min-height:25px}.verdict-text{font-size:17px;line-height:22px;font-weight:400;letter-spacing:.1px}.verdict-text.bad{color:var(--result-red)}.verdict-text.gray{color:var(--result-gray)}.verdict-icon{width:18px;height:18px;display:inline-grid;place-items:center;flex:0 0 18px}.verdict-icon.red{border:2px solid var(--result-red);border-radius:50%;width:17px;height:17px;margin-right:1px}.verdict-icon.gray{border:2px solid var(--result-gray);border-radius:50%;width:18px;height:18px;color:var(--result-gray);font-size:14px;font-weight:700;line-height:1;margin-right:3px}
+.verdict-help{margin-left:auto;align-self:flex-start;margin-top:2px}
+.detail-label{margin:0 0 1px;color:var(--primary);font-size:13px;line-height:17px;font-weight:500}.detail-value{margin:0;color:var(--text);font-size:17px;line-height:22px;font-weight:400;overflow-wrap:anywhere}
+.raw-btn{display:inline-flex;align-items:center;gap:5px;margin:15px 0 2px;padding:4px 0;border:0;background:transparent;color:var(--primary);font-size:13px;line-height:18px;font-weight:600;cursor:pointer}.raw-btn .code{font:700 14px Consolas,monospace;letter-spacing:-.05em}
+.settings-page>h2{margin:15px 0 16px;color:var(--primary);font-size:21px;line-height:26px;font-weight:400}.info-fields{display:flex;flex-direction:column;gap:12px}.info-field span{display:block;color:var(--primary);font-size:13px;line-height:17px;font-weight:500;margin-bottom:1px}.info-field b{display:block;color:var(--text);font-size:17px;line-height:22px;font-weight:400}
+.settings-row{display:flex;align-items:center;gap:10px;margin-top:0}.settings-row>label,.settings-row>.rowlabel{flex:0 0 104px;color:var(--text);font-size:16px;line-height:21px}.settings-row .seg{margin:0;flex:1}.settings-row .seg button{height:35px;font-size:14px}
+.server-row{margin-top:11px}.server-input{flex:1;height:37px;border:1px solid var(--muted);border-radius:7px;background:var(--surface);color:var(--input);font-size:14px;padding:0 10px;min-width:0;outline:none}.server-input:focus{outline:1px solid var(--primary)}
+.about-lead{font-size:17px;line-height:22px;color:var(--text);margin:0}.about-section-title{margin:16px 0 9px;color:var(--primary);font-size:21px;line-height:26px;font-weight:400}.about-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px 14px}.about-btn{display:flex;align-items:center;justify-content:center;gap:8px;height:49px;padding:0 6px;border:1px solid var(--border);border-radius:11px;background:var(--surface);color:var(--primary);font-size:14px;font-weight:600;text-decoration:none;white-space:nowrap}.about-btn svg{width:17px;height:17px;flex:0 0 17px}
+.bottomnav{height:88px;flex:0 0 88px;background:var(--nav);display:grid;grid-template-columns:repeat(4,1fr);padding:5px 4px 0;position:relative}
+.navitem{border:0;background:transparent;color:var(--nav-inactive);display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:3px;padding:3px 0 0;font-size:12.5px;line-height:16px;font-weight:500;cursor:pointer}
+.navitem .navicon{height:31px;min-width:48px;padding:0 12px;border-radius:16px;display:grid;place-items:center;transition:background .15s}.navitem svg{width:22px;height:22px;fill:currentColor}.navitem.active{color:var(--nav-text);font-weight:600}.navitem.active .navicon{background:var(--nav-active)}
+.gesture{position:absolute;bottom:5px;left:50%;transform:translateX(-50%);width:120px;height:4px;border-radius:4px;background:#fff;opacity:.95;z-index:4}
+.modal-scrim{position:absolute;inset:0;background:rgba(0,0,0,.54);z-index:20;display:none;align-items:center;justify-content:center;padding:0 24px}.modal-scrim.open{display:flex}
+.raw-dialog{width:354px;max-height:555px;background:#1f1f1f;color:#f4eff4;border-radius:25px;padding:22px 24px 19px;display:flex;flex-direction:column;box-shadow:0 18px 50px rgba(0,0,0,.45)}
+.dialog-title{display:flex;align-items:center;gap:9px;color:#f3edf7;font-size:19px;line-height:25px;font-weight:500;margin-bottom:13px}.dialog-title .code{font:700 17px Consolas,monospace;color:#fff;letter-spacing:-.08em}
+.dialog-json{margin:0;flex:1;min-height:0;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;font:400 14.2px/1.53 Consolas,"Roboto Mono",monospace;color:#f1ebf5;padding-right:1px;user-select:text;scrollbar-width:none}.dialog-json::-webkit-scrollbar{display:none}
+.dialog-actions{display:flex;justify-content:flex-end;gap:29px;margin-top:17px}.dialog-actions button{border:0;background:transparent;color:#cfbcff;font-size:15px;font-size:15px;font-weight:600;padding:5px 0;cursor:pointer}
+body[data-embed="1"]{padding:0;background:#09080d}
+</style></head>
+<body>
+<div class="spic-app" id="spic-app" data-theme="light">
+  <div class="status"><span>4:37</span><span class="icons"><span class="wifi"></span><span class="signal"></span><span class="battery"></span></span></div>
+  <header class="appbar"><h1>SPIC</h1><p>Simple Play Integrity Checker</p></header>
+  <main class="content" id="spic-content">
+    <section class="page active" data-page="play">
+      <div class="spic-card">
+        <h2 class="page-title">Request Settings</h2>
+        <p class="group-label">Nonce Creation <span class="help" title="Determines if the nonce is created on the device locally or on the secure remote server. Locally generated nonces are only for testing purposes.">?</span></p>
+        <div class="seg" role="group" aria-label="Nonce Creation"><button type="button" class="on">local</button><button type="button">server</button></div>
+        <p class="group-label">Check Verdict <span class="help" title="Determines if the integrity verdict should be checked locally on the device or on a secure remote server. Checking locally is only for testing.">?</span></p>
+        <div class="seg three" role="group" aria-label="Check Verdict"><button type="button">local</button><button type="button">server</button><button type="button" class="on">google</button></div>
+      </div>
+      <button class="outlined-btn request-btn" type="button" id="pi-request"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 3 5 6v5.2c0 4.1 2.8 7.1 7 9.3 4.2-2.2 7-5.2 7-9.3V6l-7-3Z"/><path d="m8.6 12 2.2 2.2 4.3-4.4" stroke-linecap="round"/></svg><span>Make Play Integrity Request</span></button>
+      <div class="spic-card result-card">
+        <h2 class="result-title">Play Integrity Result:</h2>
+        <div class="result-section"><h3>Device Integrity</h3><p class="result-sub">Device recognition verdict</p><div class="verdict-row"><span class="verdict-icon red"></span><span class="verdict-icon red"></span><span class="verdict-icon red"></span><span class="verdict-text bad">NO_INTEGRITY</span><span class="help verdict-help" title="The device has signs of an attack or system compromise, or it is not a physical device.">?</span></div></div>
+        <div class="result-section"><h3>App Integrity</h3><p class="result-sub">App recognition verdict</p><div class="verdict-row"><span class="verdict-icon gray">×</span><span class="verdict-text gray">UNEVALUATED</span></div></div>
+        <div class="result-section"><h3>Account Details</h3><p class="result-sub">App licensing verdict</p><div class="verdict-row"><span class="verdict-icon gray">×</span><span class="verdict-text gray">UNEVALUATED</span></div></div>
+        <div class="result-section"><h3>Request Details</h3><p class="detail-label">Nonce</p><p class="detail-value">8PfSJy3TbwCXLpNbe3p8IVluJ9601RENGgmu7c0WNX7FLrXobW</p><p class="detail-label" style="margin-top:8px">Request Package Name</p><p class="detail-value">com.henrikherzig.playintegritychecker</p><p class="detail-label" style="margin-top:8px">Timestamp</p><p class="detail-value">1669563276888</p><button class="raw-btn" type="button" data-raw="play"><span class="code">&lt;/&gt;</span><span>Raw JSON</span></button></div>
+      </div>
+    </section>
+
+    <section class="page" data-page="safetynet">
+      <div class="spic-card">
+        <h2 class="page-title">Request Settings</h2>
+        <p class="group-label">Nonce Creation <span class="help">?</span></p>
+        <div class="seg"><button type="button" class="on">local</button><button type="button">server</button></div>
+        <p class="group-label">Check Verdict <span class="help">?</span></p>
+        <div class="seg three"><button type="button" class="on">local</button><button type="button">server</button><button type="button">google</button></div>
+      </div>
+      <button class="outlined-btn request-btn" type="button" id="sn-request"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 3 5 6v5.2c0 4.1 2.8 7.1 7 9.3 4.2-2.2 7-5.2 7-9.3V6l-7-3Z"/><path d="m8.6 12 2.2 2.2 4.3-4.4" stroke-linecap="round"/></svg><span>Make SafetyNet Attestation Request</span></button>
+      <div class="spic-card result-card">
+        <h2 class="result-title">SafetyNet Attestation Result:</h2>
+        <div class="result-section"><h3>Basic Integrity</h3><p class="result-sub">Evaluation Type</p><div class="verdict-row"><span class="verdict-icon gray">×</span><span class="verdict-text gray">failed</span></div></div>
+        <div class="result-section"><h3>CTS Profile Match</h3><p class="result-sub">Basic</p><div class="verdict-row"><span class="verdict-icon gray">×</span><span class="verdict-text gray">failed</span></div></div>
+        <div class="result-section"><h3>Request Details</h3><p class="detail-label">Nonce</p><p class="detail-value">MWQ0Y2U0YzAtYzM2NC00Yjg1LTlhOTUtN2JkNzEzYWJjNjYw</p><p class="detail-label" style="margin-top:8px">APK Package Name</p><p class="detail-value">com.henrikherzig.playintegritychecker</p><button class="raw-btn" type="button" data-raw="safetynet"><span class="code">&lt;/&gt;</span><span>Raw JSON</span></button></div>
+      </div>
+    </section>
+
+    <section class="page settings-page" data-page="settings">
+      <div class="spic-card"><h2 class="page-title" style="margin-bottom:11px">Device Info</h2><div class="info-fields"><div class="info-field"><span>Model</span><b>sdk_gphone64_x86_64 (emu64xa)</b></div><div class="info-field"><span>Android Version</span><b>13 (API 33)</b></div><div class="info-field"><span>Security Patch</span><b>2022-07-05</b></div><div class="info-field"><span>Play Services Version</span><b>22.44.17 (190800-488410709)</b></div></div></div>
+      <h2>Settings</h2>
+      <div class="settings-row"><span class="rowlabel">Theme</span><div class="seg three" role="group" aria-label="Theme"><button type="button" data-spic-theme="system" class="on">system</button><button type="button" data-spic-theme="light">light</button><button type="button" data-spic-theme="dark">dark</button></div></div>
+      <div class="settings-row server-row"><label for="server-url">Server URL</label><input class="server-input" id="server-url" type="text" value="http://192.168.178.133:8080" spellcheck="false"></div>
+    </section>
+
+    <section class="page" data-page="about">
+      <h2 class="page-title">About this App</h2>
+      <div class="spic-card"><p class="about-lead">This app is an open source implementation of the Google Play Integrity API as well as the Safety Net Attestation API (API info see below). The unique nonce creation as well as the checks of the verdict returned by both APIs can be performed locally on the device or on a remote server using the server implementation.</p></div>
+      <h3 class="about-section-title">API Info</h3><div class="about-grid"><a class="about-btn" href="https://developer.android.com/google/play/integrity" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 4h6v6M20 4l-9 9"/><path d="M18 13v6H5V6h6"/></svg>Play Integrity</a><a class="about-btn" href="https://developer.android.com/training/safetynet/attestation" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 4h6v6M20 4l-9 9"/><path d="M18 13v6H5V6h6"/></svg>SafetyNet</a></div>
+      <h3 class="about-section-title">Source code</h3><div class="about-grid"><a class="about-btn" href="https://github.com/herzhenr/spic-android" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m8 7-5 5 5 5M16 7l5 5-5 5M13.5 5l-3 14"/></svg>Android App</a><a class="about-btn" href="https://github.com/herzhenr/spic-server" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m8 7-5 5 5 5M16 7l5 5-5 5M13.5 5l-3 14"/></svg>Check Server</a></div>
+      <h3 class="about-section-title">License and privacy policy</h3><div class="about-grid"><a class="about-btn" href="#license"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h8M4 12h6M4 17h4M16 6l4 12M20 6l-4 12M14 15h8"/></svg>License</a><a class="about-btn" href="#privacy"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h8M4 12h6M4 17h4M16 6l4 12M20 6l-4 12M14 15h8"/></svg>Privacy</a></div>
+    </section>
+  </main>
+  <nav class="bottomnav" aria-label="SPIC bottom navigation">
+    <button class="navitem active" type="button" data-tab="play"><span class="navicon"><svg viewBox="0 0 24 24"><path d="M12 2 4 5v6.2c0 5 3.4 9 8 11 4.6-2 8-6 8-11V5l-8-3Zm-1.1 13.7-3.2-3.2 1.4-1.4 1.8 1.8 4-4 1.4 1.4-5.4 5.4Z"/></svg></span><span>Play Integ.</span></button>
+    <button class="navitem" type="button" data-tab="safetynet"><span class="navicon"><svg viewBox="0 0 24 24"><path d="M12 2 4 5v6.2c0 5 3.4 9 8 11 4.6-2 8-6 8-11V5l-8-3Zm-1.1 13.7-3.2-3.2 1.4-1.4 1.8 1.8 4-4 1.4 1.4-5.4 5.4Z"/></svg></span><span>SafetyNet</span></button>
+    <button class="navitem" type="button" data-tab="settings"><span class="navicon"><svg viewBox="0 0 24 24"><path d="M19.4 13a7.8 7.8 0 0 0 0-2l2.1-1.6-2-3.4-2.5 1a7.7 7.7 0 0 0-1.7-1L14.9 3h-4l-.4 2.9c-.6.3-1.2.6-1.7 1l-2.5-1-2 3.4L6.4 11a7.8 7.8 0 0 0 0 2l-2.1 1.6 2 3.4 2.5-1c.5.4 1.1.8 1.7 1l.4 2.9h4l.4-2.9c.6-.3 1.2-.6 1.7-1l2.5 1 2-3.4-2.1-1.6ZM12.9 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7Z"/></svg></span><span>Settings</span></button>
+    <button class="navitem" type="button" data-tab="about"><span class="navicon"><svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm1 15h-2v-6h2v6Zm0-8h-2V7h2v2Z"/></svg></span><span>About</span></button>
+  </nav>
+  <div class="gesture"></div>
+  <div class="modal-scrim" id="raw-modal" aria-hidden="true"><div class="raw-dialog" role="dialog" aria-modal="true" aria-label="Raw JSON result"><div class="dialog-title"><span class="code">&lt; &gt;</span><span>Raw JSON result</span></div><pre class="dialog-json" id="dialog-json"></pre><div class="dialog-actions"><button type="button" id="dialog-copy">Copy</button><button type="button" id="dialog-ok">OK</button></div></div></div>
+</div>
+<script>
+(function(){
+ const app=document.getElementById('spic-app'), pages=[...document.querySelectorAll('.page')], tabs=[...document.querySelectorAll('.navitem')];
+ const raw={
+ play:`{
+  "requestDetails": {
+    "requestPackageName": "com.henrikherzig.playintegritychecker",
+    "requestHash": "8PfSJy3TbwCXLpNbe3p8IVluJ9601RENGgmu7c0WNX7FLrXobW",
+    "timestampMillis": "1669563276888"
+  },
+  "appIntegrity": {
+    "appRecognitionVerdict": "UNEVALUATED"
+  },
+  "deviceIntegrity": {
+    "deviceRecognitionVerdict": ["NO_INTEGRITY"]
+  },
+  "accountDetails": {
+    "appLicensingVerdict": "UNEVALUATED"
+  }
+}`,
+ safetynet:`{
+  "apkCertificateDigestSha256": ["a+yXX21Qt/feRZck16bm1awqvzBPGOV9OUZ4HMDOUog="],
+  "apkDigestSha256": "e0kf3JmmkdKdMQ/hru+3owmx0p75NziQsvjkMesGC3k=",
+  "apkPackageName": "com.henrikherzig.playintegritychecker",
+  "basicIntegrity": false,
+  "ctsProfileMatch": false,
+  "evaluationType": "BASIC",
+  "nonce": "MWQ0Y2U0YzAtYzM2NC00Yjg1LTlhOTUtN2JkNzEzYWJjNjYw",
+  "timestampMs": 1669563276888
+}`};
+ let lastRaw='play';
+ function setTab(name){tabs.forEach(b=>b.classList.toggle('active',b.dataset.tab===name));pages.forEach(p=>p.classList.toggle('active',p.dataset.page===name));document.getElementById('spic-content').scrollTop=0;lastRaw=name==='safetynet'?'safetynet':'play';}
+ tabs.forEach(b=>b.addEventListener('click',()=>setTab(b.dataset.tab)));
+ const scrim=document.getElementById('raw-modal'), json=document.getElementById('dialog-json');
+ function openRaw(kind){lastRaw=kind;json.textContent=raw[kind];scrim.classList.add('open');scrim.setAttribute('aria-hidden','false');}
+ function closeRaw(){scrim.classList.remove('open');scrim.setAttribute('aria-hidden','true');}
+ document.querySelectorAll('[data-raw]').forEach(b=>b.addEventListener('click',()=>openRaw(b.dataset.raw)));
+ document.getElementById('dialog-ok').addEventListener('click',closeRaw);scrim.addEventListener('click',e=>{if(e.target===scrim)closeRaw();});document.addEventListener('keydown',e=>{if(e.key==='Escape')closeRaw();});
+ document.getElementById('dialog-copy').addEventListener('click',async e=>{const btn=e.currentTarget;let ok=false;try{await navigator.clipboard.writeText(json.textContent);ok=true;}catch(err){}if(!ok){try{const t=document.createElement('textarea');t.value=json.textContent;document.body.appendChild(t);t.select();ok=document.execCommand('copy');t.remove();}catch(err){}}const old=btn.textContent;btn.textContent=ok?'Copied':'Copy failed';setTimeout(()=>btn.textContent=old,1300);});
+ document.querySelectorAll('.seg').forEach(seg=>{[...seg.querySelectorAll('button')].forEach(b=>b.addEventListener('click',()=>{if(seg.querySelector('[data-spic-theme]'))return;[...seg.querySelectorAll('button')].forEach(x=>x.classList.toggle('on',x===b));}));});
+ function setTheme(mode){let resolved=mode==='system'?(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'):mode;app.dataset.theme=resolved;app.dataset.themeChoice=mode;document.querySelectorAll('[data-spic-theme]').forEach(b=>b.classList.toggle('on',b.dataset.spicTheme===mode));}
+ document.querySelectorAll('[data-spic-theme]').forEach(b=>b.addEventListener('click',()=>setTheme(b.dataset.spicTheme)));
+ matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{if(app.dataset.themeChoice==='system')setTheme('system');});
+ const p=new URLSearchParams(location.search);setTheme(p.get('theme')||'system');setTab(p.get('tab')||'play');if(p.get('dialog')==='1')openRaw(p.get('tab')==='safetynet'?'safetynet':'play');
+ ['pi-request','sn-request'].forEach(id=>{const b=document.getElementById(id);if(b)b.addEventListener('click',()=>{const span=b.querySelector('span:last-child');const old=span.textContent;span.textContent='Requesting…';setTimeout(()=>span.textContent=old,650);});});
+})();
+</script>
+</body></html>

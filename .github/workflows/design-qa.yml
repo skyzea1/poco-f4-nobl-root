@@ -10,6 +10,7 @@ on:
       - 'docs/designs/html/qa/**'
       - 'docs/designs/logo/**'
       - 'docs/designs/checkers/**'
+      - 'docs/designs/playstore/**'
       - '.github/workflows/design-qa.yml'
   workflow_dispatch:
 
@@ -46,6 +47,8 @@ jobs:
         run: node docs/designs/html/qa/verify.mjs
       - name: Render six checker mockups and verify accordions, tabs, replay and raw-record states
         run: node docs/designs/checkers/qa/verify.mjs
+      - name: Verify Play Store photo recreations for SPIC, Play Integrity API Checker and Advanced Root Checker
+        run: node docs/designs/playstore/qa/verify.mjs
       - name: Upload remote screenshots and QA report
         if: always()
         uses: actions/upload-artifact@v4
@@ -83,6 +86,10 @@ jobs:
           mkdir -p _site/checkers/previews
           cp docs/designs/checkers/index.html docs/designs/checkers/style.css docs/designs/checkers/app.js _site/checkers/
           cp design-qa/checkers/0?-*.png _site/checkers/previews/
+          mkdir -p _site/playstore/previews
+          cp docs/designs/playstore/index.html docs/designs/playstore/spic.html docs/designs/playstore/pichecker.html docs/designs/playstore/anu.html _site/playstore/
+          cp -r docs/designs/playstore/references _site/playstore/
+          cp design-qa/playstore/*.png _site/playstore/previews/
       - name: Upload GitHub Pages site
         if: success()
         uses: actions/upload-pages-artifact@v3

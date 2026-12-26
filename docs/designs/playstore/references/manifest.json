@@ -1,0 +1,122 @@
+{
+  "retrieved": "2026-12-27",
+  "source": "Google Play Store public listings (hl=en_US&gl=US)",
+  "notes": "All unique screenshots at original resolution; web copies resized to width 540 for reference gallery. SPIC listing exposes 12 carousel slots but only 4 unique images. Play Integrity API Checker exposes 4 unique. Advanced Root Checker exposes 21 slots but only 14 unique.",
+  "apps": {
+    "spic": {
+      "name": "SPIC - Play Integrity Checker",
+      "package": "com.henrikherzig.playintegritychecker",
+      "developer": "Henrik Herzig",
+      "slots": 12,
+      "unique": 4,
+      "photos": [
+        {
+          "file": "spic-01.png",
+          "original_url": "https://play-lh.googleusercontent.com/hdR9cXkz1ZvduxzFjalhasOcdSdV2FtRX-IX1BMLG7yavTTADGb302ljL81X2Uw2DZprP57x2IcopGxldz3tV68=s0"
+        },
+        {
+          "file": "spic-02.png",
+          "original_url": "https://play-lh.googleusercontent.com/hTTd16f2VE9dzRyJsP1-egMwm3EXotmxBmzERios-POM6cwjleBHASl-gDMwE6tt1EiHvwDSvrJaprqGHX4A=s0"
+        },
+        {
+          "file": "spic-03.png",
+          "original_url": "https://play-lh.googleusercontent.com/MphvkbmMCJO4NCVgf9KDAnBZb41tDBmtDIaoZl08XkzyJ0KgHqBbODp6QH6x7FgSOILXKDXsiATLgUtmk8Xz=s0"
+        },
+        {
+          "file": "spic-04.png",
+          "original_url": "https://play-lh.googleusercontent.com/qQOOEHTYrC3jzj-mNV9_Pm3AoByOu8N3ZA0Ze0F9GCq-Iza6tCdBWP9_Owoq8dkd4ZsptNIMrkwMTh937inAZQ=s0"
+        }
+      ]
+    },
+    "pichecker": {
+      "name": "Play Integrity API Checker",
+      "package": "gr.nikolasspyr.integritycheck",
+      "developer": "Nikolas Spiridakis",
+      "slots": 4,
+      "unique": 4,
+      "photos": [
+        {
+          "file": "pichecker-01.png",
+          "original_url": "https://play-lh.googleusercontent.com/w6rhp4F0Y0pwXy06OyaJEpIYJDeNZsGZaYxDOL3JnfbR2pDiSSksIpL3XCnlcOZz1GWOF2UrWLBwiNGaozOK=s0"
+        },
+        {
+          "file": "pichecker-02.png",
+          "original_url": "https://play-lh.googleusercontent.com/xa_HHxsCAHfiDNK4DWH4jqeVg32vBkYyDop4raZ4hLkTNmRbhR35qzd4htjO3F5_sL0ieZNfWzoTUgXtJdIivzo=s0"
+        },
+        {
+          "file": "pichecker-03.png",
+          "original_url": "https://play-lh.googleusercontent.com/g7AwYZyR0TtHFydMpbHuhrb6rHp7fA6C_VfY6u77Pvo2d3nNuS_9AtQM1BxgZpE75oblwCChz09T_MeATWT1qRo=s0"
+        },
+        {
+          "file": "pichecker-04.png",
+          "original_url": "https://play-lh.googleusercontent.com/k5PauO38YG0kYWPkIza7SmY-FWBfG5zsCnug5uyaXbH2TxDl91DvM4bqy2_YQYElOdLV00s0KgkcFP7gekVbgGI=s0"
+        }
+      ]
+    },
+    "anu": {
+      "name": "Advanced Root Checker: Magisk",
+      "package": "com.anu.developers3k.rootchecker",
+      "developer": "3k Developers",
+      "slots": 21,
+      "unique": 14,
+      "photos": [
+        {
+          "file": "anu-01.png",
+          "original_url": "https://play-lh.googleusercontent.com/_6RKBGvv9sWm0TU_2_8OhZSQO-VxveZGd5JhM_4bvyqPiSFBQCxYUEKMTIbIet1sq2XU206gEUsjM2Pg75-GFA=s0"
+        },
+        {
+          "file": "anu-02.png",
+          "original_url": "https://play-lh.googleusercontent.com/AfdSGYKIdRFSWDHU9vA1ebGAjuc6e9V3YfD2efv1JPdvLEM7Iy2vuRVz69endOXS4W2GSyLglkcr-skt99HLnQ=s0"
+        },
+        {
+          "file": "anu-03.png",
+          "original_url": "https://play-lh.googleusercontent.com/xJ7-9q0o3HEEAaqnIBcTZ1XOgfehY_4MkyJJZfOMg-bYawFJUmmQxQFCPvKFV4ggFgA7rImLhYsM0wwKvVnrxV4=s0"
+        },
+        {
+          "file": "anu-04.png",
+          "original_url": "https://play-lh.googleusercontent.com/Of_4HYIFHzIMdyIM1NvRI4Q-oylMZUzDPbQ8QO2C4RW3CqYwqpdHbxWZg9JjprDEzRzwhh74aI_qJ73oOPK3=s0"
+        },
+        {
+          "file": "anu-05.png",
+          "original_url": "https://play-lh.googleusercontent.com/Tqzp1u3fno5xhMH4WhfoQZO9Cqajf8AxPJf_8hY1p1RexF4y9hSp1G-qXFwvtWYisiQJnzRrlWahxlkuMmWx=s0"
+        },
+        {
+          "file": "anu-06.png",
+          "original_url": "https://play-lh.googleusercontent.com/ylSkr4gokfVKL5wPdyKtHl-imiF-awD26mYhI_jwSpvYi8dEQxlcby3jJKmaAyRvsdqal4ojatAJGmJMFr6OxTM=s0"
+        },
+        {
+          "file": "anu-07.png",
+          "original_url": "https://play-lh.googleusercontent.com/HkK_jw4RfzMP1OJZnp_ARe93WOWpkLbAMnUvICKEsF_DhWmNDTPlRM018hvQxFCiTmwnjcmkpGjPlw2-xWWC=s0"
+        },
+        {
+          "file": "anu-08.png",
+          "original_url": "https://play-lh.googleusercontent.com/s8TT4DkSPETREQI1MAjgcfngHFW0ytEcVvvz7gQ4cUAASTExOsO2SNnSfI7nDGHlreJ3xS7c_x7XP3XhhAyn=s0"
+        },
+        {
+          "file": "anu-09.png",
+          "original_url": "https://play-lh.googleusercontent.com/oUwkEb17rz3wxOMJOpD_5XopEVwA1KN6QwMOF88HzVAu9Dky4_6xkfhGp5soHRjE01JZLAcIJa9EYlb1HwloFQ=s0"
+        },
+        {
+          "file": "anu-10.png",
+          "original_url": "https://play-lh.googleusercontent.com/I_eezezZ6hdBGoV8boB3NVJzvDW_AsXoBpMoyigD_w7ssqfC7xkqW0F-uXfaogk5OcwbF_Rl0-sXlzLsnJN7XA=s0"
+        },
+        {
+          "file": "anu-11.png",
+          "original_url": "https://play-lh.googleusercontent.com/kL_AC8AUqPro1WjnHnE3iRbrMZVIYc8JEeMhi4lUhfazQpPfkKsLomGA81GmE3GnXnEYeTfgPjKYMjWDQye_mw=s0"
+        },
+        {
+          "file": "anu-12.png",
+          "original_url": "https://play-lh.googleusercontent.com/AB4PqfWHB2EKo04B2du4sPOWTJD9AYyoe-OlnJ8_rtRZEDWUKR-GM7uqk6LJzRDq4K2hlokrp_M0LKtG3N0eVMU=s0"
+        },
+        {
+          "file": "anu-13.png",
+          "original_url": "https://play-lh.googleusercontent.com/PeQAxJA4hRapgAK_jfWNREbI6n6QP5Nv9ndp6RCZCtDzGp7GvsN_9edkIdVjoneeFUxFl7wvsEAAtSnDKXOHioo=s0"
+        },
+        {
+          "file": "anu-14.png",
+          "original_url": "https://play-lh.googleusercontent.com/OWIsFVHXYvR9w_OfqRrAoQrmcqgvMclt7CkmPnvOV-kKYuv6vup6-yRw8PbKA7FYKSC9easFTKSMkro4_KP-fA=s0"
+        }
+      ]
+    }
+  }
+}
