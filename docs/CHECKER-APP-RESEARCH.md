@@ -1,9 +1,12 @@
 # Root checkers and Play Integrity checkers — design and implementation review
 
-Reviewed **27 December 2026** from fresh shallow clones in the cloud Codespace. This is a design and source review: none of the five third-party apps was installed, executed on the POCO F4, or copied into RootMyPoco. The six accompanying mockups are original HTML/CSS/JS studies using illustrative sample data.
+Reviewed **27 December 2026** from fresh shallow clones in the cloud Codespace. This is a design and source review: none of the five third-party apps was installed, executed on the POCO F4, or copied into RootMyPoco. The accompanying mockups apply the strongest ideas **inside the existing RootMyPoco alpha10 M3 Bloom controller**—not as new standalone apps. Every bottom tab plus both secondary screens is shown at full scroll length.
 
-**Open the interactive gallery:** [six RootMyPoco checker studies](https://skyzea1.github.io/poco-f4-nobl-root/checkers/)  
+**Open the applied gallery:** [Inside RootMyPoco — checker ideas applied](https://skyzea1.github.io/poco-f4-nobl-root/checkers/)
+
 **Source:** [`docs/designs/checkers/`](designs/checkers/) · [`index.html`](designs/checkers/index.html) · [`style.css`](designs/checkers/style.css) · [`app.js`](designs/checkers/app.js) · [`verify.mjs`](designs/checkers/qa/verify.mjs)
+
+> **Scope correction (27 Dec 2026):** an earlier revision of the gallery invented six standalone app concepts. That was the wrong framing for “implement in this app”. The gallery and this document now show one integrated proposal on the real M3 Bloom shell, with all existing tabs. The earlier standalone sketches are superseded and are not part of the deliverable.
 
 ## 1. Repositories reviewed
 
@@ -115,9 +118,9 @@ Add a small presentation/domain layer, e.g. `EvidenceModels.kt`, used by `Offlin
 
 Each `EvidenceRecord` should carry id, title, category, outcome, importance/confidence, one-line summary, how observed, what it means, explicit scope/limitation, timestamp, and optional raw text/JSON. Keep reliability telemetry (`ReliabilityStats`, pending journal) separate from device-security evidence.
 
-### B. Upgrade the Checks screen to evidence-first rows
+### B. Apply evidence-first rows to the existing Checks screen
 
-The lowest-risk first implementation is the **Safety Scorecard** pattern inside the existing M3 Bloom shell: a compact summary (counts of verified/clear/flagged/unvaluated, not a risk score), then expandable rows. Opening a row reveals structured evidence and the explanation. Start with the seven existing read-only checks; map current results to the new states and rename overclaiming labels. The summary can say “No persistent root artifacts observed” plus explicit “Play Integrity not checked” rather than “device clean.”
+The lowest-risk first implementation is illustrated in the applied **Checks** screen: keep the existing M3 Bloom mint summary and seven tonal cards, then make each row an evidence accordion with Observed / How / Scope / Raw. The summary is a compact count (for example 6 clear · 0 flagged · 1 informational), not a risk score. Opening a row reveals the structured evidence and the explanation. Start with the seven existing read-only checks; map current results to the new states and rename overclaiming labels. The summary can say “No persistent root artifacts observed” plus explicit “Play Integrity not checked” rather than “device clean.”
 
 Next, expand read-only coverage with original Kotlin code in `OfflineChecks.kt`: `su`/Magisk/BusyBox path checks; mount parsing that treats read-only overlays as expected; SELinux mode; verified-boot/lock/dm-verity properties; key attestation; and native-session markers. Package-manager checks for known root managers should be optional and minimal: Android 11+ package visibility requires explicit `<queries>` or broad permissions, which conflicts with a small privacy-first tool. If added, state that the list is incomplete and do not request broad package access casually. Avoid native/JNI anti-tamper or debugger detection in the first pass; it adds ABI and reliability cost without answering RootMyPoco’s central question.
 
@@ -129,7 +132,7 @@ Next, expand read-only coverage with original Kotlin code in `OfflineChecks.kt`:
 
 Use coroutines on `Dispatchers.IO` per independent check, emitting `Running → result` as each completes. The UI may stagger row reveals only as fast as real completions arrive; never use a timer to fabricate success. Animate the Bloom emblem while work is active and settle it upright on completion. Honour reduced motion and low-power states. Provide cancellation/timeout semantics. The existing root-session watchdog and history rules remain unchanged.
 
-### E. Add a dedicated Integrity screen using the Integrity Passport pattern
+### E. Evolve the existing Integrity screen with local receipts and honest server rows
 
 Keep two tabs or sections with clear provenance:
 
@@ -140,46 +143,63 @@ If Play is implemented later, it is a separate architecture project: a Play-dist
 
 ### F. Turn History into a scoped run dossier
 
-Use the **Field Notes** idea for run details: boot ID/time, preflight, reliability gate, native child proof, allowlisted root actions and shutdown. Clearly mark RootMyPoco’s root events as expected. Keep failed/interrupted attempts visible with their explanation. When the boot ID changes, mark old device-state evidence `STALE`. Copy/export should include a disclaimer and be easy to redact.
+Use the applied Live annotations and History proof chips for run details: boot ID/time, preflight, reliability gate, native child proof, allowlisted root actions and shutdown. Clearly mark RootMyPoco’s root events as expected. Keep failed/interrupted attempts visible with their explanation. When the boot ID changes, mark old device-state evidence `STALE`. Copy/export should include a disclaimer and be easy to redact.
 
 ### G. Test the behaviour that builds trust
 
 Add JVM tests for outcome mapping, especially `RESTRICTED ≠ CLEAR`, `NOT_CONFIGURED ≠ CLEAR`, stale history, and expected-own-root markers. Parser tests already cover weak-sample fail-closed output; surface that as a clear failed run. UI tests should verify text labels accompany colour/icons, accordions expose state, reduced motion still reveals results, and no Play row can become green without a verified response object.
 
-## 6. The six original mockups
+## 6. Applied inside the existing M3 Bloom app
 
-All six are live, interactive HTML at [the hosted gallery](https://skyzea1.github.io/poco-f4-nobl-root/checkers/). They share a 430 × 880 phone canvas for fair layout comparison but differ in information architecture, not just colour.
+The applied gallery at [skyzea1.github.io/poco-f4-nobl-root/checkers/](https://skyzea1.github.io/poco-f4-nobl-root/checkers/) is reconstructed from the actual alpha10 Compose sources, not a new brand or layout family:
 
-| # | Study | Layout / hierarchy | Ideas adopted | Best fit in RootMyPoco |
-|---|---|---|---|---|
-| 01 | [Safety Scorecard](https://skyzea1.github.io/poco-f4-nobl-root/checkers/#safety-scorecard) · [PNG](https://skyzea1.github.io/poco-f4-nobl-root/checkers/previews/01-safety-scorecard.png) | Dark teal instrument → ring summary → tabs → single-open evidence accordion → legend | Advanced Root Checker’s evidence-first rows, severity/explanation; calm calibrated summary | Evolution of the existing Checks tab with least disruption |
-| 02 | [Split Proof](https://skyzea1.github.io/poco-f4-nobl-root/checkers/#split-proof) · [PNG](https://skyzea1.github.io/poco-f4-nobl-root/checkers/previews/02-split-proof.png) | Near-black centred stage → original morphing Bloom emblem → two large split actions → live terminal → two guide tiles → floating dock | FOSS Root Checker’s expressive stateful emblem and separate artifact scan vs live proof; original artwork/motion | Primary root-check flow / future Home start screen |
-| 03 | [Bloom Scan](https://skyzea1.github.io/poco-f4-nobl-root/checkers/#bloom-scan) · [PNG](https://skyzea1.github.io/poco-f4-nobl-root/checkers/previews/03-bloom-scan.png) | Coral header → blooming completion gauge → resolved checklist → rubber-stamp verdict → replay FAB | RootBeer’s results arriving in sequence, softened into a warm, non-alarming completion state; explicit asterisk disclaimer | Optional expressive theme, onboarding or demo mode; most playful direction |
-| 04 | [Evidence Board](https://skyzea1.github.io/poco-f4-nobl-root/checkers/#evidence-board) · [PNG](https://skyzea1.github.io/poco-f4-nobl-root/checkers/previews/04-evidence-board.png) | Graphite acid-lime rail → four stat counters → grouped observation/reading/state matrix → docked inspector | Advanced evidence + SPIC/1nikolas tri-state scope; dense master-detail for expert users | Expert/forensic mode or tablet layout |
-| 05 | [Integrity Passport](https://skyzea1.github.io/poco-f4-nobl-root/checkers/#integrity-passport) · [PNG](https://skyzea1.github.io/poco-f4-nobl-root/checkers/previews/05-integrity-passport.png) | Aubergine atmosphere → serif headline → This device / Google Play tabs → cream paper record with layered verdict rows → raw JSON sheet | SPIC grouped result/raw modal + 1nikolas plain verdict rows; honest `NOT CHECKED` for Play | The Integrity screen, especially separating local hardware facts from future Play verdicts |
-| 06 | [Field Notes](https://skyzea1.github.io/poco-f4-nobl-root/checkers/#field-notes) · [PNG](https://skyzea1.github.io/poco-f4-nobl-root/checkers/previews/06-field-notes.png) | Ruled parchment notebook → oxblood spine → specimen stamp → timestamped editorial timeline → attached dark trace slip | RootBeer progressive reveal + Advanced forensic explanations; editorial narrative for a run | Run detail / History dossier, with Replay run showing ordered provenance |
+- **Shell preserved:** Bloom gradient check mark, RootMyPoco brand row, eyebrow pill, extra-bold display title, subtitle, rounded tonal cards, pill vocabulary, primary buttons and the exact five-tab dock order **Home · Live · Checks · History · Settings**.
+- **Tokens preserved:** `M3BloomTheme.kt` dark and light palettes are reproduced as CSS variables. The gallery’s Dark/Light preview and the Settings DARK/SYSTEM/LIGHT control recolour every screen; SYSTEM follows the browser/Android appearance.
+- **Secondary screens preserved:** Integrity and Recovery remain outside the bottom dock with a circular back button, exactly as `BottomDestinations` in alpha10. They are included so every screen is shown.
+- **Full scroll, not a cropped viewport:** each screen is rendered at full content height (roughly 1,140–1,550 CSS px at 430 px width), so every card, row, action and dock is visible.
+
+| # | Existing screen | Role in alpha10 | What the applied proposal changes inside it |
+|---|---|---|---|
+| 01 | [Home](https://skyzea1.github.io/poco-f4-nobl-root/checkers/#screen-home) · [PNG](https://skyzea1.github.io/poco-f4-nobl-root/checkers/previews/01-home.png) | Bottom tab · root entry and summary tiles | Keeps “Good to go.”, hero, primary action, four Bloom tiles and dock. In the verified state the hero gains scope badges and the sky root-session card becomes **returned evidence**: kernel identity, SELinux context and capability sets executed in the verified child. Tiles show calibrated counts (`6/7`) and Play stays `NOT CONFIGURED`. |
+| 02 | [Live](https://skyzea1.github.io/poco-f4-nobl-root/checkers/#screen-live) · [PNG](https://skyzea1.github.io/poco-f4-nobl-root/checkers/previews/02-live.png) | Bottom tab · verified session hero, phase timeline, FIELD NOTES terminal | Keeps the hero, six phase bars, elapsed timer, six timeline steps and dark terminal. Adds a tonal **How to read this run** card separating direct proof, expected own-root steps and scope; marks Stage 1 **OUR PATH**; terminal gains a working Copy action. |
+| 03 | [Checks](https://skyzea1.github.io/poco-f4-nobl-root/checkers/#screen-checks) · [PNG](https://skyzea1.github.io/poco-f4-nobl-root/checkers/previews/03-checks.png) | Bottom tab · offline diagnostics | Keeps the mint summary, tonal palette and all seven real `OfflineChecks.kt` titles/tones. Adds expandable **Observed · How · Scope & limit · Raw** evidence, explicit tags and calibrated counts. The temporary-session check is expanded by default; finite searches and the read-only overlay exception are stated. |
+| 04 | [Integrity](https://skyzea1.github.io/poco-f4-nobl-root/checkers/#screen-integrity) · [PNG](https://skyzea1.github.io/poco-f4-nobl-root/checkers/previews/04-integrity.png) | Secondary screen · local hardware proof and Play verdicts | Keeps “Honest proof.”, mint hardware card, eight fact cells, peach not-configured card and actions. Adds an expandable dark **raw local attestation record** marked illustrative, a fourth **App & account** row, distinct dash icons for unknown and four `NOT CHECKED` badges. No Play pass is fabricated. |
+| 05 | [History](https://skyzea1.github.io/poco-f4-nobl-root/checkers/#screen-history) · [PNG](https://skyzea1.github.io/poco-f4-nobl-root/checkers/previews/05-history.png) | Bottom tab · local run archive and reliability | Keeps the observed-reliability card, featured run, earlier-run list, dark trace and Copy/Clear row. Adds six **proof chips** and an **“Ours — this run only”** note to the verified run. Selecting an earlier failed or verified run updates the trace title, REVIEW/VERIFIED status and excerpt honestly. |
+| 06 | [Settings](https://skyzea1.github.io/poco-f4-nobl-root/checkers/#screen-settings) · [PNG](https://skyzea1.github.io/poco-f4-nobl-root/checkers/previews/06-settings.png) | Bottom tab · appearance, safeguards, integrity, payload | Keeps all four existing cards, exact locked safety rows, payload/build cells, updates button and footnote. Integrity now reports the same applied evidence (`6/7 CLEAR`, local `VERIFIED`, Play `NOT CONFIGURED`). Appearance and live-polling A/B controls work. |
+| 07 | [Recovery](https://skyzea1.github.io/poco-f4-nobl-root/checkers/#screen-recovery) · [PNG](https://skyzea1.github.io/poco-f4-nobl-root/checkers/previews/07-recovery.png) | Secondary screen · report after a run | Keeps “Verified, safely.”, verified hero, “The phone is safe” card, four memory-only cells, five numbered next steps and both actions. Adds a lavender **Direct evidence · this run only** card listing the actual proof categories and expected own-root path. |
 
 ### What is interactive
 
-- **01:** open any of six evidence cards; only one expands at a time; explanations and raw observations update.
-- **02:** press *Search traces* or *Verify live root* to replay two distinct terminal narratives. Trace absence explicitly says it is not proof.
-- **03:** press the coral replay FAB to reset the gauge, resolve rows in sequence and restamp the verdict.
-- **04:** select any of ten signals; the inspector updates with the exact reading, how it was obtained, its scope and a raw evidence line. Selecting *System mounts* shows the read-only-overlay exception.
-- **05:** switch between *This device* and *Google Play*. Play shows four `NOT CHECKED` rows and the missing backend prerequisites. *View raw record* opens a labelled illustrative JSON sheet with copy/close. On-device raw JSON also contains `google_play.state = NOT_CONFIGURED`.
-- **06:** press *Replay run* to hide and progressively reveal the five events and final seal. *Copy trace* copies the attached sample trace.
+- **Appearance:** header Dark/Light toggle or Settings `DARK · SYSTEM · LIGHT` recolours every screen using the real dark/light Bloom tokens. SYSTEM follows the active appearance.
+- **Checks:** every one of the seven tonal rows expands/collapses independently. Each reveals observed evidence, method, scope/limit, a raw line and status tags.
+- **Live:** **Copy** responds in the terminal header; the sample log is labelled as illustrative in the gallery notes.
+- **Integrity:** **Raw attestation record** expands/collapses. It explicitly contains `"illustrative_preview": true`, `"challenge_bound": true` and `"play_integrity": "NOT_CONFIGURED"`.
+- **History:** select either earlier run; title, status class and terminal excerpt update. Copy trace responds.
+- **Settings:** live polling toggles ON/OFF with the real alpha10 descriptions; “Open integrity report” and “View trace” navigate to the corresponding full screen.
+- **Dock:** every bottom tab is clickable and jumps to its full-length applied screen.
 
-**Honesty guardrail:** every screen says illustrative/not your device or carries an explicit `ILLUSTRATIVE` marker. The samples are plausible, not readings from the user’s phone. Play Integrity is never shown as passed. The root-session sample is clearly marked *ours — this run only*, and absence of artifacts is never equated with proof of cleanliness.
+### Honesty and scope guardrails
 
-### Suggested adoption order
+The sample state is one verified temporary-root run; it is illustrative and not read from the user’s phone. RootMyPoco’s own permissive stage and uid-0 child are labelled as expected and scoped to this boot/run. `CLEAR` describes finite observations, not a clean-device guarantee. Local TEE evidence is kept separate from Play Integrity; all four Play rows remain `NOT CHECKED` and no server response is invented.
 
-1. **Now, low risk:** evidence model + Safety Scorecard-style expandable Checks in the existing M3 Bloom shell; clearer outcome vocabulary; own-session distinction; stale history; raw-record copy.
-2. **Next:** Split Proof as the primary verification flow if the team wants the Bloom emblem to carry more state; Integrity Passport for the existing Integrity screen; Field Notes for run detail/history.
-3. **Optional:** Evidence Board as an expert/tablet view; Bloom Scan as an optional expressive skin; a backend-gated Google Play tab only after a real verifier exists.
+**Implementation status:** visual proposal only. No Compose file, APK, phone state or native payload was changed. The applied HTML demonstrates the intended hierarchy and behaviour before any Android implementation is attempted.
 
-## 7. Verification of the mockups
+## 7. Verification of the applied mockups
 
-The gallery is static, offline HTML with no external requests, fonts, libraries or trackers. A headless Chromium QA pass is defined in [`verify.mjs`](designs/checkers/qa/verify.mjs) and runs in the existing cloud [design workflow](../.github/workflows/design-qa.yml). It checks all six phones at 430 × 880, verifies no visible default text is clipped or escapes its frame, exercises every interaction above, parses the raw JSON to confirm illustrative/unconfigured flags, asserts Play rows stay `NOT CHECKED`, and fails on any browser error. Screenshots and `report.json` are uploaded as workflow artifacts; the six default PNG previews are copied to the hosted gallery under `/checkers/previews/`.
+The gallery is static, offline HTML with no external requests, fonts, libraries or trackers. A headless Chromium QA pass in [`verify.mjs`](designs/checkers/qa/verify.mjs) runs in the existing cloud [design workflow](../.github/workflows/design-qa.yml). It verifies:
 
-**Latest successful cloud run:** [design QA and Pages deployment 52003524909](https://github.com/skyzea1/poco-f4-nobl-root/actions/runs/52003524909) — all nine checker QA checks passed, including the final Bloom Scan status-bar contrast adjustment. All six hosted previews and static assets returned HTTP 200 after deployment.
+1. All five bottom tabs plus Integrity and Recovery render full-length at 430 px with **zero overflow or clipped visible text**.
+2. Existing alpha10 titles, eyebrow numbering, five dock destinations and secondary-screen back behaviour are preserved.
+3. Dark/light/system appearance tokens recolour every screen and the Settings control matches alpha10 order/labels.
+4. All seven Checks rows expand with Observed / How / Scope / Raw; the own-root evidence is explicit.
+5. Live Copy responds; the field-notes sample contains the expected root-child markers.
+6. Integrity raw record toggles and is labelled illustrative; four Play rows remain `NOT CHECKED` with unknown icons.
+7. Selecting History runs 02/03 updates title, REVIEW/VERIFIED status and trace; reliability copy renders at alpha10 size.
+8. Settings polling toggles ON/OFF and its copy updates; the Integrity card reports `6/7 CLEAR`, local verification and `NOT CONFIGURED`.
+9. Zero JavaScript or console errors; no network or device calls are made by the mockups.
 
-*No phone was touched, no native payload was run, and no Android APK was built or changed for this study.*
+Screenshots and `report.json` are uploaded as workflow artifacts; the seven full-length PNG previews are copied to the hosted gallery under `/checkers/previews/`.
+
+**Latest successful cloud run:** [design QA and Pages deployment 52006115284](https://github.com/skyzea1/poco-f4-nobl-root/actions/runs/52006115284) — all nine applied-screen QA checks passed and the updated gallery deployed.
+
+*No phone was touched, no native payload was run, and no Android APK or runtime code was changed for this study.*

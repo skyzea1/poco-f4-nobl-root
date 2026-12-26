@@ -3,7 +3,15 @@
 All notable project milestones, newest first. Dates are in the project's local
 development timeline. This project does not yet publish numbered releases.
 
-## 2026-12-27 — Checker design review and six original interactive mockups
+## 2026-12-27 — Checker ideas applied inside existing M3 Bloom screens (supersedes standalone sketches)
+
+- **Scope correction:** the first checker gallery invented six standalone app concepts. That did not answer “how would this be implemented in my app”. The gallery at [`docs/designs/checkers/`](docs/designs/checkers/) was replaced with one integrated proposal reconstructed from the real alpha10 `M3BloomTheme.kt`, `M3BloomComponents.kt`, `M3BloomScreens.kt` and `M3BloomSecondaryScreens.kt` sources.
+- **Every tab shown full-length:** Home, Live, Checks, History and Settings keep the existing five-tab dock and alpha10 titles/components; Integrity and Recovery remain secondary screens with back buttons. The gallery renders complete scroll content, not cropped viewports.
+- **Applied changes:** Home/Live/Recovery expose scoped direct evidence and label RootMyPoco’s own temporary root; Checks turns all seven real `OfflineChecks.kt` rows into Observed / How / Scope / Raw accordions; Integrity adds an illustrative raw local attestation record and four honest `NOT CHECKED` Play rows; History adds proof chips and selectable earlier-run traces; Settings keeps existing controls and reports consistent evidence counts.
+- **Appearance:** exact dark and light Bloom tokens reproduced; header Dark/Light and Settings `DARK · SYSTEM · LIGHT` recolour all screens. Polling A/B toggle, terminal Copy, Checks accordions and History run selection are interactive in the offline gallery.
+- **Scope:** still an illustrative HTML/CSS/JS proposal only. No Android code, APK, phone state or native payload changed.
+
+## 2026-12-27 — Checker design review and superseded standalone sketches (historical)
 
 - **Cloud source/design review:** inspected fresh shallow clones of Advanced Root Checker (`9b2102b`, GPL-3.0), FOSS Root Checker (`48e70db`, MIT), RootBeer (`de7bc7b`, Apache-2.0), SPIC (`9d0a784`, MIT) and Play Integrity API Checker (`ee6316e`, MIT). Findings and implementation proposals are in [`docs/CHECKER-APP-RESEARCH.md`](docs/CHECKER-APP-RESEARCH.md).
 - **Six original studies:** Safety Scorecard (teal verdict ring + evidence accordion), Split Proof (centred Bloom emblem + split trace/live actions + terminal), Bloom Scan (coral gauge + resolved checklist + verdict stamp), Evidence Board (graphite/lime signal matrix + docked inspector), Integrity Passport (aubergine/cream layered local-vs-Play record + raw JSON sheet), Field Notes (parchment timestamped dossier + attached trace). No third-party code, screenshots, artwork or branding was copied.
