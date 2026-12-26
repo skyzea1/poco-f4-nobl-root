@@ -7,7 +7,7 @@ development timeline. This project does not yet publish numbered releases.
 
 - **Baseline reconstructed:** built [`docs/designs/compare/current.html`](docs/designs/compare/current.html) from alpha10 M3 Bloom source and rendered all seven current screens at the same 430 px width/sample state as the new proposal. Explicitly labelled a source-rendered baseline, not a phone capture.
 - **Side-by-side gallery:** [`docs/designs/compare/index.html`](docs/designs/compare/index.html) pairs current/new screenshots for Home, Live, Checks, Integrity, History, Settings and Recovery, with at-a-glance table, height deltas, changed/unchanged notes and the labelled illustrative future Integrity preview. Published at **[skyzea1.github.io/poco-f4-nobl-root/compare/](https://skyzea1.github.io/poco-f4-nobl-root/compare/)**.
-- **QA:** [`docs/designs/compare/qa/verify.mjs`](docs/designs/compare/qa/verify.mjs) verifies 15 loaded images, natural dimensions, seven pairs, notes/summary, future callout and baseline HTML with five docks and zero errors. No Android code, APK or phone state changed.
+- **QA:** cloud run `52015530655` succeeded — [`docs/designs/compare/qa/verify.mjs`](docs/designs/compare/qa/verify.mjs) verified 15 loaded images, natural dimensions, seven pairs, notes/summary, future callout and baseline HTML with five docks and zero errors. Hosted gallery, baseline HTML, seven current PNGs, seven new PNGs and future preview returned HTTP 200. No Android code, APK or phone state changed.
 
 ## 2026-12-27 — Final applied Integrity mockup: SPIC + Play Integrity API Checker inside five-tab RootMyPoco
 

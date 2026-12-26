@@ -62,6 +62,6 @@
 
 ## QA
 
-[`qa/verify.mjs`](designs/compare/qa/verify.mjs) verifies all seven comparison pairs, natural pixel dimensions, changed/same notes, at-a-glance rows, Integrity future callout and the current baseline HTML (seven devices, five docks) with zero browser errors. **Latest cloud run:** [__COMPARE_RUN_ID__](https://github.com/skyzea1/poco-f4-nobl-root/actions/runs/__COMPARE_RUN_ID__).
+[`qa/verify.mjs`](designs/compare/qa/verify.mjs) verifies all seven comparison pairs, natural pixel dimensions, changed/same notes, at-a-glance rows, Integrity future callout and the current baseline HTML (seven devices, five docks) with zero browser errors. **Latest cloud run:** [52015530655](https://github.com/skyzea1/poco-f4-nobl-root/actions/runs/52015530655).
 
 *This is a comparison of a source-rendered alpha10 baseline and an HTML proposal. No Android code, APK or phone state changed.*
