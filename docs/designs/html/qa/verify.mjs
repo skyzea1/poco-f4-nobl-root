@@ -405,6 +405,22 @@ record("interactions", "finalStandardizedMix", Object.values(finalResults).every
 const finalThemes = [{ key: "e", name: "Liquid Glass" }, { key: "d", name: "M3 Bloom" }, { key: "i", name: "Soft Clay" }];
 const themeAppearances = ["dark", "light"];
 const themeColors = {};
+const themeColorParts = (value) => {
+  const match = String(value).match(/rgba?\(\s*([\d.]+)[,\s]+([\d.]+)[,\s]+([\d.]+)(?:[,\s/]+([\d.]+%?))?\s*\)/);
+  if (!match) return null;
+  const alpha = match[4] === undefined ? 1 : match[4].endsWith("%") ? parseFloat(match[4]) / 100 : parseFloat(match[4]);
+  return [+match[1], +match[2], +match[3], alpha];
+};
+const themeLuminance = (parts) => {
+  const [r, g, b] = parts.slice(0, 3).map((v) => { const c = v / 255; return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4; });
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+};
+const themeContrast = (fg, bg) => {
+  const a = themeColorParts(fg); const b = themeColorParts(bg);
+  if (!a || !b || a[3] < 0.99 || b[3] < 0.99) return 0;
+  const l1 = themeLuminance(a); const l2 = themeLuminance(b);
+  return Math.round(((Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05)) * 100) / 100;
+};
 for (const theme of finalThemes) {
   for (const appearance of themeAppearances) {
     await page.goto(`${pageUrl}#theme/${theme.key}/${appearance}/home`, { waitUntil: "load" });
@@ -429,12 +445,59 @@ for (const theme of finalThemes) {
           if (r.width < 1 || r.height < 1) continue;
           overflowRight = Math.max(overflowRight, r.right - appRect.right);
         }
-        return { verticalOverflow: el.scrollHeight - el.clientHeight, horizontalOverflow: el.scrollWidth - el.clientWidth, overflowRight: Math.round(Math.max(0, overflowRight) * 10) / 10 };
+        return { verticalOverflow: el.scrollHeight - el.clientHeight, horizontalOverflow: el.scrollWidth - el.clientWidth, overflowRight: Math.round(Math.max(0, overflowRight) * 10) / 10, scrollHeight: el.scrollHeight, clientHeight: el.clientHeight, scrollWidth: el.scrollWidth, clientWidth: el.clientWidth };
       });
+      let readability = null;
+      if (theme.key === "d" && screen === "home") {
+        /* M3 Bloom: every quick-action tile must pair its own tonal surface with readable label + value colours. */
+        const pairs = await article.evaluate((el) => [...el.querySelectorAll(".d-tile")].flatMap((tile) => {
+          const bg = getComputedStyle(tile).backgroundColor;
+          return [...tile.children].filter((child) => ["SPAN", "STRONG"].includes(child.tagName)).map((child) => ({ name: child.textContent.trim(), color: getComputedStyle(child).color, bg }));
+        }));
+        const checks = pairs.map((pair) => ({ ...pair, ratio: themeContrast(pair.color, pair.bg) }));
+        checks.forEach((check) => { check.pass = check.ratio >= 4.5; });
+        readability = { type: "tonalTileContrast", checks, pass: checks.length === 8 && checks.every((check) => check.pass) };
+      }
+      if (theme.key === "d" && screen === "history") {
+        const btn = await article.evaluate((el) => { const node = el.querySelector(".d-history-actions .d-btn.danger"); return node ? { text: node.textContent.trim(), color: getComputedStyle(node).color, bg: getComputedStyle(node).backgroundColor } : null; });
+        const ratio = btn ? themeContrast(btn.color, btn.bg) : 0;
+        readability = { type: "dangerActionContrast", btn, ratio, pass: Boolean(btn) && ratio >= 4.5 };
+      }
+      if (theme.key === "i" && screen === "history") {
+        const btn = await article.evaluate((el) => { const node = el.querySelector(".i-actions .i-btn.danger"); return node ? { text: node.textContent.trim(), color: getComputedStyle(node).color, bg: getComputedStyle(node).backgroundColor } : null; });
+        if (appearance === "dark") { const ratio = btn ? themeContrast(btn.color, btn.bg) : 0; readability = { type: "dangerActionContrast", btn, ratio, pass: Boolean(btn) && ratio >= 4.5 }; }
+        else readability = { type: "dangerActionSemantic", btn, pass: Boolean(btn) && btn.color === "rgb(168, 74, 53)" };
+      }
+      if (theme.key === "i" && appearance === "dark" && screen === "live") {
+        const labels = await article.evaluate((el) => { const appBg = getComputedStyle(el.closest(".app")).backgroundColor; return { bg: appBg, items: [...el.querySelectorAll(".i-beadlabels span")].map((node) => ({ name: node.textContent.trim(), color: getComputedStyle(node).color })) }; });
+        const bg = labels.bg === "rgba(0, 0, 0, 0)" || labels.bg === "transparent" ? "rgb(27, 30, 59)" : labels.bg;
+        const items = labels.items.map((item) => ({ ...item, bg, ratio: themeContrast(item.color, bg) }));
+        items.forEach((item) => { item.pass = item.ratio >= 4.5; });
+        readability = { type: "liveStepLabelContrast", items, pass: items.length === 4 && items.every((item) => item.pass) };
+      }
+      if (theme.key === "e" && screen === "checks") {
+        /* Liquid Glass: the last row of each glass group must sit inside the rounded surface, with visible bottom breathing room. */
+        const groups = await article.evaluate((el) => [...el.querySelectorAll(".e-group-body")].map((body) => { const last = body.lastElementChild; return { rows: body.querySelectorAll(".e-row").length, gap: Math.round((body.getBoundingClientRect().bottom - last.getBoundingClientRect().bottom) * 10) / 10 }; }));
+        const geometryPass = groups.length === 2 && groups.every((group) => group.rows === 6 && group.gap >= 10);
+        if (appearance === "light") {
+          const badge = await article.evaluate((el) => { const node = el.querySelector(".e-group-head .badge.pink"); return node ? { text: node.textContent.trim(), color: getComputedStyle(node).color, bg: getComputedStyle(node).backgroundColor } : null; });
+          const ratio = badge ? themeContrast(badge.color, badge.bg) : 0;
+          readability = { type: "glassChecksReadability", groups, geometryPass, badge, badgeRatio: ratio, pass: geometryPass && Boolean(badge) && ratio >= 4.5 };
+        } else readability = { type: "glassChecksGeometry", groups, pass: geometryPass };
+      }
+      if (theme.key === "e" && appearance === "light" && screen === "history") {
+        const btn = await article.evaluate((el) => { const node = el.querySelector(".e-actions .e-glassbtn.danger"); return node ? { text: node.textContent.trim(), color: getComputedStyle(node).color, bg: getComputedStyle(node).backgroundColor } : null; });
+        const ratio = btn ? themeContrast(btn.color, btn.bg) : 0;
+        readability = { type: "dangerActionContrast", btn, ratio, pass: Boolean(btn) && ratio >= 4.5 };
+      }
+      if (theme.key === "e" && appearance === "light" && screen === "settings") {
+        const note = await article.evaluate((el) => { const node = el.querySelector(".e-appearance-note"); return node ? { text: node.textContent.trim(), color: getComputedStyle(node).color } : null; });
+        readability = { type: "appearanceHelperContrast", note, pass: Boolean(note) && note.color === "rgb(49, 78, 120)" };
+      }
       let settingsSelection = null;
       if (screen === "settings") settingsSelection = await page.locator(`#concept-${theme.key} .app article[data-screen="settings"] [class*="-seg"] span.on`).textContent();
-      const pass = metrics.verticalOverflow <= 1 && metrics.horizontalOverflow <= 1 && metrics.overflowRight <= 1 && (screen !== "settings" || settingsSelection === appearance.toUpperCase());
-      results[screen] = { pass, settingsSelection, ...metrics };
+      const pass = metrics.verticalOverflow <= 1 && metrics.horizontalOverflow <= 1 && metrics.overflowRight <= 1 && (screen !== "settings" || settingsSelection === appearance.toUpperCase()) && (!readability || readability.pass);
+      results[screen] = { pass, settingsSelection, ...metrics, ...(readability ? { readability } : {}) };
       await page.locator(`#concept-${theme.key} .app-shell`).screenshot({ path: path.join(screenshots, `theme-${theme.key}-${appearance}-${screen}-app.png`) });
     }
     const themeInfo = await page.locator(`#concept-${theme.key} .app`).evaluate((el) => { const cs = getComputedStyle(el); return { textColor: cs.color, fontFamily: cs.fontFamily }; });
