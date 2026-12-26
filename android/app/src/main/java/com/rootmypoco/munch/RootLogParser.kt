@@ -8,6 +8,7 @@ data class TimelineStep(
     val title: String,
     val detail: String,
     val state: StepState,
+    val expectedOwnPath: Boolean = false,
 )
 
 data class RootEvidence(
@@ -74,7 +75,7 @@ object RootLogParser {
         val steps = listOf(
             TimelineStep("preflight", "Preflight", if (preflightDone) "Kernel, shell uid and Enforcing boot accepted" else if (refused) "Refused before any kernel write" else "Checks exact kernel, boot state and this-boot marker", state(preflightDone, preflightStarted, refused || (failedWithoutVerification && !preflightDone))),
             TimelineStep("leak", "Memory leak", if (leakDone) (if (voteText != null) "Stack votes sampled · $voteText" else "Kernel sampling completed") else "Sample stack votes and recover the kernel slide", state(leakDone, leakStarted, failedWithoutVerification && preflightDone && !leakDone)),
-            TimelineStep("stage1", "Stage 1 · SELinux", if (stage1Done) "Permissive write acknowledged by the orchestrator" else "Controlled SELinux write after the leak", state(stage1Done, stage1Started, failedWithoutVerification && leakDone && !stage1Done)),
+            TimelineStep("stage1", "Stage 1 · SELinux", if (stage1Done) "Permissive write acknowledged by the orchestrator" else "Controlled SELinux write after the leak", state(stage1Done, stage1Started, failedWithoutVerification && leakDone && !stage1Done), expectedOwnPath = true),
             TimelineStep("stage3", "Stage 3 · credentials", if (sessionDone) "Credential write reached session-ready" else "Replace effective credentials inside the trigger window", state(sessionDone, stage3Started, failedWithoutVerification && stage1Done && !sessionDone)),
             TimelineStep("repair", "Repair & cleanup", if (repairDone) "Clean gid, generic cleanup and shutdown logged" else "Matched children repair credentials; release kernel state", state(repairDone, repairStarted, failedWithoutVerification && sessionDone && !repairDone)),
             TimelineStep("verified", "Verified", if (evidence.verified) "uid 0, clean gid, full caps and ROOT_APP_OK" else "Requires direct root evidence from this run", if (evidence.verified) StepState.DONE else if (failedWithoutVerification) StepState.FAILED else if (sessionDone && running) StepState.ACTIVE else StepState.PENDING),

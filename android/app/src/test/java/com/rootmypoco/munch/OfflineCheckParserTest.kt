@@ -24,6 +24,19 @@ class OfflineCheckParserTest {
         assertEquals(CheckTone.GOOD, report.checks.first { it.id == "temporary-session" }.tone)
         assertFalse(report.checks.any { it.tone == CheckTone.WARN })
         assertTrue(report.checks.first { it.id == "identity" }.detail.contains("uid=2000(shell)"))
+        val artifacts = report.checks.first { it.id == "artifacts" }
+        assertEquals("0 of 9 tested paths exist in the shell snapshot.", artifacts.observed)
+        assertTrue(artifacts.how.contains("nine fixed paths"))
+        assertTrue(artifacts.scope.contains("not proof"))
+        assertEquals("paths_checked=9 · matches=0", artifacts.raw)
+        assertTrue(artifacts.tags.contains("FINITE SEARCH"))
+        val session = report.checks.first { it.id == "temporary-session" }
+        assertEquals(CheckTone.GOOD, session.tone)
+        assertTrue(session.raw.contains("generic-cleanup-ok"))
+        assertTrue(session.tags.containsAll(listOf("OUR ROOT", "THIS RUN ONLY", "EXPECTED")))
+        val boot = report.checks.first { it.id == "verified-boot" }
+        assertTrue(boot.raw.contains("ro.boot.verifiedbootstate=green"))
+        assertTrue(boot.scope.contains("not a cryptographic attestation chain"))
     }
 
     @Test fun persistentArtifactsAndWritableMountsAreFlagged() {
@@ -40,6 +53,12 @@ class OfflineCheckParserTest {
         assertTrue(report.checks.first { it.id == "properties" }.detail.contains("ro.magisk.version"))
         assertTrue(report.checks.first { it.id == "mounts" }.tone == CheckTone.WARN)
         assertTrue(report.checks.first { it.id == "verified-boot" }.tone == CheckTone.WARN)
+        val flaggedArtifacts = report.checks.first { it.id == "artifacts" }
+        assertEquals(CheckTone.WARN, flaggedArtifacts.tone)
+        assertTrue(flaggedArtifacts.raw.contains("/system/bin/su"))
+        assertTrue(flaggedArtifacts.tags.contains("PERSISTENT ARTIFACT"))
+        assertTrue(report.checks.first { it.id == "selinux" }.raw.contains("Permissive"))
+        assertTrue(report.checks.first { it.id == "verified-boot" }.tags.contains("REVIEW"))
     }
 
     @Test fun readOnlyOverlayIsNormalAndMustNotBeFlaggedAsWritable() {

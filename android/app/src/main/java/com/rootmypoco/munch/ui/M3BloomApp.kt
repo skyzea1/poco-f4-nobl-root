@@ -34,6 +34,7 @@ import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.unit.dp
 import com.rootmypoco.munch.BuildConfig
 import com.rootmypoco.munch.RootActions
+import com.rootmypoco.munch.RootActionEvidenceParser
 import com.rootmypoco.munch.KeyAttestationResult
 import com.rootmypoco.munch.KeyAttestationProbe
 import com.rootmypoco.munch.EXPECTED_KERNEL
@@ -190,7 +191,7 @@ fun RootMyPocoApp() {
                     when (screen) {
                         AppScreen.HOME -> HomeScreen(colors, compatible, bridgeGranted, running, analysis, sessionVerified, runs.firstOrNull(), offlineReport, runs, { screen = it }, { showRunConfirm = true }, { showRebootConfirm = true }, {
                             if (bridgeRunning) ShizukuController.requestPermission { scope.launch(Dispatchers.Main) { refreshBridge() } } else refreshBridge()
-                        }, bridgeRunning, selectedActionIds, { id -> if (!running && !sessionVerified) selectedActionIds = if (id in selectedActionIds) selectedActionIds - id else selectedActionIds + id })
+                        }, bridgeRunning, selectedActionIds, { id -> if (!running && !sessionVerified) selectedActionIds = if (id in selectedActionIds) selectedActionIds - id else selectedActionIds + id }, RootActionEvidenceParser.parse(finalRaw.ifBlank { runs.firstOrNull()?.log.orEmpty() }, selectedActionIds))
                         AppScreen.LIVE -> LiveScreen(colors, running, analysis, sessionVerified, elapsedMs, if (running) liveRaw else finalRaw.ifBlank { streamed }, { showRunConfirm = true }, { showRebootConfirm = true }, compatible, bridgeGranted, prepLabel)
                         AppScreen.CHECKS -> ChecksScreen(colors, offlineReport, checksLoading, bridgeGranted) { refreshChecks() }
                         AppScreen.INTEGRITY -> IntegrityScreen(colors, offlineReport, strongBoxAdvertised, attestation, { screen = detailReturn }, { detailReturn = screen; screen = AppScreen.SETTINGS }, { refreshChecks() })

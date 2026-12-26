@@ -78,6 +78,22 @@ fun HistoryScreen(colors: BloomPalette, runs: List<RunRecord>, onClear: () -> Un
         BloomPill("RUN 01 · FEATURED · ${formatTimestamp(featured.timestamp).uppercase()}", if (colors.dark) Color.White.copy(alpha = 0.1f) else Color.White.copy(alpha = 0.55f), if (featured.verified) colors.onLavender else colors.onDangerContainer)
         Text(if (featured.verified) "Root verified!" else "Not verified", style = MaterialTheme.typography.headlineSmall, color = if (featured.verified) colors.onLavender else colors.onDangerContainer)
         Text(featured.explanation.ifBlank { if (featured.verified) "Direct native evidence passed every check." else "Inspect the durable trace before retrying." }, style = MaterialTheme.typography.bodySmall, color = (if (featured.verified) colors.onLavender else colors.onDangerContainer).copy(alpha = 0.9f))
+        if (featured.verified) {
+            val chipBg = if (colors.dark) Color.White.copy(alpha = 0.1f) else Color.White.copy(alpha = 0.5f)
+            listOf("uid 0", "clean gid", "full caps", "ROOT_APP_OK", "AUTO_RC=0", "NATIVE_RC=0").chunked(3).forEach { row ->
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) { row.forEach { chip -> BloomPill("✓ $chip", chipBg, colors.onLavender) } }
+            }
+            Surface(shape = RoundedCornerShape(13.dp), color = chipBg, modifier = Modifier.fillMaxWidth()) {
+                Row(Modifier.padding(horizontal = 10.dp, vertical = 9.dp), verticalAlignment = Alignment.Top) {
+                    Text("i", style = MaterialTheme.typography.titleMedium, color = colors.onLavender, fontWeight = FontWeight.ExtraBold)
+                    Spacer(Modifier.width(8.dp))
+                    Column(Modifier.weight(1f)) {
+                        Text("Ours — this run only.", style = MaterialTheme.typography.bodySmall, color = colors.onLavender, fontWeight = FontWeight.ExtraBold)
+                        Text("The verified root belongs to RootMyPoco’s temporary native child. It is not persistent compromise; reboot clears it.", style = MaterialTheme.typography.bodySmall, color = colors.onLavender.copy(alpha = 0.9f))
+                    }
+                }
+            }
+        }
         Row(Modifier.fillMaxWidth().padding(top = 6.dp), verticalAlignment = Alignment.Bottom) {
             MiniMetric("ELAPSED", formatDuration(featured.durationMs), colors, if (featured.verified) colors.onLavender else colors.onDangerContainer)
             Spacer(Modifier.width(14.dp)); MiniMetric("NATIVE_RC", featured.nativeRc?.toString() ?: "—", colors, if (featured.verified) colors.onLavender else colors.onDangerContainer)
@@ -123,6 +139,8 @@ private fun MiniMetric(label: String, value: String, colors: BloomPalette, color
 
 @Composable
 fun SettingsScreen(colors: BloomPalette, themeMode: ThemeMode, onThemeMode: (ThemeMode) -> Unit, bridgeStatus: String, bridgeGranted: Boolean, versionName: String, debugBuild: Boolean, runsCount: Int, report: OfflineReport?, pollingEnabled: Boolean, onPollingChange: (Boolean) -> Unit, onCheckUpdates: () -> Unit, attestation: KeyAttestationResult?, onOpenIntegrity: () -> Unit) {
+    val offlineGood = report?.checks?.count { it.tone == CheckTone.GOOD } ?: 0
+    val offlineInfo = report?.checks?.count { it.tone == CheckTone.INFO } ?: 0
     BloomHeader(colors, "SETTINGS · 06", "Make it yours.", "M3 Bloom appearance, safeguards and build identity.")
     TonalCard(colors.lavender, colors.onLavender, padding = 15.dp, spacing = 9.dp) {
         Text("APPEARANCE", style = MaterialTheme.typography.labelMedium, color = colors.onLavender.copy(alpha = 0.82f))
@@ -147,7 +165,7 @@ fun SettingsScreen(colors: BloomPalette, themeMode: ThemeMode, onThemeMode: (The
     TonalCard(colors.pink, colors.onPink, padding = 16.dp, spacing = 3.dp) {
         Text("INTEGRITY", style = MaterialTheme.typography.labelMedium, color = colors.onPink.copy(alpha = 0.82f), modifier = Modifier.padding(bottom = 4.dp))
         InfoRow("Hardware key attestation", when { attestation == null -> "Probing AndroidKeyStore…"; attestation.hardwareBacked -> "${attestation.parsed?.attestationLevelLabel} · chain signatures verified · boot ${attestation.verifiedBootStateLabel} · device locked=${attestation.deviceLocked}"; attestation.available -> "Parsed, but hardware/chain/challenge checks were not all satisfied"; else -> "Unavailable on this device: ${attestation.error}" }, colors) { BloomPill(if (attestation?.hardwareBacked == true) "VERIFIED" else if (attestation == null) "CHECKING" else "CHECK", colors.onPink.copy(alpha = 0.14f), colors.onPink) }
-        InfoRow("Offline root/tamper checks", if (report?.available == true) "${report.checks.size} shell-visible checks · no network permission" else "Not scanned · start Shizuku and open Checks", colors) { BloomPill(if (report?.available == true) "OFFLINE" else "IDLE", colors.onPink.copy(alpha = 0.14f), colors.onPink) }
+        InfoRow("Offline root/tamper checks", if (report?.available == true) "${report.checks.size} shell-visible checks · $offlineInfo informational · no network permission" else "Not scanned · start Shizuku and open Checks", colors) { BloomPill(if (report?.available == true) "$offlineGood/${report.checks.size} CLEAR" else "IDLE", colors.onPink.copy(alpha = 0.14f), colors.onPink) }
         InfoRow("Play Integrity backend", "Not configured · trusted server required · credentials never in APK", colors) { BloomPill("NOT CONFIGURED", if (colors.dark) Color.Black.copy(alpha = 0.18f) else Color.White.copy(alpha = 0.46f), colors.onPink) }
         PrimaryAction("Open integrity report →", onOpenIntegrity, background = colors.primary, foreground = colors.onPrimary)
     }
@@ -186,6 +204,15 @@ fun RecoveryScreen(colors: BloomPalette, lastRun: RunRecord?, sessionVerified: B
             Text(lastRun.explanation.ifBlank { if (verified) "Direct native evidence passed every check." else "Inspect the saved trace before retrying." }, style = MaterialTheme.typography.bodyMedium, color = fg.copy(alpha = 0.92f))
             Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) { BloomPill(if (verified) "MEMORY ONLY" else "REVIEW TRACE", fg.copy(alpha = 0.12f), fg); BloomPill(if (verified) "NATIVE_RC=0" else "NATIVE_RC=${lastRun.nativeRc ?: "—"}", fg.copy(alpha = 0.12f), fg); if (sessionVerified) BloomPill("THIS SESSION", fg.copy(alpha = 0.12f), fg) }
         }
+        if (verified) {
+            TonalCard(colors.lavender, colors.onLavender, padding = 16.dp, spacing = 9.dp) {
+                Text("DIRECT EVIDENCE · THIS RUN ONLY", style = MaterialTheme.typography.labelMedium, color = colors.onLavender.copy(alpha = 0.84f))
+                RecoveryEvidenceRow(colors, "✓", "Root child proved privilege", "uid=0 with clean gid and full effective capabilities inside the verified native child.")
+                RecoveryEvidenceRow(colors, "✓", "Markers and return codes agree", "ROOT_APP_OK received from the root child · AUTO_RC=0 · NATIVE_RC=0.")
+                RecoveryEvidenceRow(colors, "✓", "Memory-only cleanup recorded", "No su installed · no partition or boot image written · reboot clears temporary root.")
+                RecoveryEvidenceRow(colors, "i", "Expected own-root path", "Stage 1 permissive SELinux was RootMyPoco’s own temporary step inside this run—not persistent tampering.")
+            }
+        }
         TonalCard(colors.mint, colors.onMint, padding = 16.dp, spacing = 7.dp) {
             Text("The phone is safe.", style = MaterialTheme.typography.headlineSmall, color = colors.onMint)
             Text("RootMyPoco changes kernel memory only. A reboot clears temporary root, Permissive SELinux and credential changes. No partition or persistent boot image is modified; this is not a persistent brick.", style = MaterialTheme.typography.bodySmall, color = colors.onMint.copy(alpha = 0.92f), fontWeight = FontWeight.Medium)
@@ -200,6 +227,20 @@ fun RecoveryScreen(colors: BloomPalette, lastRun: RunRecord?, sessionVerified: B
             PrimaryAction(if (verified) "Reboot to clean up ↻" else "Reboot device ↻", onReboot, modifier = Modifier.weight(1f), enabled = bridgeGranted, icon = null)
         }
         if (!bridgeGranted) Text("Reboot shortcut needs Shizuku permission. You can always reboot the phone manually.", style = MaterialTheme.typography.bodySmall, color = colors.muted, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
+    }
+}
+
+@Composable
+private fun RecoveryEvidenceRow(colors: BloomPalette, glyph: String, title: String, body: String) {
+    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Top) {
+        Box(Modifier.size(24.dp).background(colors.onLavender.copy(alpha = 0.1f), CircleShape), contentAlignment = Alignment.Center) {
+            Text(glyph, style = MaterialTheme.typography.labelSmall, color = colors.onLavender, fontWeight = FontWeight.ExtraBold)
+        }
+        Spacer(Modifier.width(9.dp))
+        Column(Modifier.weight(1f)) {
+            Text(title, style = MaterialTheme.typography.titleMedium, color = colors.onLavender, fontWeight = FontWeight.ExtraBold)
+            Text(body, style = MaterialTheme.typography.bodySmall, color = colors.onLavender.copy(alpha = 0.88f))
+        }
     }
 }
 
