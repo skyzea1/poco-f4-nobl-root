@@ -47,6 +47,9 @@ jobs:
           echo "MUNCH_KEYSTORE_PASSWORD=$KEYSTORE_PASSWORD" >> "$GITHUB_ENV"
           echo "MUNCH_KEY_ALIAS=rootmypoco" >> "$GITHUB_ENV"
           echo "MUNCH_KEY_PASSWORD=$KEYSTORE_PASSWORD" >> "$GITHUB_ENV"
+      - name: Run controller unit tests
+        working-directory: android
+        run: gradle :app:testDebugUnitTest --no-daemon --stacktrace
       - name: Assemble disposable debug APK
         if: ${{ !startsWith(github.ref, 'refs/tags/app-v') }}
         working-directory: android
@@ -55,11 +58,11 @@ jobs:
         if: startsWith(github.ref, 'refs/tags/app-v')
         working-directory: android
         run: gradle :app:assembleRelease --no-daemon --stacktrace
-      - name: Verify APK and payload
+      - name: Verify APK metadata, ABI, permissions and signing certificate
         working-directory: android
         run: |
           set -euo pipefail
-          mkdir -p dist
+          mkdir -p dist verification
           if [[ "$GITHUB_REF" == refs/tags/app-v* ]]; then
             APK=app/build/outputs/apk/release/app-release.apk
             OUT="dist/RootMyPoco-controller-${GITHUB_REF_NAME}.apk"
@@ -70,14 +73,32 @@ jobs:
           test -f "$APK"
           cp "$APK" "$OUT"
           ls -lh "$OUT"
-          sha256sum "$OUT" app/src/main/assets/munch-stamp
+          {
+            echo "=== artifact hashes ==="
+            sha256sum "$OUT" app/src/main/assets/munch-stamp
+          } | tee verification/apk-metadata.txt
+          echo "6337bc7300c5ce760236fd60da7d06398362b4320c582c9479c4153067b37377  app/src/main/assets/munch-stamp" | sha256sum -c -
+          TOOLS="$ANDROID_HOME/build-tools/35.0.0"
+          "$TOOLS/aapt" dump badging "$OUT" > verification/badging.txt
+          echo "=== package metadata ===" | tee -a verification/apk-metadata.txt
+          grep -E "^package:|^native-code:|^sdkVersion:|^targetSdkVersion:" verification/badging.txt | tee -a verification/apk-metadata.txt
+          grep -q "^package: name='com.rootmypoco.munch' versionCode='6' versionName='0.3.0-alpha.5'" verification/badging.txt
+          grep -q "native-code:.*'arm64-v8a'" verification/badging.txt
+          "$TOOLS/aapt" dump permissions "$OUT" > verification/permissions.txt
+          echo "=== permissions ===" | tee -a verification/apk-metadata.txt
+          cat verification/permissions.txt | tee -a verification/apk-metadata.txt
+          if grep -q "android.permission.INTERNET" verification/permissions.txt; then echo "Unexpected INTERNET permission"; exit 1; fi
+          echo "=== signature ==="
+          "$TOOLS/apksigner" verify --verbose --print-certs "$OUT" | tee verification/apksigner.txt
           if [[ "$GITHUB_REF" == refs/tags/app-v* ]]; then
-            "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose --print-certs "$OUT"
+            grep -qi "6a4a318104b8d27f309e747e9ea50dace35f9a40c817defca29d9eb2f59afa0d" verification/apksigner.txt
           fi
       - uses: actions/upload-artifact@v4
         with:
           name: munch-controller-apk
-          path: android/dist/*.apk
+          path: |
+            android/dist/*.apk
+            android/verification/*.txt
           if-no-files-found: error
           retention-days: 14
       - name: Publish tagged GitHub prerelease

@@ -12,8 +12,8 @@ android {
         applicationId = "com.rootmypoco.munch"
         minSdk = 33
         targetSdk = 35
-        versionCode = 5
-        versionName = "0.2.0-alpha.4"
+        versionCode = 6
+        versionName = "0.3.0-alpha.5"
     }
     signingConfigs {
         create("release") {
@@ -56,8 +56,10 @@ dependencies {
     implementation("androidx.compose.ui:ui")
     implementation("androidx.compose.ui:ui-tooling-preview")
     implementation("androidx.compose.material3:material3")
+    implementation("androidx.compose.material:material-icons-extended")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.9.0")
     implementation("dev.rikka.shizuku:api:13.1.5")
     implementation("dev.rikka.shizuku:provider:13.1.5")
     debugImplementation("androidx.compose.ui:ui-tooling")
+    testImplementation("junit:junit:4.13.2")
 }

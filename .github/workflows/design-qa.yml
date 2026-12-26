@@ -8,6 +8,7 @@ on:
       - 'docs/designs/html/src/**'
       - 'docs/designs/html/build.py'
       - 'docs/designs/html/qa/**'
+      - 'docs/designs/logo/**'
       - '.github/workflows/design-qa.yml'
   workflow_dispatch:
 
@@ -74,6 +75,8 @@ jobs:
           cp design-qa/screens/final-home-app.png _site/final-preview.png
           mkdir -p _site/themes
           for f in design-qa/screens/theme-*-app.png; do cp "$f" "_site/themes/$(basename "$f" -app.png).png"; done
+          mkdir -p _site/logo
+          cp docs/designs/logo/rootmypoco-logo.png docs/designs/logo/rootmypoco-wordmark.png _site/logo/
       - name: Upload GitHub Pages site
         if: success()
         uses: actions/upload-pages-artifact@v3
