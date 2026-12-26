@@ -38,6 +38,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.rootmypoco.munch.CheckTone
 import com.rootmypoco.munch.OfflineReport
+import com.rootmypoco.munch.ReliabilityStats
 import com.rootmypoco.munch.RunRecord
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -60,6 +61,16 @@ fun HistoryScreen(colors: BloomPalette, runs: List<RunRecord>, onClear: () -> Un
         TonalCard(colors.lavender, colors.onLavender) { Text("No runs yet.", style = MaterialTheme.typography.headlineSmall); Text("After a native attempt, its result and full log appear here. Only the latest eight records are kept on this device.", style = MaterialTheme.typography.bodySmall) }
         PrimaryAction("Go to Home", onGoHome, background = colors.primary, foreground = colors.onPrimary)
         return
+    }
+    val summary = ReliabilityStats.summarize(runs)
+    TonalCard(colors.surfaceRaised, colors.ink, padding = 15.dp, spacing = 5.dp) {
+        Text("OBSERVED RELIABILITY · THIS DEVICE ONLY", style = MaterialTheme.typography.labelMedium, color = colors.muted)
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Bottom) {
+            MiniMetric("RECORDED", "${summary.recorded}", colors, colors.ink); Spacer(Modifier.width(14.dp))
+            MiniMetric("VERIFIED", "${summary.verifiedPercent}%", colors, colors.success); Spacer(Modifier.width(14.dp))
+            MiniMetric("INTERRUPTED*", "${summary.interrupted}", colors, colors.warning)
+        }
+        Text("Descriptive local history only. *Interrupted = controller recorded a start but no completion before the app stopped; panic/reboot is suspected, not confirmed. Small samples are not a stable reliability rate.", style = MaterialTheme.typography.bodySmall, color = colors.muted)
     }
     val featured = runs.first()
     TonalCard(if (featured.verified) colors.lavender else colors.dangerContainer, if (featured.verified) colors.onLavender else colors.onDangerContainer, padding = 17.dp, spacing = 6.dp) {

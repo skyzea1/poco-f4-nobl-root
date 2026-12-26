@@ -37,6 +37,7 @@ import com.rootmypoco.munch.EXPECTED_SHA256
 import com.rootmypoco.munch.REMOTE_PATH
 import com.rootmypoco.munch.OfflineChecksRunner
 import com.rootmypoco.munch.OfflineReport
+import com.rootmypoco.munch.PendingRun
 import com.rootmypoco.munch.RootLogParser
 import com.rootmypoco.munch.RootSessionEvent
 import com.rootmypoco.munch.RootSessionRunner
@@ -75,7 +76,7 @@ fun RootMyPocoApp() {
         val bridgeStatus = when { !bridgeRunning -> "Not running — start Shizuku first"; bridgeGranted -> "Running — permission granted"; else -> "Running — permission not granted" }
         LaunchedEffect(Unit) { while (isActive) { refreshBridge(); delay(1500) } }
 
-        var runs by remember { mutableStateOf(RunHistoryStore.load(context)) }
+        var runs by remember { mutableStateOf(RunHistoryStore.recoverInterrupted(context)) }
         var running by remember { mutableStateOf(false) }
         var startedAt by remember { mutableLongStateOf(0L) }
         var elapsedMs by remember { mutableLongStateOf(0L) }
@@ -106,9 +107,12 @@ fun RootMyPocoApp() {
 
         fun startRun() {
             if (running || !compatible || !bridgeGranted) return
+            val pendingId = System.currentTimeMillis()
+            val pending = PendingRun(pendingId, pendingId, BuildConfig.VERSION_NAME, "2a934e5 · 63.4 KB")
+            if (!RunHistoryStore.markStarted(context, pending)) { Toast.makeText(context, "Could not persist the pending-run journal; refusing to run.", Toast.LENGTH_LONG).show(); return }
             running = true
             sessionVerified = false
-            startedAt = System.currentTimeMillis()
+            startedAt = pendingId
             elapsedMs = 0L
             streamed = ""
             trace = ""
@@ -159,6 +163,7 @@ fun RootMyPocoApp() {
                 )
                 finalRaw = raw
                 runs = RunHistoryStore.append(context, record)
+                RunHistoryStore.clearPending(context)
                 screen = if (verified) AppScreen.LIVE else AppScreen.RECOVERY
             }
         }
