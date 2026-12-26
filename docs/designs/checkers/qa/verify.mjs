@@ -142,7 +142,7 @@ const futureText = await page.locator('#device-integrity .play-state.future').in
 assert.match(futureText, /ILLUSTRATIVE FUTURE STATE · NOT CURRENT BUILD/);
 assert.match(futureText, /MEETS_DEVICE_INTEGRITY/); assert.match(futureText, /PLAY_RECOGNIZED/); assert.match(futureText, /LICENSED/); assert.match(futureText, /signature · nonce · request hash · time/);
 assert.match(await page.locator('#integrity-demo-hint').innerText(), /Illustrative future state/);
-await page.locator('#device-integrity').screenshot({ path: path.join(outDir, '04b-integrity-future-preview.png') });
+await page.locator('#device-integrity').screenshot({ path: path.join(outDir, '08-integrity-future-preview.png') });
 await page.locator('[data-pi-raw]').click();
 assert.equal(await page.locator('#pi-raw-modal').getAttribute('aria-hidden'), 'false');
 const piRecord = JSON.parse(await page.locator('#pi-json').textContent());
@@ -192,6 +192,6 @@ pass('Settings: polling A/B switch changes state and copy; Integrity card report
 assert.equal(errors.length, 0, 'browser errors: ' + JSON.stringify(errors));
 pass('Zero JavaScript or console errors; mockups make no network or device calls');
 await browser.close();
-const report = { ok: true, baseline: 'RootMyPoco alpha10 M3 Bloom sources', gallery: 'docs/designs/checkers/index.html', viewport: '1560x1200 @2x', screenshots: screens.map(s => s[1] + '.png').concat(['04b-integrity-future-preview.png']), layouts, checks, errors };
+const report = { ok: true, baseline: 'RootMyPoco alpha10 M3 Bloom sources', gallery: 'docs/designs/checkers/index.html', viewport: '1560x1200 @2x', screenshots: screens.map(s => s[1] + '.png').concat(['08-integrity-future-preview.png']), layouts, checks, errors };
 fs.writeFileSync(path.join(outDir, 'report.json'), JSON.stringify(report, null, 2));
 console.log('APPLIED_QA_OK ' + checks.length + ' checks; report=' + path.join(outDir, 'report.json'));
