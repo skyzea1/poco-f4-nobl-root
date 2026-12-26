@@ -97,7 +97,7 @@ SHA-256 verification remains a caller/app responsibility before execution.
 ### 2.4 Reliability and safety testing
 
 - [x] Repeat clean-boot tests multiple times
-- [ ] Record success rate and panic rate
+- [x] Record observed success and interrupted-run rate locally (alpha6 synchronous pending-run journal and History reliability panel; an interrupted run means suspected panic/reboot/loss, not a confirmed panic; no stable rate is claimed without real phone trials)
 - [x] Confirm behavior after normal reboot and after an intentional panic
 - [x] Verify logs and cleanup behavior
 - [x] Confirm no persistent boot/system partition changes (AVB audit; only diagnostic logs in `/data/local/tmp`)
@@ -153,7 +153,7 @@ same vbmeta digest.
 
 ---
 
-## Phase 3 — Android one-tap controller app 🟡 Alpha5 cloud-verified; phone end-to-end validation pending
+## Phase 3 — Android one-tap controller app 🟡 Alpha6 cloud-verified; phone end-to-end validation pending
 
 Modeled on Root My Galaxy and Root My Pixel: normal Compose app + Shizuku-launched native helper.
 
@@ -186,9 +186,9 @@ pending installation and a running Shizuku service.
 - [x] Bundle the munch native orchestrator as an app asset/native file
 - [x] Verify its SHA-256 before execution (bundled and on-device checks implemented)
 - [x] Start read-only preflight and display results (part of native `auto`; UI shows log)
-- [x] Run the three stages with progress UI (live phase timeline and streamed native log implemented in alpha5; compiled/tested in cloud, phone validation pending)
-- [x] Verify final uid/euid and capabilities in app logic (strict direct-evidence parser and JUnit tests in alpha5; alpha5 device run pending)
-- [ ] Provide general temporary-root actions through the root-session helper (alpha5 keeps the bounded native diagnostic list only)
+- [x] Run the three stages with progress UI (live phase timeline and streamed native log implemented in alpha6; compiled/tested in cloud, phone validation pending)
+- [x] Verify final uid/euid and capabilities in app logic (strict direct-evidence parser and JUnit tests in alpha6; alpha5 device run pending)
+- [ ] Provide general temporary-root actions through the root-session helper (alpha6 keeps the bounded native diagnostic list only)
 - [x] Provide clear cleanup/reboot state (warnings and post-run reboot status in UI)
 
 ### 3.4 Remote APK builds
@@ -196,8 +196,8 @@ pending installation and a running Shizuku service.
 - [x] Add GitHub Actions Gradle build workflow
 - [x] Build debug APK remotely
 - [x] Upload APK as Actions artifact
-- [x] Verify APK metadata, package name, ABI, permissions and signing certificate (alpha5 debug APK verified in Actions run 51913807806; release verification runs on the app-v tag)
-- [ ] Install alpha5 on the connected phone and test end-to-end (device-dependent; not performed in the cloud work round)
+- [x] Verify APK metadata, package name, ABI, permissions and signing certificate (alpha6 debug APK verified in Actions run 51913807806; release verification runs on the app-v tag)
+- [ ] Install alpha6 on the connected phone and test end-to-end (device-dependent; not performed in the cloud work round)
 
 **Build evidence:** Actions runs `51418404124` and `51420869153` succeeded.
 Hardened-payload APK SHA-256
@@ -214,8 +214,8 @@ locked was rejected by MIUI, so the phone still has the previous installed APK.
 
 ## Phase 4 — Release polish 🟡 M3 Bloom controller implemented and cloud-built; phone validation pending
 
-- [x] Improve UI: phase timeline, live logs, failure explanation, reboot button (M3 Bloom alpha5 implemented and compiled; phone visual validation pending)
-- [x] Add local run history / last-run result (up to eight records with full trace, copy and clear in alpha5)
+- [x] Improve UI: phase timeline, live logs, failure explanation, reboot button (M3 Bloom alpha6 implemented and compiled; phone visual validation pending)
+- [x] Add local run history / last-run result (up to eight records with full trace, copy and clear in alpha6)
 - [x] Add version and payload hash display
 - [x] Dark-first default theme with semantic mint/cyan/amber/red palette
 - [x] Verify persistently signed dark release app-driven end-to-end
@@ -248,20 +248,22 @@ optional history/reboot-button polish and native trigger reliability statistics 
 
 **M3 Bloom alpha5 update (2026-12-26):** signed prerelease `app-v0.3.0-alpha.5` (versionCode 6) was built by Actions run `51914229771` and published with asset `RootMyPoco-controller-app-v0.3.0-alpha.5.apk` (SHA-256 `a4bde035…7144ed8`) using the same persistent signer `6a4a3181…fa0d`. Cloud compile/tests/APK verification passed; phone installation and end-to-end alpha5 validation remain open.
 
+**M3 Bloom alpha6 update (2026-12-26):** added a synchronous pending-run journal and local observed reliability summary. Actions run `51916515760` passed eight JVM tests and verified debug APK SHA-256 `b9254055…49da7f9`. Tag run `51916902486` published persistently signed `app-v0.3.0-alpha.6` (`RootMyPoco-controller-app-v0.3.0-alpha.6.apk`, 40,792,980 bytes, SHA-256 `b78f38c5effeb7135f8287b0b9a861d4b60dc3a9a86c9b0aea90b2cfcd156d72`) with the same signer. Phone validation is still unavailable because the USB ADB interface reports Code 10.
+
 ---
 
-## Phase 5 — Live logs, integrity checks, and design refresh 🟡 M3 Bloom selected; cloud implementation in alpha5, device validation open
+## Phase 5 — Live logs, integrity checks, and design refresh 🟡 M3 Bloom selected; cloud implementation in alpha6, device validation open
 
 ### 5.1 Live root logs in the app
 
-- [x] Stream durable native markers into the UI while `auto` is running (alpha5 low-frequency polling + stdout stream; cloud-tested, phone run pending)
-- [x] Show phase timeline: preflight → leak → stage 1 → stage 3 → repair → ready (six-step Compose timeline in alpha5)
+- [x] Stream durable native markers into the UI while `auto` is running (alpha6 low-frequency polling + stdout stream; cloud-tested, phone run pending)
+- [x] Show phase timeline: preflight → leak → stage 1 → stage 3 → repair → ready (six-step Compose timeline in alpha6)
 - [x] Keep full run log available after completion or failure (live terminal plus local history)
 - [ ] Validate low-frequency Shizuku log polling does not reduce trigger reliability
 
 ### 5.2 Independent root/tamper checker
 
-- [x] Offline shell identity and SELinux enforce checks (read-only Shizuku snapshot in alpha5; does not claim the shell is root)
+- [x] Offline shell identity and SELinux enforce checks (read-only Shizuku snapshot in alpha6; does not claim the shell is root)
 - [x] `su` paths, common root-manager properties/artifacts, mounts and verified-boot signals (offline parser + unit tests)
 - [x] Clearly distinguish persistent root artifacts from our temporary memory-only session
 - [x] No network permission needed for offline checks (verified APK has no INTERNET permission)
@@ -273,7 +275,7 @@ optional history/reboot-button polish and native trigger reliability statistics 
 - [ ] Optional server-assisted Play Integrity client with configurable trusted backend
 - [ ] Keep Google service-account credentials only on backend, never in APK
 - [x] Display `Not configured / server required` and `NOT CHECKED` until Play Console/Cloud setup exists
-- [x] Report only actual server-returned BASIC/DEVICE/STRONG verdicts (alpha5 shows no verdict at all without a backend)
+- [x] Report only actual server-returned BASIC/DEVICE/STRONG verdicts (alpha6 shows no verdict at all without a backend)
 
 ### 5.4 Visual redesign
 
@@ -285,8 +287,8 @@ optional history/reboot-button polish and native trigger reliability statistics 
 - [x] User selected a custom mix: Soft Clay Home/History, Liquid Glass Live/Recovery, M3 Bloom Checks/Integrity/Settings
 - [x] Produce and deploy standardized Final Edition of the selected mix (unified type, spacing, navigation and icon set)
 - [x] Add Final Themes as appearance-only Liquid Glass, M3 Bloom and Soft Clay skins in dark and light over the frozen Final Edition layout; prove geometry, typography and text equality in remote QA
-- [ ] Implement chosen design without regressing verified root flow (M3 Bloom dark/light implemented and cloud-built in alpha5; phone end-to-end regression validation pending)
-- [ ] Validate persistently signed alpha5 prerelease on phone (signed prerelease `app-v0.3.0-alpha.5` is already published; device validation pending)
+- [ ] Implement chosen design without regressing verified root flow (M3 Bloom dark/light implemented and cloud-built in alpha6; phone end-to-end regression validation pending)
+- [ ] Validate persistently signed alpha6 prerelease on phone (signed prerelease `app-v0.3.0-alpha.6` is already published; device validation pending)
 
 Design proposals and research: `docs/APP-DESIGN-PROPOSALS.md` and
 `docs/INTEGRITY-CHECKER-RESEARCH.md`. Current interactive review:

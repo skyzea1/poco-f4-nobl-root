@@ -1,10 +1,10 @@
-# RootMyPoco M3 Bloom controller — alpha5
+# RootMyPoco M3 Bloom controller — alpha6
 
-**Version:** `0.3.0-alpha.5` (versionCode 6)  
+**Version:** `0.3.0-alpha.6` (versionCode 7)  
 **Selected direction:** M3 Bloom, with dark, light and SYSTEM-following appearances.  
 **Build policy:** every compile, JUnit run, APK assembly, metadata check and signing check happens on GitHub Actions or the cloud Codespace. No Android/Gradle build runs on the user's PC.
 
-> **Verification boundary.** The alpha5 source compiles, its pure Kotlin tests pass, and its debug APK metadata/signature were verified in GitHub Actions. It has **not** been installed or run on the phone in this work round. Native trigger reliability and Shizuku-driven end-to-end behaviour still require direct device evidence. The app never reports root from a partial stage.
+> **Verification boundary.** The alpha6 source compiles, its pure Kotlin tests pass, and its debug APK metadata/signature were verified in GitHub Actions. It has **not** been installed or run on the phone in this work round. Native trigger reliability and Shizuku-driven end-to-end behaviour still require direct device evidence. The app never reports root from a partial stage.
 
 ## What is implemented
 
@@ -66,7 +66,16 @@ The new mark is **Bloom Seed**: four pastel tonal petals (lavender, pink, mint, 
 | `RunHistoryStore.kt` | Local-only run records in SharedPreferences. |
 | `RootLogParserTest.kt`, `OfflineCheckParserTest.kt` | Six JVM unit tests executed by Gradle in Actions. |
 
+## Alpha6 — crash-safe reliability accounting
+
+- Before launching the native chain, `RunHistoryStore.markStarted` synchronously commits a pending-run journal entry. A kernel panic/reboot or transport kill cannot erase the fact that a run started.
+- On the next app-process launch, `recoverInterrupted` converts a pending entry into a conservative **Interrupted · panic or reboot suspected** record. It never claims a confirmed panic or root. If completion was already saved for that run id, recovery de-duplicates instead of adding a second record.
+- `ReliabilityStats` computes descriptive local counts and rates: recorded runs, verified percentage, other completed failures and interrupted percentage. History shows these as **observed reliability on this device only**, with an explicit small-sample/suspected-not-confirmed warning.
+- JUnit coverage now includes three test classes and eight tests (root parser, offline parser, reliability summary). No numerical reliability rate is invented; real values can only come from actual phone trials.
+
 ## Cloud verification evidence
+- **Alpha6 debug/test build — GitHub Actions run `51916515760`, success:** eight JVM tests passed and the debug APK assembled. SHA-256 `b9254055a6eadc73acf00a38a9e1182c33161bde12fb2ca36ffaafe3c49da7f9`; `aapt` confirmed versionCode `7`, versionName `0.3.0-alpha.6`, same package/SDK/ABIs and only app dynamic-receiver + Shizuku permissions. Debug signer SHA-256 `9f95765c…18458f`.
+- **Alpha6 signed prerelease — tag `app-v0.3.0-alpha.6`, GitHub Actions run `51916902486`, success:** asset `RootMyPoco-controller-app-v0.3.0-alpha.6.apk`, 40,792,980 bytes, SHA-256 `b78f38c5effeb7135f8287b0b9a861d4b60dc3a9a86c9b0aea90b2cfcd156d72`. `apksigner` verified the same persistent certificate `6a4a3181…fa0d`; release `aapt` metadata and payload hash checks passed.
 
 - **Debug/test build — GitHub Actions run `51913807806`, success:** `gradle :app:testDebugUnitTest` passed both test classes; `gradle :app:assembleDebug` succeeded. Debug APK SHA-256 `449d7732cb35f681793c64d2324578c732809453d849d8dc2865ef52771f93b5` (54 MB). `aapt` confirmed package `com.rootmypoco.munch`, versionCode `6`, versionName `0.3.0-alpha.5`, minSdk 33, targetSdk 35, native-code `arm64-v8a`, `armeabi-v7a`, `x86`, `x86_64`. `apksigner` verified the debug signature (`CN=Android Debug`, SHA-256 `8c37953e…a747`). Permissions were only the app's dynamic-receiver permission and Shizuku API permission; **no INTERNET permission**. The bundled payload hash check passed.
 - **Signed prerelease — tag `app-v0.3.0-alpha.5`, GitHub Actions run `51914229771`, success:** release `assembleRelease` completed; `apksigner` verified certificate `CN=RootMyPoco Personal Prerelease` SHA-256 `6a4a318104b8d27f309e747e9ea50dace35f9a40c817defca29d9eb2f59afa0d`. The experimental GitHub prerelease asset `RootMyPoco-controller-app-v0.3.0-alpha.5.apk` is 40,776,592 bytes with SHA-256 `a4bde035e5cc364b0cb9b91b71b438a7bda97fced3e403c7e64dcfe5a7144ed8`; release `aapt` metadata and the no-INTERNET permission check passed.

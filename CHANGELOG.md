@@ -7,6 +7,8 @@ development timeline. This project does not yet publish numbered releases.
 
 ### Added and implemented
 
+- **Alpha6 crash-safe reliability accounting:** `v0.3.0-alpha.6` (versionCode 7) synchronously journals a pending run before native execution. If the phone panics/reboots or the app is killed, the next process launch records a conservative `Interrupted · panic or reboot suspected` entry and de-duplicates already-completed runs. History shows descriptive local observed counts/rates (recorded, verified %, interrupted) with an explicit suspected-not-confirmed and small-sample warning. Added two JUnit tests for reliability statistics (eight tests total).
+
 - **M3 Bloom Android controller `v0.3.0-alpha.5` (versionCode 6):** dark, light and SYSTEM-following Compose appearance using the selected M3 Bloom tonal palette, rounded expressive typography/shapes and a floating Material dock. Seven screens: Home, Live, Checks, Integrity, History, Settings and Recovery.
 - **Streaming native run UI:** stdout/stderr are read incrementally while `RootSessionRunner` polls the durable native marker file at a low 1200 ms frequency. The UI maps markers to a six-step timeline (Preflight → Memory leak → Stage 1 SELinux → Stage 3 credentials → Repair & cleanup → Verified).
 - **Strict direct-evidence gate:** root is reported only when clean `uid=0(root) gid=0(root)`, `/proc/self/status` Uid/Gid zeros, `CapEff: 0000003fffffffff`, `ROOT_APP_OK`, `AUTO_RC=0` and `NATIVE_RC=0` are all present. Pure Kotlin parser unit tests cover success, missing evidence, dirty-boot refusal and in-progress logs.
@@ -18,6 +20,9 @@ development timeline. This project does not yet publish numbered releases.
 - **Bloom Seed app logo:** four pastel tonal petals around a dark plum verification seed with white check and lemon accent. Added SVG/PNG square mark and Poppins wordmark under `docs/designs/logo/`, plus Android adaptive launcher foreground/round icons wired in the manifest.
 
 ### Verified in the cloud
+
+- **Alpha6 debug/test run `51916515760` — success:** eight JVM tests passed; debug APK SHA-256 `b9254055a6eadc73acf00a38a9e1182c33161bde12fb2ca36ffaafe3c49da7f9`, versionCode 7 / versionName `0.3.0-alpha.6`, same verified package/SDK/ABIs and no INTERNET permission.
+- **Alpha6 signed prerelease run `51916902486` — success:** published `app-v0.3.0-alpha.6`, asset `RootMyPoco-controller-app-v0.3.0-alpha.6.apk` (40,792,980 bytes, SHA-256 `b78f38c5effeb7135f8287b0b9a861d4b60dc3a9a86c9b0aea90b2cfcd156d72`), persistent signer `6a4a3181…fa0d` verified, payload hash and metadata checks passed.
 
 - **Android debug/test run `51913807806` — success:** `:app:testDebugUnitTest` passed six JUnit tests; `:app:assembleDebug` succeeded. Debug APK SHA-256 `449d7732cb35f681793c64d2324578c732809453d849d8dc2865ef52771f93b5` (54 MB).
 - **Persistently signed prerelease run `51914229771` — success:** tag `app-v0.3.0-alpha.5` published as an experimental GitHub prerelease with `RootMyPoco-controller-app-v0.3.0-alpha.5.apk` (40,776,592 bytes), SHA-256 `a4bde035e5cc364b0cb9b91b71b438a7bda97fced3e403c7e64dcfe5a7144ed8`.
