@@ -122,4 +122,56 @@
       detail.textContent = on ? 'ON · durable trace polled while a run is active' : 'OFF · final trace only · for reliability A/B comparison';
     });
   }
+
+  /* Integrity · current not-configured state vs clearly labelled future-backend preview. */
+  const integrityDevice = $('#device-integrity');
+  const playPreviewButtons = $$('[data-play-preview]');
+  const integrityHint = $('#integrity-demo-hint');
+  const previewHints = {
+    'not-configured': '<b>Current build:</b> honest not-configured state. No INTERNET permission, no Play verdict requested.',
+    'configured': '<b>Illustrative future state:</b> server-normalized result with ✓ / × rows, SPIC-style groups and raw-response dialog. Not a real Google response.'
+  };
+  playPreviewButtons.forEach(btn => btn.addEventListener('click', () => {
+    const state = btn.dataset.playPreview;
+    integrityDevice.dataset.playState = state;
+    playPreviewButtons.forEach(b => b.classList.toggle('on', b === btn));
+    integrityHint.innerHTML = previewHints[state] || previewHints['not-configured'];
+  }));
+  const piModal = $('#pi-raw-modal');
+  const piJson = $('#pi-json');
+  const piCopy = $('#pi-copy');
+  const piCopyState = $('#pi-copy-state');
+  const piRecord = {
+    record: 'RootMyPoco Play Integrity preview',
+    illustrative_preview: true,
+    live_google_response: false,
+    source: 'future trusted backend · normalized verdict',
+    verified_by_backend: { signature: true, nonce: true, request_hash: true, timestamp: true },
+    verdicts: {
+      deviceRecognition: ['MEETS_DEVICE_INTEGRITY', 'MEETS_BASIC_INTEGRITY'],
+      strongIntegrity: 'FAIL',
+      appRecognition: 'PLAY_RECOGNIZED',
+      appLicensing: 'LICENSED'
+    },
+    requestDetails: { packageName: 'com.rootmypoco.munch', noncePreview: 'b7f3…c91a' }
+  };
+  let piCopyTimer = null;
+  function resetPiCopy() { window.clearTimeout(piCopyTimer); piCopy.textContent = 'Copy JSON'; piCopy.classList.remove('is-done'); piCopyState.textContent = 'Read-only preview'; }
+  function openPiRaw() { piJson.textContent = JSON.stringify(piRecord, null, 2); resetPiCopy(); piModal.classList.add('is-open'); piModal.setAttribute('aria-hidden', 'false'); }
+  function closePiRaw() { piModal.classList.remove('is-open'); piModal.setAttribute('aria-hidden', 'true'); }
+  const piRawBtn = $('[data-pi-raw]'); if (piRawBtn) piRawBtn.addEventListener('click', openPiRaw);
+  if (piModal) {
+    $('#pi-close').addEventListener('click', closePiRaw);
+    piModal.addEventListener('click', event => { if (event.target === piModal) closePiRaw(); });
+    document.addEventListener('keydown', event => { if (event.key === 'Escape' && piModal.classList.contains('is-open')) closePiRaw(); });
+    piCopy.addEventListener('click', async () => {
+      const ok = await copyText(piJson.textContent);
+      piCopy.textContent = ok ? 'Copied ✓' : 'Select & copy';
+      piCopy.classList.toggle('is-done', ok);
+      piCopyState.textContent = ok ? 'Copied to clipboard' : 'Clipboard unavailable here';
+      window.clearTimeout(piCopyTimer);
+      piCopyTimer = window.setTimeout(resetPiCopy, 1800);
+    });
+  }
+
 })();

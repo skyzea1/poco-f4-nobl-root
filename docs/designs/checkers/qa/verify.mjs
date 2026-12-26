@@ -130,6 +130,30 @@ for (const state of await page.locator('#device-integrity .play-pill').allTextCo
 for (const tri of await page.locator('#device-integrity .tri').allTextContents()) assert.equal(tri.trim(), '–');
 assert.match(await page.locator('#device-integrity .integrity-footnote').textContent(), /not a Play Integrity verdict/);
 pass('Integrity: local raw record is inspectable and marked illustrative; all four Play rows stay NOT CHECKED with unknown icons');
+assert.equal(await page.locator('#device-integrity').getAttribute('data-play-state'), 'not-configured');
+assert.equal(await page.locator('#device-integrity .play-state.future').isVisible(), false);
+await page.locator('[data-play-preview="configured"]').click();
+assert.equal(await page.locator('#device-integrity').getAttribute('data-play-state'), 'configured');
+assert.equal(await page.locator('#device-integrity .play-state.current').isVisible(), false);
+assert.equal(await page.locator('#device-integrity .play-state.future').isVisible(), true);
+assert.equal(await page.locator('#device-integrity .tri-badge.pass').count(), 3);
+assert.equal(await page.locator('#device-integrity .tri-badge.fail').count(), 1);
+const futureText = await page.locator('#device-integrity .play-state.future').innerText();
+assert.match(futureText, /ILLUSTRATIVE FUTURE STATE · NOT CURRENT BUILD/);
+assert.match(futureText, /MEETS_DEVICE_INTEGRITY/); assert.match(futureText, /PLAY_RECOGNIZED/); assert.match(futureText, /LICENSED/); assert.match(futureText, /signature · nonce · request hash · time/);
+assert.match(await page.locator('#integrity-demo-hint').innerText(), /Illustrative future state/);
+await page.locator('#device-integrity').screenshot({ path: path.join(outDir, '04b-integrity-future-preview.png') });
+await page.locator('[data-pi-raw]').click();
+assert.equal(await page.locator('#pi-raw-modal').getAttribute('aria-hidden'), 'false');
+const piRecord = JSON.parse(await page.locator('#pi-json').textContent());
+assert.equal(piRecord.illustrative_preview, true); assert.equal(piRecord.live_google_response, false); assert.equal(piRecord.verified_by_backend.signature, true); assert.equal(piRecord.verdicts.strongIntegrity, 'FAIL'); assert.equal(piRecord.verdicts.appLicensing, 'LICENSED');
+await page.waitForTimeout(220);
+await page.locator('#device-integrity').screenshot({ path: path.join(outDir, 'states', 'integrity-future-raw-dialog.png') });
+await page.locator('#pi-copy').click(); await page.waitForTimeout(120); assert.match(await page.locator('#pi-copy').textContent(), /Copied|Select/);
+await page.locator('#pi-close').click(); assert.equal(await page.locator('#pi-raw-modal').getAttribute('aria-hidden'), 'true');
+await page.locator('[data-play-preview="not-configured"]').click();
+assert.equal(await page.locator('#device-integrity').getAttribute('data-play-state'), 'not-configured'); assert.equal(await page.locator('#device-integrity .play-state.future').isVisible(), false); assert.match(await page.locator('#integrity-demo-hint').innerText(), /Current build/);
+pass('Integrity future preview: clearly labelled illustrative ✓/× rows, SPIC-style Device/App/Account/Request groups and raw backend dialog; current build returns to NOT CHECKED');
 
 /* History: earlier-run selection updates durable trace honestly. */
 assert.equal((await page.locator('#history-trace-title').textContent()).trim(), 'DURABLE TRACE · RUN 01');
@@ -168,6 +192,6 @@ pass('Settings: polling A/B switch changes state and copy; Integrity card report
 assert.equal(errors.length, 0, 'browser errors: ' + JSON.stringify(errors));
 pass('Zero JavaScript or console errors; mockups make no network or device calls');
 await browser.close();
-const report = { ok: true, baseline: 'RootMyPoco alpha10 M3 Bloom sources', gallery: 'docs/designs/checkers/index.html', viewport: '1560x1200 @2x', screenshots: screens.map(s => s[1] + '.png'), layouts, checks, errors };
+const report = { ok: true, baseline: 'RootMyPoco alpha10 M3 Bloom sources', gallery: 'docs/designs/checkers/index.html', viewport: '1560x1200 @2x', screenshots: screens.map(s => s[1] + '.png').concat(['04b-integrity-future-preview.png']), layouts, checks, errors };
 fs.writeFileSync(path.join(outDir, 'report.json'), JSON.stringify(report, null, 2));
 console.log('APPLIED_QA_OK ' + checks.length + ' checks; report=' + path.join(outDir, 'report.json'));

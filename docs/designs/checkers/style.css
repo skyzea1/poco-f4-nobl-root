@@ -383,3 +383,58 @@ html[data-theme="light"] .check-tail .pill{--pill-bg:rgba(255,255,255,.46);--pil
 .tcard .appearance-note{font-size:11.5px;line-height:16px;opacity:.86}
 .tcard .build-note{font-size:11.5px;line-height:16px;opacity:.84}
 .safety-card p{font-weight:500}
+
+/* Applied Integrity · SPIC grouped details + Play Integrity API Checker tri-state rows inside the existing five-tab M3 Bloom app */
+.demo-switch{display:inline-flex;gap:3px;margin-top:14px;padding:4px;border-radius:999px;background:#110c1a;border:1px solid #382d4d}
+.demo-switch button{border:0;border-radius:999px;background:transparent;color:#aa9cc0;padding:7px 11px;font-size:10.5px;font-weight:750;cursor:pointer}
+.demo-switch button.on{background:#d0bcff;color:#281747}
+.play-state.future{display:none}
+.device[data-play-state="configured"] .play-state.current{display:none}
+.device[data-play-state="configured"] .play-state.future{display:flex;flex-direction:column;gap:9px}
+.future-flag{display:inline-flex;align-items:center;gap:5px;align-self:flex-start;padding:5px 8px;border-radius:7px;background:var(--inset-strong);color:var(--on-peach);font:800 7.2px/11px Consolas,monospace;letter-spacing:.055em}
+.future-flag:before{content:"";width:5px;height:5px;border-radius:50%;background:#ffcf7e}
+.play-state.future h4{font-size:23px;line-height:28px}
+.tri-list{display:flex;flex-direction:column;gap:0;margin-top:1px}
+.tri-row{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid rgba(255,220,200,.12)}
+.tri-row:last-child{border-bottom:0}
+.tri-badge{width:30px;height:30px;flex:0 0 30px;border-radius:50%;display:grid;place-items:center;font:900 17px/1 Arial,sans-serif}
+.tri-badge.pass{background:#8ef0cc;color:#0d2b23}
+.tri-badge.fail{background:#ffb4ab;color:#690005}
+.tri-badge.unknown{background:#ffe08a;color:#493500}
+html[data-theme="light"] .tri-badge.pass{background:#0d6248;color:#fff}
+html[data-theme="light"] .tri-badge.fail{background:#b3261e;color:#fff}
+.tri-copy{flex:1;min-width:0}
+.tri-copy strong{display:block;color:var(--on-peach);font-size:13px;line-height:18px;font-weight:750;letter-spacing:-.005em}
+.tri-copy small{display:block;margin-top:1px;color:var(--on-peach);font:600 8.5px/13px Consolas,"DejaVu Sans Mono",monospace;opacity:.82;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tri-result{flex:0 0 auto;font:800 8px/1 Consolas,monospace;letter-spacing:.05em}
+.tri-result.pass{color:#8ef0cc}
+.tri-result.fail{color:#ffb4ab}
+.tri-result.unknown{color:#ffe08a}
+html[data-theme="light"] .tri-result.pass{color:#0d513e}
+html[data-theme="light"] .tri-result.fail{color:#8c1d18}
+html[data-theme="light"] .tri-result.unknown{color:#725200}
+.pi-groups{display:flex;flex-direction:column;gap:8px;margin-top:2px;padding:11px 12px;border-radius:16px;background:var(--inset-dark);color:var(--on-peach)}
+.pi-group+.pi-group{padding-top:8px;border-top:1px solid rgba(255,220,200,.14)}
+.pi-group-head{display:flex;flex-direction:column;gap:0}
+.pi-group-head strong{display:block;color:var(--on-peach);font-size:13px;line-height:18px;font-weight:750}
+.pi-group-head small{display:block;color:var(--on-peach);font-size:9px;line-height:13px;opacity:.76;font-weight:600}
+.pi-group-val{margin:3px 0 0;color:var(--on-peach);font:600 9px/14px Consolas,"DejaVu Sans Mono",monospace;overflow-wrap:anywhere}
+.pi-request-line{display:flex;justify-content:space-between;gap:10px;margin-top:3px;color:var(--on-peach);font:600 8.5px/13px Consolas,"DejaVu Sans Mono",monospace}
+.pi-request-line span{opacity:.74}.pi-request-line b{font-weight:700;text-align:right;overflow-wrap:anywhere}
+.pi-raw-btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;align-self:flex-start;border:0;background:transparent;color:var(--on-peach);font-size:11px;font-weight:750;padding:5px 0;cursor:pointer;opacity:.95}
+.pi-raw-btn .code{font:800 10px Consolas,monospace;letter-spacing:-.04em}
+.pi-raw-btn:hover{opacity:1;text-decoration:underline}
+.pi-modal{position:absolute;inset:0;z-index:40;display:flex;align-items:center;justify-content:center;padding:24px;background:rgba(7,4,13,.68);backdrop-filter:blur(3px);opacity:0;pointer-events:none;transition:opacity .18s}
+.pi-modal.is-open{opacity:1;pointer-events:auto}
+.pi-dialog{width:354px;max-height:590px;border-radius:24px;padding:21px 22px 17px;background:var(--terminal-bg);color:var(--terminal-ink);border:1px solid rgba(208,188,255,.14);box-shadow:0 24px 64px rgba(0,0,0,.5);display:flex;flex-direction:column;transform:translateY(8px);transition:transform .18s}
+.pi-modal.is-open .pi-dialog{transform:none}
+.pi-dialog-head{display:flex;align-items:center;gap:8px;color:var(--terminal-ink);font-size:18px;line-height:24px;font-weight:650;margin-bottom:6px}
+.pi-dialog-head .code{font:800 15px Consolas,monospace;color:var(--primary)}
+.pi-dialog-tag{color:var(--terminal-warm);font:700 7.6px/12px Consolas,monospace;letter-spacing:.055em;margin-bottom:10px}
+.pi-json{margin:0;padding:11px 12px;border-radius:13px;background:rgba(255,255,255,.055);border:1px solid rgba(255,255,255,.08);color:var(--terminal-ink);font:500 9px/15px Consolas,"DejaVu Sans Mono",monospace;white-space:pre-wrap;overflow-wrap:anywhere;overflow:auto;max-height:345px;user-select:text;scrollbar-width:none}
+.pi-json::-webkit-scrollbar{display:none}
+.pi-dialog-actions{display:flex;align-items:center;justify-content:flex-end;gap:13px;margin-top:13px}
+.pi-dialog-actions #pi-copy-state{margin-right:auto;color:var(--terminal-muted);font:600 8px Consolas,monospace}
+.pi-dialog-actions button{border:0;border-radius:999px;padding:7px 12px;background:transparent;color:var(--primary);font-size:10.5px;font-weight:750;cursor:pointer}
+.pi-dialog-actions #pi-copy{background:rgba(208,188,255,.13);border:1px solid rgba(208,188,255,.18)}
+.pi-dialog-actions #pi-copy.is-done{background:rgba(142,240,204,.16);border-color:rgba(142,240,204,.28);color:var(--terminal-green)}

@@ -201,17 +201,18 @@ ro.boot.flash.locked=1 · ro.boot.veritymode=enforcing</pre><div class="ev-tags"
 <section class="screen-row" id="screen-integrity">
   <aside class="screen-note">
     <div class="note-index"><i></i>04 · Secondary screen · Integrity</div>
-    <h2>Integrity, with <em>its receipts.</em></h2>
-    <p class="note-lede">Your mint hardware card and peach Play Integrity card stay in the same order, with the same honest headline. Applied ideas go deeper without inventing a verdict: the local attestation becomes inspectable, and the server-gated rows become clearer about what each one would mean.</p>
-    <div class="note-block applied"><h3>Applied inside this screen</h3><ul><li>Hardware facts keep your eight-cell grid and gain an expandable <b>raw local record</b> in the dark terminal style.</li><li>Play Integrity gains a fourth <b>App &amp; account</b> row and a distinct dash icon for every unknown state.</li><li>Local TEE evidence and server verdicts remain visibly separate. No green Play badge is fabricated.</li></ul></div>
-    <div class="note-block keep"><h3>Kept from your alpha10 app</h3><ul><li>Back button, title “Honest proof.” and exact subtitle.</li><li>Hardware attestation card and eight fact cells.</li><li>“Not configured”, prerequisites and refresh action.</li></ul></div>
-    <div class="note-state"><i></i>Sample state · local TEE verified · Play not checked</div>
-    <p class="note-hint"><b>Try it:</b> collapse or reopen “Raw attestation record”. It is marked illustrative, not a live response.</p>
+    <h2>Integrity, with <em>both languages.</em></h2>
+    <p class="note-lede">This is where the two Play Integrity designs land—without touching the five-tab dock. Your mint local-TEE card stays. The peach Google Play section now follows <b>Play Integrity API Checker</b> for plain tri-state verdict rows and <b>SPIC</b> for grouped Device / App / Account / Request details and the raw-response dialog.</p>
+    <div class="note-block applied"><h3>Applied inside this screen</h3><ul><li><b>Current build:</b> still <code>SERVER REQUIRED · NOT CONFIGURED</code>. Four neutral <code>NOT CHECKED</code> rows, prerequisites and no network call.</li><li><b>Future backend preview:</b> clearly labelled illustrative result with green ✓ / red × rows, SPIC-style grouped details and a dark raw-response dialog.</li><li>Local AndroidKeyStore TEE proof remains separate and inspectable. No green Play verdict is fabricated for the current build.</li></ul></div>
+    <div class="note-block keep"><h3>Kept from your alpha10 app</h3><ul><li>Integrity stays a secondary screen with back button—no sixth dock item.</li><li>Back button, “Honest proof.” and the mint hardware card.</li><li>Settings stays the place for backend status and prerequisites.</li></ul></div>
+    <div class="note-state"><i></i>Current build · local TEE verified · Play not configured</div>
+    <div class="demo-switch" role="group" aria-label="Integrity Play state preview"><button type="button" class="on" data-play-preview="not-configured">Current build</button><button type="button" data-play-preview="configured">Future backend preview</button></div>
+    <p class="note-hint" id="integrity-demo-hint"><b>Current build:</b> honest not-configured state. No INTERNET permission, no Play verdict requested.</p>
   </aside>
-  <div class="phone-column"><div class="device" id="device-integrity">
+  <div class="phone-column"><div class="device" id="device-integrity" data-play-state="not-configured">
     <div class="sb"><span>09:41</span><span class="sbr"><span class="sig"><i></i><i></i><i></i><i></i></span>5G<span class="batt"></span></span></div>
     <div class="app-content">
-      <header class="bloom-head bloom-head"><div class="head-row"><button class="backbtn" type="button" aria-label="Back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5m7-7-7 7 7 7"/></svg></button><span class="brand">RootMyPoco</span><span class="pill">INTEGRITY · 04</span></div><h3>Honest proof.</h3><p class="subtitle">Hardware signals now. Server verdicts only when configured.</p></header>
+      <header class="bloom-head"><div class="head-row"><button class="backbtn" type="button" aria-label="Back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5m7-7-7 7 7 7"/></svg></button><span class="brand">RootMyPoco</span><span class="pill">INTEGRITY · 04</span></div><h3>Honest proof.</h3><p class="subtitle">Hardware signals now. Server verdicts only when configured.</p></header>
       <div class="tcard tone-mint hardware-card">
         <div class="hw-top"><span class="hw-icon">✓</span><div class="hw-copy"><h5>Hardware attestation verified.</h5><p>Live AndroidKeyStore probe + shell-reported boot properties · offline, no quota.</p></div></div>
         <div class="fact-grid">
@@ -232,23 +233,52 @@ ro.boot.flash.locked=1 · ro.boot.veritymode=enforcing</pre><div class="ev-tags"
   <span class="k">"challenge_bound"</span>: <span class="w">true</span>,
   <span class="k">"boot_state"</span>: <span class="v">"Verified"</span>,
   <span class="k">"device_locked"</span>: <span class="w">true</span>,
-  <span class="k">"play_integrity"</span>: <span class="w">"NOT_CONFIGURED"</span>
+  <span class="k">"play_integrity"</span>: <span class="v">"NOT_CONFIGURED"</span>
 }</pre></div>
         </details>
       </div>
       <div class="tcard tone-peach play-card">
-        <span class="pill server-pill">SERVER REQUIRED</span>
-        <h4>Not configured</h4>
-        <p class="small">A trusted backend is not configured in this build. No Play Integrity verdict is requested or displayed.</p>
-        <div class="play-row"><span class="tri">–</span><div class="play-copy"><strong>Basic integrity</strong><small>meets basic Android integrity</small></div><span class="play-pill">NOT CHECKED</span></div>
-        <div class="play-row"><span class="tri">–</span><div class="play-copy"><strong>Device integrity</strong><small>genuine device · passes policy</small></div><span class="play-pill">NOT CHECKED</span></div>
-        <div class="play-row"><span class="tri">–</span><div class="play-copy"><strong>Strong integrity</strong><small>hardware-backed strong integrity</small></div><span class="play-pill">NOT CHECKED</span></div>
-        <div class="play-row"><span class="tri">–</span><div class="play-copy"><strong>App &amp; account</strong><small>app recognition · licensing · account details</small></div><span class="play-pill">NOT CHECKED</span></div>
-        <div class="play-why"><div class="label">To turn this on</div><p>Google Cloud project with Play Integrity enabled · Play Console linkage for package and signing certificate · trusted verification server · service-account credentials only on backend.</p></div>
-        <button class="primary-btn" type="button">Configure backend in Settings →</button>
+        <div class="play-state current">
+          <span class="pill server-pill">SERVER REQUIRED</span>
+          <h4>Not configured</h4>
+          <p class="small">A trusted backend is not configured in this build. No Play Integrity verdict is requested or displayed.</p>
+          <div class="play-row"><span class="tri">–</span><div class="play-copy"><strong>Basic integrity</strong><small>meets basic Android integrity</small></div><span class="play-pill">NOT CHECKED</span></div>
+          <div class="play-row"><span class="tri">–</span><div class="play-copy"><strong>Device integrity</strong><small>genuine device · passes policy</small></div><span class="play-pill">NOT CHECKED</span></div>
+          <div class="play-row"><span class="tri">–</span><div class="play-copy"><strong>Strong integrity</strong><small>hardware-backed strong integrity</small></div><span class="play-pill">NOT CHECKED</span></div>
+          <div class="play-row"><span class="tri">–</span><div class="play-copy"><strong>App &amp; account</strong><small>app recognition · licensing · account details</small></div><span class="play-pill">NOT CHECKED</span></div>
+          <div class="play-why"><div class="label">To turn this on</div><p>Google Cloud project with Play Integrity enabled · Play Console linkage for package and signing certificate · trusted verification server · service-account credentials only on backend.</p></div>
+          <button class="primary-btn" type="button">Configure backend in Settings →</button>
+        </div>
+        <div class="play-state future">
+          <span class="future-flag">ILLUSTRATIVE FUTURE STATE · NOT CURRENT BUILD</span>
+          <h4>Integrity result</h4>
+          <p class="small">Normalized by a trusted server. Device and app verdicts stay separate from RootMyPoco’s local TEE proof.</p>
+          <div class="tri-list" aria-label="Illustrative future server-verified verdicts">
+            <div class="tri-row"><span class="tri-badge pass">✓</span><div class="tri-copy"><strong>Device integrity</strong><small>MEETS_DEVICE_INTEGRITY</small></div><span class="tri-result pass">PASS</span></div>
+            <div class="tri-row"><span class="tri-badge pass">✓</span><div class="tri-copy"><strong>Basic integrity</strong><small>MEETS_BASIC_INTEGRITY</small></div><span class="tri-result pass">PASS</span></div>
+            <div class="tri-row"><span class="tri-badge fail">×</span><div class="tri-copy"><strong>Strong integrity</strong><small>MEETS_STRONG_INTEGRITY</small></div><span class="tri-result fail">FAIL</span></div>
+            <div class="tri-row"><span class="tri-badge pass">✓</span><div class="tri-copy"><strong>App &amp; account</strong><small>appRecognitionVerdict · appLicensingVerdict</small></div><span class="tri-result pass">PASS</span></div>
+          </div>
+          <div class="pi-groups" aria-label="SPIC-style grouped result details">
+            <div class="pi-group"><div class="pi-group-head"><strong>Device Integrity</strong><small>Device recognition verdict</small></div><p class="pi-group-val">MEETS_DEVICE_INTEGRITY · MEETS_BASIC_INTEGRITY</p></div>
+            <div class="pi-group"><div class="pi-group-head"><strong>App Integrity</strong><small>App recognition verdict</small></div><p class="pi-group-val">PLAY_RECOGNIZED</p></div>
+            <div class="pi-group"><div class="pi-group-head"><strong>Account Details</strong><small>App licensing verdict</small></div><p class="pi-group-val">LICENSED</p></div>
+            <div class="pi-group"><div class="pi-group-head"><strong>Request Details</strong><small>Bound and verified by the backend</small></div><div class="pi-request-line"><span>nonce</span><b>b7f3…c91a</b></div><div class="pi-request-line"><span>package</span><b>com.rootmypoco.munch</b></div><div class="pi-request-line"><span>verified</span><b>signature · nonce · request hash · time</b></div></div>
+          </div>
+          <button class="pi-raw-btn" type="button" data-pi-raw><span class="code">&lt;/&gt;</span><span>Raw backend response</span></button>
+          <div class="play-why"><div class="label">Why this is illustrative</div><p>RootMyPoco has no backend or INTERNET permission. This future-state sample demonstrates the target design only; it is not a Google verdict or a live response.</p></div>
+        </div>
       </div>
       <p class="integrity-footnote">Hardware signals are shell-visible properties. The attestation row comes from a fresh AndroidKeyStore key whose extension was parsed and certificate signatures checked offline; unavailable devices say so. This is not a Play Integrity verdict, and PASS is never shown without a real server response.</p>
       <button class="primary-btn lavender" type="button">Refresh offline evidence ↻</button>
+    </div>
+    <div class="pi-modal" id="pi-raw-modal" aria-hidden="true">
+      <div class="pi-dialog" role="dialog" aria-modal="true" aria-label="Illustrative raw backend response">
+        <div class="pi-dialog-head"><span class="code">&lt; &gt;</span><span>Raw backend response</span></div>
+        <div class="pi-dialog-tag">ILLUSTRATIVE PREVIEW · NOT A LIVE GOOGLE RESPONSE</div>
+        <pre class="pi-json" id="pi-json" tabindex="0"></pre>
+        <div class="pi-dialog-actions"><span id="pi-copy-state">Read-only preview</span><button type="button" id="pi-copy">Copy JSON</button><button type="button" id="pi-close">OK</button></div>
+      </div>
     </div>
   </div></div>
 </section>

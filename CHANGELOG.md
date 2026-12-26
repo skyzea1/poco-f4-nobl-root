@@ -3,6 +3,13 @@
 All notable project milestones, newest first. Dates are in the project's local
 development timeline. This project does not yet publish numbered releases.
 
+## 2026-12-27 — Final applied Integrity mockup: SPIC + Play Integrity API Checker inside five-tab RootMyPoco
+
+- **Five navigation items unchanged:** Home, Live, Checks, History and Settings stay the five bottom destinations. Integrity remains a secondary screen reached from Home/Settings; no sixth tab was added.
+- **Applied Integrity screen upgraded:** [`docs/designs/checkers/index.html`](docs/designs/checkers/index.html) now combines the local TEE card/raw record with **Play Integrity API Checker**-style plain tri-state rows and **SPIC**-style grouped Device Integrity / App Integrity / Account Details / Request Details plus a dark raw-response dialog.
+- **Honest default + future preview:** current build remains `SERVER REQUIRED · NOT CONFIGURED` with four neutral `NOT CHECKED` rows. A gallery-only switch labelled **Future backend preview** shows a clearly marked illustrative ✓/× result, grouped details, raw JSON Copy/OK; switching back restores NOT CHECKED. No real Google verdict is claimed.
+- **QA:** applied mockup QA extended to 10 checks — future preview visibility, three pass + one fail badge, groups, raw JSON flags (`illustrative_preview:true`, `live_google_response:false`), Copy/Close and return to current state. No Android code, APK or phone state changed.
+
 ## 2026-12-27 — Play Store photos retrieved; SPIC, Play Integrity API Checker and Advanced Root Checker rebuilt as HTML
 
 - **All unique photos fetched:** public listings expose 37 carousel slots but 22 unique screenshots — SPIC 4 (12 slots), Play Integrity API Checker 4, Advanced Root Checker 14 (21 slots). Original-resolution PNGs inspected; 540 px reference copies, icons and original URLs stored under [`docs/designs/playstore/references/`](docs/designs/playstore/references/).
