@@ -366,7 +366,7 @@ const finalResults = {};
 await page.goto(`${pageUrl}#mix/i,e,d,d,i,d,e/recovery`, { waitUntil: "load" });
 await page.waitForSelector("body.is-final");
 await page.waitForTimeout(180);
-for (const screen of SCREENS) {
+for (const screen of screens) {
   await page.locator(`.screen-button[data-screen='${screen}']`).click();
   const expectedPane = `concept-${finalExpected[screen]}`;
   await page.waitForFunction(({ paneId, screenName }) => {
