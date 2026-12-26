@@ -30,8 +30,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.unit.dp
 import com.rootmypoco.munch.BuildConfig
+import com.rootmypoco.munch.RootActions
+import com.rootmypoco.munch.KeyAttestationResult
+import com.rootmypoco.munch.KeyAttestationProbe
 import com.rootmypoco.munch.EXPECTED_KERNEL
 import com.rootmypoco.munch.EXPECTED_SHA256
 import com.rootmypoco.munch.REMOTE_PATH
@@ -89,6 +93,11 @@ fun RootMyPocoApp() {
         var checksLoading by remember { mutableStateOf(false) }
         var showRunConfirm by remember { mutableStateOf(false) }
         var showRebootConfirm by remember { mutableStateOf(false) }
+        var selectedActionIds by remember { mutableStateOf(RootActions.defaultSelected) }
+        var pollingEnabled by remember { mutableStateOf(prefs.getBoolean("polling", true)) }
+        var attestation by remember { mutableStateOf<KeyAttestationResult?>(null) }
+        val uriHandler = LocalUriHandler.current
+        LaunchedEffect(Unit) { attestation = withContext(Dispatchers.IO) { KeyAttestationProbe.run() } }
 
         val liveRaw = if (running) buildString { append(streamed); if (trace.isNotBlank()) append("\n--- DURABLE TRACE ---\n").append(trace) } else finalRaw.ifBlank { streamed }
         val analysis = RootLogParser.analyze(liveRaw, running, if (!running && finalRaw.isNotBlank()) finishExit else null)
@@ -131,7 +140,7 @@ fun RootMyPocoApp() {
                         val remoteHash = ShizukuController.capture(arrayOf("sha256sum", REMOTE_PATH)).trim().substringBefore(' ')
                         check(remoteHash.equals(EXPECTED_SHA256, ignoreCase = true)) { "On-device payload hash mismatch: ${remoteHash.take(16)}…" }
                         withContext(Dispatchers.Main) { prepLabel = "Starting native orchestrator…" }
-                        RootSessionRunner.run { event ->
+                        RootSessionRunner.run(RootActions.commandsFor(selectedActionIds), pollingEnabled) { event ->
                             withContext(Dispatchers.Main) {
                                 when (event) {
                                     is RootSessionEvent.Stdout -> { streamed = streamed + event.line + "\n"; if (prepLabel.isNotBlank() && event.line.isNotBlank()) prepLabel = "" }
@@ -181,12 +190,12 @@ fun RootMyPocoApp() {
                     when (screen) {
                         AppScreen.HOME -> HomeScreen(colors, compatible, bridgeGranted, running, analysis, sessionVerified, runs.firstOrNull(), offlineReport, runs, { screen = it }, { showRunConfirm = true }, { showRebootConfirm = true }, {
                             if (bridgeRunning) ShizukuController.requestPermission { scope.launch(Dispatchers.Main) { refreshBridge() } } else refreshBridge()
-                        }, bridgeRunning)
+                        }, bridgeRunning, selectedActionIds, { id -> if (!running && !sessionVerified) selectedActionIds = if (id in selectedActionIds) selectedActionIds - id else selectedActionIds + id })
                         AppScreen.LIVE -> LiveScreen(colors, running, analysis, sessionVerified, elapsedMs, if (running) liveRaw else finalRaw.ifBlank { streamed }, { showRunConfirm = true }, { showRebootConfirm = true }, compatible, bridgeGranted, prepLabel)
                         AppScreen.CHECKS -> ChecksScreen(colors, offlineReport, checksLoading, bridgeGranted) { refreshChecks() }
-                        AppScreen.INTEGRITY -> IntegrityScreen(colors, offlineReport, strongBoxAdvertised, { screen = detailReturn }, { detailReturn = screen; screen = AppScreen.SETTINGS }, { refreshChecks() })
+                        AppScreen.INTEGRITY -> IntegrityScreen(colors, offlineReport, strongBoxAdvertised, attestation, { screen = detailReturn }, { detailReturn = screen; screen = AppScreen.SETTINGS }, { refreshChecks() })
                         AppScreen.HISTORY -> HistoryScreen(colors, runs, { RunHistoryStore.clear(context); runs = emptyList() }, { screen = AppScreen.HOME })
-                        AppScreen.SETTINGS -> SettingsScreen(colors, themeMode, { mode -> themeMode = mode; prefs.edit().putString("theme", mode.name).apply() }, bridgeStatus, bridgeGranted, BuildConfig.VERSION_NAME, BuildConfig.DEBUG, runs.size, offlineReport) { detailReturn = AppScreen.SETTINGS; screen = AppScreen.INTEGRITY }
+                        AppScreen.SETTINGS -> SettingsScreen(colors, themeMode, { mode -> themeMode = mode; prefs.edit().putString("theme", mode.name).apply() }, bridgeStatus, bridgeGranted, BuildConfig.VERSION_NAME, BuildConfig.DEBUG, runs.size, offlineReport, pollingEnabled, { enabled -> pollingEnabled = enabled; prefs.edit().putBoolean("polling", enabled).apply() }, { runCatching { uriHandler.openUri("https://github.com/skyzea1/poco-f4-nobl-root/releases/latest") }.onFailure { Toast.makeText(context, "Could not open release page", Toast.LENGTH_SHORT).show() } }, attestation) { detailReturn = AppScreen.SETTINGS; screen = AppScreen.INTEGRITY }
                         AppScreen.RECOVERY -> RecoveryScreen(colors, runs.firstOrNull(), sessionVerified, bridgeGranted, { screen = AppScreen.HOME }, { screen = AppScreen.HISTORY }, { showRebootConfirm = true })
                     }
                 }

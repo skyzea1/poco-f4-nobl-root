@@ -36,6 +36,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.rootmypoco.munch.CheckTone
 import com.rootmypoco.munch.HardwareSummary
+import com.rootmypoco.munch.RootActions
+import com.rootmypoco.munch.KeyAttestationResult
 import com.rootmypoco.munch.OfflineReport
 import com.rootmypoco.munch.RootAnalysis
 import com.rootmypoco.munch.RunRecord
@@ -47,7 +49,7 @@ private fun heroBrush(colors: BloomPalette) = Brush.linearGradient(listOf(colors
 private fun formatElapsed(ms: Long): String { val total = (ms / 1000).coerceAtLeast(0); return "%02d:%02d".format(total / 60, total % 60) }
 
 @Composable
-fun HomeScreen(colors: BloomPalette, compatible: Boolean, bridgeGranted: Boolean, running: Boolean, analysis: RootAnalysis, sessionVerified: Boolean, lastRun: RunRecord?, offline: OfflineReport?, runs: List<RunRecord>, onNavigate: (AppScreen) -> Unit, onRun: () -> Unit, onReboot: () -> Unit, onGrant: () -> Unit, bridgeRunning: Boolean) {
+fun HomeScreen(colors: BloomPalette, compatible: Boolean, bridgeGranted: Boolean, running: Boolean, analysis: RootAnalysis, sessionVerified: Boolean, lastRun: RunRecord?, offline: OfflineReport?, runs: List<RunRecord>, onNavigate: (AppScreen) -> Unit, onRun: () -> Unit, onReboot: () -> Unit, onGrant: () -> Unit, bridgeRunning: Boolean, selectedActions: Set<String> = RootActions.defaultSelected, onToggleAction: (String) -> Unit = {}) {
     val heroTitle = when { running -> "Working on it."; sessionVerified -> "Root active!"; lastRun?.verified == true -> "Last run passed."; compatible -> "Ready when you are."; else -> "Unsupported device." }
     val heroSub = when {
         running -> "Keep the phone connected. Current phase: ${analysis.currentPhase}."
@@ -70,6 +72,18 @@ fun HomeScreen(colors: BloomPalette, compatible: Boolean, bridgeGranted: Boolean
     if (sessionVerified) PrimaryAction("Reboot to clean up ↻", onReboot, enabled = bridgeGranted, icon = Icons.Rounded.Refresh)
     else PrimaryAction(if (running) "Rooting…" else "Run temporary root", onRun, enabled = compatible && bridgeGranted && !running, icon = if (running) null else Icons.Rounded.Refresh)
     if (!bridgeGranted) PrimaryAction(if (bridgeRunning) "Grant Shizuku permission" else "Refresh Shizuku status", onGrant, enabled = !running, background = colors.lavender, foreground = colors.onLavender)
+    if (!sessionVerified) TonalCard(colors.sky, colors.onSky, padding = 15.dp, spacing = 4.dp) {
+        Text("ROOT-SESSION ACTIONS", style = MaterialTheme.typography.labelMedium, color = colors.onSky.copy(alpha = 0.82f))
+        Text("Read-only diagnostics sent to the verified root child during the next run. No arbitrary command text.", style = MaterialTheme.typography.bodySmall, color = colors.onSky.copy(alpha = 0.88f))
+        RootActions.optional.forEach { action ->
+            val checked = action.id in selectedActions
+            Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).clickable(enabled = !running) { onToggleAction(action.id) }.padding(vertical = 5.dp), verticalAlignment = Alignment.CenterVertically) {
+                Text(if (checked) "✓" else "○", style = MaterialTheme.typography.titleMedium, color = colors.onSky, fontWeight = FontWeight.ExtraBold)
+                Spacer(Modifier.width(8.dp))
+                Column(Modifier.weight(1f)) { Text(action.label, style = MaterialTheme.typography.titleMedium, color = colors.onSky); Text(action.description, style = MaterialTheme.typography.bodySmall, color = colors.onSky.copy(alpha = 0.82f)) }
+            }
+        }
+    }
     val checks = offline?.checks.orEmpty()
     val goodChecks = checks.count { it.tone == CheckTone.GOOD }
     val hw = offline?.hardware
@@ -84,7 +98,7 @@ fun HomeScreen(colors: BloomPalette, compatible: Boolean, bridgeGranted: Boolean
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         Text("View live trace →", modifier = Modifier.clip(RoundedCornerShape(8.dp)).clickable { onNavigate(AppScreen.LIVE) }.padding(vertical = 4.dp), style = MaterialTheme.typography.bodySmall, color = colors.primary, fontWeight = FontWeight.Bold)
         Spacer(Modifier.weight(1f))
-        Text("v0.3.0-alpha.8 · 2a934e5", style = MaterialTheme.typography.bodySmall, color = colors.muted)
+        Text("v0.3.0-alpha.9 · 2a934e5", style = MaterialTheme.typography.bodySmall, color = colors.muted)
     }
     if (!compatible) TonalCard(colors.peach, colors.onPeach) { Text("Unsupported exact build", style = MaterialTheme.typography.titleMedium); Text("Expected munch · 4.19.157-perf-g1f9b135a6fcc. The run action is disabled.", style = MaterialTheme.typography.bodySmall) }
 }
@@ -212,17 +226,20 @@ fun ChecksScreen(colors: BloomPalette, report: OfflineReport?, loading: Boolean,
 }
 
 @Composable
-fun IntegrityScreen(colors: BloomPalette, report: OfflineReport?, strongBoxAdvertised: Boolean, onBack: () -> Unit, onOpenSettings: () -> Unit, onRefresh: () -> Unit) {
+fun IntegrityScreen(colors: BloomPalette, report: OfflineReport?, strongBoxAdvertised: Boolean, attestation: KeyAttestationResult?, onBack: () -> Unit, onOpenSettings: () -> Unit, onRefresh: () -> Unit) {
     BloomHeader(colors, "INTEGRITY · 04", "Honest proof.", "Hardware signals now. Server verdicts only when configured.", onBack)
     val hw = report?.hardware ?: HardwareSummary(strongBoxAdvertised = strongBoxAdvertised)
+    val proofTitle = when { attestation?.hardwareBacked == true -> "Hardware attestation verified."; report?.available == true && hw.lockedSignals -> "Boot chain locked."; else -> "Hardware signals need review." }
     TonalCard(colors.mint, colors.onMint, padding = 16.dp, spacing = 10.dp) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Box(Modifier.size(50.dp).background(if (colors.dark) colors.success else Color(0xFF0D6248), RoundedCornerShape(18.dp)), contentAlignment = Alignment.Center) { Text("✓", color = if (colors.dark) Color(0xFF0D2B23) else Color.White, fontSize = 25.sp, fontWeight = FontWeight.ExtraBold) }
             Spacer(Modifier.width(12.dp))
-            Column(Modifier.weight(1f)) { Text(if (report?.available == true && hw.lockedSignals) "Boot chain locked." else "Hardware signals need review.", style = MaterialTheme.typography.titleLarge, color = colors.onMint); Text("Shell-reported verified-boot properties · offline, no quota.", style = MaterialTheme.typography.bodySmall, color = colors.onMint.copy(alpha = 0.9f)) }
+            Column(Modifier.weight(1f)) { Text(proofTitle, style = MaterialTheme.typography.titleLarge, color = colors.onMint); Text("Live AndroidKeyStore probe + shell-reported boot properties · offline, no quota.", style = MaterialTheme.typography.bodySmall, color = colors.onMint.copy(alpha = 0.9f)) }
         }
         val facts = listOf("Bootloader" to hw.deviceState.ifBlank { "unknown" }.uppercase(), "Verified boot" to hw.bootState.ifBlank { "unknown" }.uppercase(), "dm-verity" to hw.verityMode.ifBlank { "unknown" }.uppercase(), "TEE backend" to hw.teeType.ifBlank { hw.keystoreHardware }.ifBlank { "not reported" }.uppercase(), "StrongBox" to if (hw.strongBoxAdvertised) "ADVERTISED" else "not reported", "Checked" to if (report?.available == true) "offline · now" else "refresh")
-        facts.chunked(2).forEach { row -> Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(7.dp)) { row.forEach { (label, value) -> Column(Modifier.weight(1f).background(Color.White.copy(alpha = if (colors.dark) 0.08f else 0.42f), RoundedCornerShape(14.dp)).padding(horizontal = 10.dp, vertical = 8.dp)) { Text(label, style = MaterialTheme.typography.labelSmall, color = colors.onMint.copy(alpha = 0.76f)); Text(value, style = MaterialTheme.typography.labelMedium, color = colors.onMint, maxLines = 1) } }; if (row.size == 1) Spacer(Modifier.weight(1f)) } }
+        val attValue = when { attestation == null -> "CHECKING…"; !attestation.available -> "UNAVAILABLE"; attestation.hardwareBacked -> "${attestation.parsed?.attestationLevelLabel} · ${attestation.verifiedBootStateLabel} · locked=${attestation.deviceLocked}".uppercase(); else -> "PARSED · CHECK FAILED" }
+        val chainValue = when { attestation == null -> "CHECKING…"; attestation.chainSignaturesValid -> "SIGNATURES OK · ${attestation.chainLength} CERTS"; else -> "NOT VERIFIED" }
+        (facts + listOf("Key attestation" to attValue, "Attestation chain" to chainValue)).chunked(2).forEach { row -> Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(7.dp)) { row.forEach { (label, value) -> Column(Modifier.weight(1f).background(Color.White.copy(alpha = if (colors.dark) 0.08f else 0.42f), RoundedCornerShape(14.dp)).padding(horizontal = 10.dp, vertical = 8.dp)) { Text(label, style = MaterialTheme.typography.labelSmall, color = colors.onMint.copy(alpha = 0.76f)); Text(value, style = MaterialTheme.typography.labelMedium, color = colors.onMint, maxLines = 1) } }; if (row.size == 1) Spacer(Modifier.weight(1f)) } }
     }
     TonalCard(colors.peach, colors.onPeach, padding = 16.dp, spacing = 9.dp) {
         BloomPill("SERVER REQUIRED", if (colors.dark) colors.lemon else colors.lemon, if (colors.dark) colors.onLemon else colors.onLemon)
@@ -234,7 +251,7 @@ fun IntegrityScreen(colors: BloomPalette, report: OfflineReport?, strongBoxAdver
         Column(Modifier.fillMaxWidth().background(if (colors.dark) Color.Black.copy(alpha = 0.15f) else Color.White.copy(alpha = 0.34f), RoundedCornerShape(16.dp)).padding(11.dp)) { Text("TO TURN THIS ON", style = MaterialTheme.typography.labelSmall, color = colors.onPeach.copy(alpha = 0.8f)); Spacer(Modifier.height(3.dp)); Text("Google Cloud project with Play Integrity enabled · Play Console linkage for package and signing certificate · trusted verification server · service-account credentials only on backend.", style = MaterialTheme.typography.bodySmall, color = colors.onPeach.copy(alpha = 0.92f)) }
         PrimaryAction("Configure backend in Settings →", onOpenSettings, icon = null)
     }
-    Text("Hardware signals are shell-visible verified-boot properties, not a verified Key Attestation chain or a Play Integrity verdict. Never displays PASS without a real server response.", style = MaterialTheme.typography.bodySmall, color = colors.muted, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth().padding(horizontal = 4.dp))
+    Text("Hardware signals are shell-visible properties. The attestation row comes from a fresh AndroidKeyStore key whose extension was parsed and certificate signatures checked offline; unavailable devices say so. This is not a Play Integrity verdict, and PASS is never shown without a real server response.", style = MaterialTheme.typography.bodySmall, color = colors.muted, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth().padding(horizontal = 4.dp))
     PrimaryAction("Refresh offline evidence", onRefresh, background = colors.lavender, foreground = colors.onLavender, icon = Icons.Rounded.Refresh)
 }
 

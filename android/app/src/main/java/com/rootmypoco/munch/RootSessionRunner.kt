@@ -24,16 +24,8 @@ object RootSessionRunner {
     const val ROOT_OUTPUT_PATH = "/data/local/tmp/gl12.out"
     private const val POLL_MS = 1200L
 
-    private val script = listOf(
-        "printf 'id\\ngetenforce\\ncat /proc/self/status | grep -E \"Uid|Gid|CapEff\"\\necho ROOT_APP_OK\\nexit\\n' | $REMOTE_PATH auto 2>&1",
-        "echo NATIVE_RC=\$?",
-        "echo ---TRACE---",
-        "cat $LOG_PATH 2>/dev/null",
-        "echo ---ROOT_OUTPUT---",
-        "tail -n 24 $ROOT_OUTPUT_PATH 2>/dev/null",
-    ).joinToString("\n")
-
-    suspend fun run(onEvent: suspend (RootSessionEvent) -> Unit) = coroutineScope {
+    suspend fun run(extraCommands: List<String> = emptyList(), pollingEnabled: Boolean = true, onEvent: suspend (RootSessionEvent) -> Unit) = coroutineScope {
+        val script = RootActions.buildScript(extraCommands)
         val process = try {
             ShizukuController.exec(arrayOf("sh", "-c", script))
         } catch (t: Throwable) {
@@ -66,13 +58,13 @@ object RootSessionRunner {
                 }
             } catch (_: Throwable) { /* transport ended with the remote process */ }
         }
-        val pollJob = launch(Dispatchers.IO) {
+        val pollJob = if (pollingEnabled) launch(Dispatchers.IO) {
             while (isActive) {
                 val trace = runCatching { ShizukuController.capture(arrayOf("tail", "-n", "140", LOG_PATH)).trim() }.getOrNull()
                 if (!trace.isNullOrBlank()) onEvent(RootSessionEvent.Trace(trace))
                 delay(POLL_MS)
             }
-        }
+        } else null
         var exitCode: Int? = null
         var transportError: String? = null
         try {
@@ -82,9 +74,9 @@ object RootSessionRunner {
         }
         outJob.join()
         errJob.join()
-        pollJob.cancelAndJoin()
+        pollJob?.cancelAndJoin()
         val finalTrace = runCatching { ShizukuController.capture(arrayOf("tail", "-n", "160", LOG_PATH)).trim() }.getOrDefault("")
-        val rootOutput = runCatching { ShizukuController.capture(arrayOf("tail", "-n", "24", ROOT_OUTPUT_PATH)).trim() }.getOrDefault("")
+        val rootOutput = runCatching { ShizukuController.capture(arrayOf("tail", "-n", "80", ROOT_OUTPUT_PATH)).trim() }.getOrDefault("")
         val raw = buildString {
             synchronized(stdout) { append(stdout) }
             synchronized(stderr) { if (stderr.isNotBlank()) append(stderr) }

@@ -37,6 +37,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.rootmypoco.munch.CheckTone
+import com.rootmypoco.munch.KeyAttestationResult
 import com.rootmypoco.munch.OfflineReport
 import com.rootmypoco.munch.ReliabilityStats
 import com.rootmypoco.munch.RunRecord
@@ -121,7 +122,7 @@ private fun MiniMetric(label: String, value: String, colors: BloomPalette, color
 }
 
 @Composable
-fun SettingsScreen(colors: BloomPalette, themeMode: ThemeMode, onThemeMode: (ThemeMode) -> Unit, bridgeStatus: String, bridgeGranted: Boolean, versionName: String, debugBuild: Boolean, runsCount: Int, report: OfflineReport?, onOpenIntegrity: () -> Unit) {
+fun SettingsScreen(colors: BloomPalette, themeMode: ThemeMode, onThemeMode: (ThemeMode) -> Unit, bridgeStatus: String, bridgeGranted: Boolean, versionName: String, debugBuild: Boolean, runsCount: Int, report: OfflineReport?, pollingEnabled: Boolean, onPollingChange: (Boolean) -> Unit, onCheckUpdates: () -> Unit, attestation: KeyAttestationResult?, onOpenIntegrity: () -> Unit) {
     BloomHeader(colors, "SETTINGS · 06", "Make it yours.", "M3 Bloom appearance, safeguards and build identity.")
     TonalCard(colors.lavender, colors.onLavender, padding = 15.dp, spacing = 9.dp) {
         Text("APPEARANCE", style = MaterialTheme.typography.labelMedium, color = colors.onLavender.copy(alpha = 0.82f))
@@ -141,9 +142,11 @@ fun SettingsScreen(colors: BloomPalette, themeMode: ThemeMode, onThemeMode: (The
         InfoRow("Verify payload SHA-256", "LOCKED · bundled asset and staged on-device file must both match", colors) { BloomToggle(true, colors) }
         InfoRow("Temporary memory-only root", "Reboot restores stock state · no partition is written", colors) { BloomToggle(true, colors) }
         InfoRow("Privileged bridge", bridgeStatus, colors) { BloomToggle(bridgeGranted, colors) }
+        InfoRow("Live log polling · 1200 ms", if (pollingEnabled) "ON · durable trace polled while a run is active" else "OFF · final trace only · for reliability A/B comparison", colors) { Box(Modifier.clip(CircleShape).clickable { onPollingChangeSafe(onPollingChange, !pollingEnabled) }.padding(4.dp)) { BloomToggle(pollingEnabled, colors) } }
     }
     TonalCard(colors.pink, colors.onPink, padding = 16.dp, spacing = 3.dp) {
         Text("INTEGRITY", style = MaterialTheme.typography.labelMedium, color = colors.onPink.copy(alpha = 0.82f), modifier = Modifier.padding(bottom = 4.dp))
+        InfoRow("Hardware key attestation", when { attestation == null -> "Probing AndroidKeyStore…"; attestation.hardwareBacked -> "${attestation.parsed?.attestationLevelLabel} · chain signatures verified · boot ${attestation.verifiedBootStateLabel} · device locked=${attestation.deviceLocked}"; attestation.available -> "Parsed, but hardware/chain/challenge checks were not all satisfied"; else -> "Unavailable on this device: ${attestation.error}" }, colors) { BloomPill(if (attestation?.hardwareBacked == true) "VERIFIED" else if (attestation == null) "CHECKING" else "CHECK", colors.onPink.copy(alpha = 0.14f), colors.onPink) }
         InfoRow("Offline root/tamper checks", if (report?.available == true) "${report.checks.size} shell-visible checks · no network permission" else "Not scanned · start Shizuku and open Checks", colors) { BloomPill(if (report?.available == true) "OFFLINE" else "IDLE", colors.onPink.copy(alpha = 0.14f), colors.onPink) }
         InfoRow("Play Integrity backend", "Not configured · trusted server required · credentials never in APK", colors) { BloomPill("NOT CONFIGURED", if (colors.dark) Color.Black.copy(alpha = 0.18f) else Color.White.copy(alpha = 0.46f), colors.onPink) }
         PrimaryAction("Open integrity report →", onOpenIntegrity, background = colors.primary, foreground = colors.onPrimary)
@@ -163,6 +166,7 @@ fun SettingsScreen(colors: BloomPalette, themeMode: ThemeMode, onThemeMode: (The
         }
         Text("Run archive · $runsCount saved locally", style = MaterialTheme.typography.bodySmall, color = colors.onLemon.copy(alpha = 0.84f))
     }
+    PrimaryAction("Check for updates on GitHub ↗", onCheckUpdates, background = colors.lavender, foreground = colors.onLavender)
     Text("Experimental temporary in-memory research tool · root is lost on reboot · no partition modified · GPL-2.0-only upstream research, see NOTICE. Hardware signals are platform-reported properties, not a verified attestation chain. This build requests no network permission.", style = MaterialTheme.typography.bodySmall, color = colors.muted, modifier = Modifier.padding(horizontal = 3.dp, vertical = 4.dp))
 }
 
@@ -198,3 +202,5 @@ fun RecoveryScreen(colors: BloomPalette, lastRun: RunRecord?, sessionVerified: B
         if (!bridgeGranted) Text("Reboot shortcut needs Shizuku permission. You can always reboot the phone manually.", style = MaterialTheme.typography.bodySmall, color = colors.muted, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
     }
 }
+
+private fun onPollingChangeSafe(callback: (Boolean) -> Unit, value: Boolean) = callback(value)
