@@ -84,7 +84,7 @@ fun HomeScreen(colors: BloomPalette, compatible: Boolean, bridgeGranted: Boolean
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         Text("View live trace →", modifier = Modifier.clip(RoundedCornerShape(8.dp)).clickable { onNavigate(AppScreen.LIVE) }.padding(vertical = 4.dp), style = MaterialTheme.typography.bodySmall, color = colors.primary, fontWeight = FontWeight.Bold)
         Spacer(Modifier.weight(1f))
-        Text("v0.3.0-alpha.7 · 2a934e5", style = MaterialTheme.typography.bodySmall, color = colors.muted)
+        Text("v0.3.0-alpha.8 · 2a934e5", style = MaterialTheme.typography.bodySmall, color = colors.muted)
     }
     if (!compatible) TonalCard(colors.peach, colors.onPeach) { Text("Unsupported exact build", style = MaterialTheme.typography.titleMedium); Text("Expected munch · 4.19.157-perf-g1f9b135a6fcc. The run action is disabled.", style = MaterialTheme.typography.bodySmall) }
 }

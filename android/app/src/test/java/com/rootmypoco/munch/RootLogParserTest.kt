@@ -54,4 +54,14 @@ class RootLogParserTest {
         assertEquals(StepState.ACTIVE, result.steps[2].state)
         assertEquals("Stage 1 · SELinux", result.currentPhase)
     }
+
+    @Test fun nativeZeroReturnWithoutAutoRcMarkerIsAccepted() {
+        val raw = success.replace("AUTO_RC=0\n", "")
+        assertFalse(raw.contains("AUTO_RC=0"))
+        val result = RootLogParser.analyze(raw, running = false, transportExit = 0)
+        assertTrue(result.evidence.nativeRcZero)
+        assertTrue(result.evidence.autoRcZero)
+        assertTrue(result.evidence.verified)
+        assertNull(result.failureExplanation)
+    }
 }

@@ -49,7 +49,8 @@ object RootLogParser {
             capFull = capStatus.containsMatchIn(raw),
             rootAppOk = hasLine(raw, "ROOT_APP_OK"),
             nativeRcZero = nativeRc.find(raw)?.groupValues?.getOrNull(1) == "0",
-            autoRcZero = autoRc.find(raw)?.groupValues?.getOrNull(1) == "0",
+            /* The verified 2a934e5 binary returns its exit status to the caller as NATIVE_RC=0 and does not emit an AUTO_RC text marker. Accept either direct zero return evidence. */
+            autoRcZero = nativeRc.find(raw)?.groupValues?.getOrNull(1) == "0" || autoRc.find(raw)?.groupValues?.getOrNull(1) == "0",
         )
         val preflightDone = raw.contains("auto-preflight-ok") || autoRc.find(raw)?.groupValues?.getOrNull(1) == "0"
         val refused = raw.contains("auto-refuse") || raw.contains("auto-preflight-fail")
