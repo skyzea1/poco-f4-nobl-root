@@ -3,6 +3,24 @@
 This directory contains the first Compose + Shizuku controller for the verified
 munch native orchestrator. It is a research/debug app, not a public root release.
 
+> **Current source: `v0.3.0-alpha.5` (versionCode 6) — M3 Bloom controller.** This section describes the current app; the older validation notes below are retained as project history.
+
+## M3 Bloom alpha5 — current controller
+
+- M3 Bloom dark, light and SYSTEM-following Compose appearance, with a new adaptive launcher icon (Bloom Seed) and version/payload label.
+- Seven screens: Home, Live, Checks, Integrity, History, Settings, Recovery. Five primary bottom destinations: Home, Live, Checks, History, Settings.
+- Native run streams stdout/stderr and low-frequency durable markers (1200 ms) into a live terminal and six-step phase timeline. Root is accepted only with clean uid/gid, full effective capabilities, `ROOT_APP_OK`, `AUTO_RC=0` and `NATIVE_RC=0`.
+- Failure explanations come from the actual native trace; partial stages never count as root.
+- Last-run result and up to eight full local run records, with trace copy and confirmed clearing.
+- Read-only offline root/tamper checks through Shizuku: SELinux mode, common `su`/root-manager artifacts and properties, system/vendor mount mode, verified-boot signals and durable temporary-session evidence. No INTERNET permission is requested.
+- Integrity is deliberately honest: it shows shell-visible boot-chain/hardware-advertised signals, **not** a verified Key Attestation chain. Play Integrity is always `Not configured / server required / NOT CHECKED`; no backend or credentials exist in this build.
+- Reboot shortcut asks for confirmation and uses Shizuku; manual reboot is always available.
+- Temporary-root commands remain bounded to the native helper's verified diagnostic list. No arbitrary root shell is exposed.
+
+**Cloud verification:** Actions run `51913807806` passed six JVM tests and assembled the debug APK. `aapt`/`apksigner` verified package `com.rootmypoco.munch`, versionCode 6, versionName `0.3.0-alpha.5`, minSdk 33, targetSdk 35, ABIs including `arm64-v8a`, only app/Shizuku permissions and no INTERNET permission. Debug APK SHA-256: `449d7732cb35f681793c64d2324578c732809453d849d8dc2865ef52771f93b5`. A tag-triggered persistently signed `app-v0.3.0-alpha.5` prerelease was published by Actions run `51914229771` as `RootMyPoco-controller-app-v0.3.0-alpha.5.apk` (40,776,592 bytes, SHA-256 `a4bde035e5cc364b0cb9b91b71b438a7bda97fced3e403c7e64dcfe5a7144ed8`), verified with the same persistent prerelease certificate `6a4a3181…fa0d`.
+
+**Still requires the phone:** alpha5 has not been installed or run end-to-end on-device in this round. Native trigger reliability/panic-rate statistics, low-frequency polling impact and UI/streaming/reboot behavior remain to be validated with direct device evidence. Full technical notes: [`docs/M3-BLOOM-CONTROLLER.md`](../docs/M3-BLOOM-CONTROLLER.md).
+
 ## What it does
 
 - Displays model, Android version, and kernel release.

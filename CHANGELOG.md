@@ -3,6 +3,36 @@
 All notable project milestones, newest first. Dates are in the project's local
 development timeline. This project does not yet publish numbered releases.
 
+## 2026-12-26 — M3 Bloom controller alpha5, cloud Phases 3–5, and Bloom Seed logo
+
+### Added and implemented
+
+- **M3 Bloom Android controller `v0.3.0-alpha.5` (versionCode 6):** dark, light and SYSTEM-following Compose appearance using the selected M3 Bloom tonal palette, rounded expressive typography/shapes and a floating Material dock. Seven screens: Home, Live, Checks, Integrity, History, Settings and Recovery.
+- **Streaming native run UI:** stdout/stderr are read incrementally while `RootSessionRunner` polls the durable native marker file at a low 1200 ms frequency. The UI maps markers to a six-step timeline (Preflight → Memory leak → Stage 1 SELinux → Stage 3 credentials → Repair & cleanup → Verified).
+- **Strict direct-evidence gate:** root is reported only when clean `uid=0(root) gid=0(root)`, `/proc/self/status` Uid/Gid zeros, `CapEff: 0000003fffffffff`, `ROOT_APP_OK`, `AUTO_RC=0` and `NATIVE_RC=0` are all present. Pure Kotlin parser unit tests cover success, missing evidence, dirty-boot refusal and in-progress logs.
+- **Failure explanation and retained trace:** partial stages, nonzero native return, refusal or transport loss never count as root; the live terminal and local run archive keep the captured log.
+- **Local run history:** up to eight records with timestamp, elapsed time, version, native return code, explanation and full log; copy trace and confirmed clear. Stored only in app-private SharedPreferences, no network permission.
+- **Offline root/tamper checks:** read-only Shizuku snapshot reports shell identity, SELinux mode, common `su`/root-manager paths and properties, system/vendor mount mode, verified-boot signals and completed temporary-session trace evidence. Explicitly distinguishes a memory-only RootMyPoco session from persistent root artifacts.
+- **Honest integrity screen:** shows shell-visible bootloader/verified-boot/dm-verity/TEE/StrongBox-advertised hardware signals. It is not a verified X.509 Key Attestation chain. Play Integrity is always `Not configured / server required / NOT CHECKED`; no backend URL, no service-account credential, no fabricated PASS.
+- **Reboot shortcut:** confirmed `reboot` request through Shizuku when permitted; manual reboot remains available.
+- **Bloom Seed app logo:** four pastel tonal petals around a dark plum verification seed with white check and lemon accent. Added SVG/PNG square mark and Poppins wordmark under `docs/designs/logo/`, plus Android adaptive launcher foreground/round icons wired in the manifest.
+
+### Verified in the cloud
+
+- **Android debug/test run `51913807806` — success:** `:app:testDebugUnitTest` passed six JUnit tests; `:app:assembleDebug` succeeded. Debug APK SHA-256 `449d7732cb35f681793c64d2324578c732809453d849d8dc2865ef52771f93b5` (54 MB).
+- **Persistently signed prerelease run `51914229771` — success:** tag `app-v0.3.0-alpha.5` published as an experimental GitHub prerelease with `RootMyPoco-controller-app-v0.3.0-alpha.5.apk` (40,776,592 bytes), SHA-256 `a4bde035e5cc364b0cb9b91b71b438a7bda97fced3e403c7e64dcfe5a7144ed8`.
+- Both APKs: package `com.rootmypoco.munch`, versionCode `6`, versionName `0.3.0-alpha.5`, minSdk 33, targetSdk 35, native-code includes `arm64-v8a`; payload asset SHA-256 check passed. Permissions are only the app dynamic-receiver permission and Shizuku API permission; **no INTERNET permission**.
+- Release `apksigner`: verifies; certificate `CN=RootMyPoco Personal Prerelease` SHA-256 `6a4a318104b8d27f309e747e9ea50dace35f9a40c817defca29d9eb2f59afa0d`, the same persistent prerelease signer as earlier tags.
+
+### Not yet verified — requires the connected phone
+
+- No statistically meaningful native success/panic rate is recorded; trigger reliability remains the main blocker.
+- Alpha5 has not been installed or driven end-to-end on-device in this cloud work round. UI rendering, streaming, Shizuku permission flow, reboot shortcut and regression of the verified root flow still need direct phone evidence.
+- Polling at 1200 ms is designed to be low-frequency, but its effect on native trigger reliability is not yet measured on the phone.
+- General interactive temporary-root actions remain intentionally limited to the native helper's bounded diagnostic list. The optional server-assisted Play Integrity client and verified Key Attestation chain are not implemented.
+
+See [`docs/M3-BLOOM-CONTROLLER.md`](docs/M3-BLOOM-CONTROLLER.md) for the architecture and evidence map.
+
 ## 2026-12-24 — Temporary in-memory root verified
 
 ### Verified
