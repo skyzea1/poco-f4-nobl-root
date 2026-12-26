@@ -182,7 +182,7 @@ The applied gallery at [skyzea1.github.io/poco-f4-nobl-root/checkers/](https://s
 
 The sample state is one verified temporary-root run; it is illustrative and not read from the user’s phone. RootMyPoco’s own permissive stage and uid-0 child are labelled as expected and scoped to this boot/run. `CLEAR` describes finite observations, not a clean-device guarantee. Local TEE evidence is kept separate from Play Integrity; all four Play rows remain `NOT CHECKED` and no server response is invented.
 
-**Implementation status:** visual proposal only. No Compose file, APK, phone state or native payload was changed. The applied HTML demonstrates the intended hierarchy and behaviour before any Android implementation is attempted.
+**Implementation status (updated 27 Dec 2026):** the current-build features shown in the applied HTML were implemented in the real Compose app as `v0.3.0-alpha.11` (versionCode 12), passed 20 JVM tests and built/signed in GitHub Actions. This includes evidence-first Checks, scoped Home/Live/History/Recovery evidence and the local TEE raw record with four not-checked Play rows. The future configured Play Integrity preview remains HTML-only illustration and is not APK behaviour. The phone was not connected, so on-device observation of alpha11 is pending; no native payload was changed.
 
 ## 7. Verification of the applied mockups
 

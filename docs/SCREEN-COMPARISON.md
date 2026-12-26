@@ -4,6 +4,8 @@
 **Full interactive new mockup:** [skyzea1.github.io/poco-f4-nobl-root/checkers/](https://skyzea1.github.io/poco-f4-nobl-root/checkers/)  
 **Source:** [`docs/designs/compare/`](designs/compare/) · [baseline HTML](designs/compare/current.html) · [comparison gallery](designs/compare/index.html)
 
+> **Implementation status (27 Dec 2026):** the current-build features in the “New” column were implemented in Android source as `v0.3.0-alpha.11` (versionCode 12), passed 20 JVM tests and were built/signed in the cloud. The illustrative future Play Integrity backend preview remains HTML-only and is not in the APK. Phone was not connected, so on-device UI observation of alpha11 is still pending.
+
 ## Method
 
 - **Current column:** faithful HTML baseline reconstructed from the installed alpha10 M3 Bloom Compose sources (`M3BloomTheme.kt`, `M3BloomComponents.kt`, `M3BloomScreens.kt`, `M3BloomSecondaryScreens.kt`, `OfflineChecks.kt`). The phone was not connected for capture, so this is explicitly a source-rendered baseline, **not a device screenshot**.
@@ -64,4 +66,4 @@
 
 [`qa/verify.mjs`](designs/compare/qa/verify.mjs) verifies all seven comparison pairs, natural pixel dimensions, changed/same notes, at-a-glance rows, Integrity future callout and the current baseline HTML (seven devices, five docks) with zero browser errors. **Latest cloud run:** [52015530655](https://github.com/skyzea1/poco-f4-nobl-root/actions/runs/52015530655).
 
-*This is a comparison of a source-rendered alpha10 baseline and an HTML proposal. No Android code, APK or phone state changed.*
+*This comparison captures the source-rendered alpha10 baseline against the applied HTML proposal. After approval, the current-build features were implemented in Compose as alpha11 (20 JVM tests, signed cloud prerelease); the illustrative future Play Integrity state remains HTML-only. No phone state or native payload changed.*

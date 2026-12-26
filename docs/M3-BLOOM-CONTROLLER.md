@@ -1,10 +1,10 @@
-# RootMyPoco M3 Bloom controller — alpha10
+# RootMyPoco M3 Bloom controller — alpha11
 
-**Version:** `0.3.0-alpha.10` (versionCode 11)  
+**Version:** `0.3.0-alpha.11` (versionCode 12)
 **Selected direction:** M3 Bloom, with dark, light and SYSTEM-following appearances.  
 **Build policy:** every compile, JUnit run, APK assembly, metadata check and signing check happens on GitHub Actions or the cloud Codespace. No Android/Gradle build runs on the user's PC.
 
-> **Verification boundary.** The alpha10 source compiles, its pure Kotlin tests pass, and its debug APK metadata/signature were verified in GitHub Actions. It has **not** been installed or run on the phone in this work round. Native trigger reliability and Shizuku-driven end-to-end behaviour still require direct device evidence. The app never reports root from a partial stage.
+> **Verification boundary.** The alpha11 source compiles, all 20 JVM tests pass, the debug APK assembled/verified and the persistently signed prerelease was built in GitHub Actions. Alpha11 has **not** been installed or run on the phone in this round because no device was connected; Compose rendering and touch behaviour still need on-device observation. Alpha9 remains the latest end-to-end on-device evidence for root, bounded actions, polling and local TEE attestation. Native trigger reliability remains a small-sample observation, not a guarantee. The app never reports root from a partial stage.
 
 ## What is implemented
 
@@ -36,10 +36,31 @@
 
 ### Phase 5 — logs, checks, integrity and chosen design
 
-- **5.1 Live logs:** implemented in `RootSessionRunner`, `RootLogParser`, the Live timeline and persistent run history. Polling reliability compared with the unobserved native run is **not yet measured on the phone**.
+- **5.1 Live logs:** implemented in `RootSessionRunner`, `RootLogParser`, the Live timeline and persistent run history. Alpha9 later compared polling ON/OFF on-device: both reached verified root and both saw a fail-closed refusal in a small sample; alpha11 adds the evidence notes, own-path annotation and terminal Copy.
 - **5.2 Offline root/tamper checks:** `OfflineChecksRunner` uses read-only shell commands through Shizuku. `OfflineCheckParser` reports bridge identity, SELinux mode, common `su`/root-manager paths, Magisk/KernelSU/APatch properties, system/vendor/product mount mode, verified-boot properties, and whether the durable RootMyPoco trace shows a completed temporary session. It explicitly distinguishes a memory-only session from persistent root artifacts. No network permission is requested or declared.
-- **5.3 Integrity honesty:** the Integrity screen shows shell-visible bootloader/verified-boot/dm-verity/TEE/StrongBox-advertised signals from platform properties. This is an **offline hardware-signal summary, not a verified X.509 Key Attestation chain**. Play Integrity is always `Not configured / server required / NOT CHECKED` in this build: there is no backend, no service-account credential, no Play verdict and no PASS claim. The optional server-assisted Play client remains future work.
+- **5.3 Integrity honesty:** alpha9 added a real offline AndroidKeyStore TEE attestation probe; alpha11 displays an inspectable raw local record derived from that actual result plus the shell hardware snapshot. Local TEE evidence is kept separate from Play. Play Integrity remains `Not configured / server required / NOT CHECKED`: no backend, no service-account credential, no Play verdict and no PASS claim. The future configured preview is HTML-only illustration, not APK behaviour.
 - **5.4 M3 Bloom:** implemented in Compose as the selected design direction. This supersedes the earlier generic teal/cyan/amber alpha4 appearance in current source. The HTML Final Themes review remains design history; the Android app intentionally implements M3 Bloom only.
+
+## Alpha11 — approved evidence-first UI implemented in Compose
+
+The applied HTML proposal was implemented in the real Android source without changing navigation. `BottomDestinations` is still exactly Home, Live, Checks, History and Settings; Integrity and Recovery remain secondary screens.
+
+### What changed in the app
+
+- **Home:** verified hero gains scoped `VERIFIED THIS RUN`, `MEMORY ONLY` and `uid 0 · full caps` badges. The sky card shown in the verified state becomes **Root-session actions · returned**. Values come from `RootActionEvidenceParser`, which reads only allowlisted `[session-cmd] <command>` blocks in the captured native output. Missing blocks are never invented; a fallback directs the user to Live.
+- **Live:** verified state gains a sky **How to read this run** card separating direct proof, expected own-root steps and scope. `TimelineStep.expectedOwnPath` is true only for Stage 1, which shows an **OUR PATH** pill when done. The terminal header gains Copy with a `Copied ✓` state. Raw terminal text remains selectable.
+- **Checks:** the seven real offline checks keep their mint summary and tonal colours. Summary label is now `CLEAR` and wording `0 flagged`; WARN rows read `FLAGGED`. Each row is clickable and expands to **Observed · How · Scope & limit · Raw** plus tags. `OfflineCheck` now carries those fields, populated from the actual snapshot by `OfflineCheckParser`; temporary-session evidence is expanded initially.
+- **Integrity:** the mint hardware card gains an expandable **Raw attestation record** built from the actual `KeyAttestationResult` and `HardwareSummary` (`available`, security levels, chain length/signature validity, challenge/hardware result, boot state, lock state, bootloader/verity/TEE properties, `play_integrity: NOT_CONFIGURED`). It is derived locally and explicitly not a Play response. The peach Play card adds the fourth **App & account** row; all four remain `NOT CHECKED` and the card stays `SERVER REQUIRED · NOT CONFIGURED`. The future tri-state/SPIC-grouped raw-response preview remains only in HTML.
+- **History:** verified featured runs show six proof chips and the “Ours — this run only” note. Earlier-run selection and raw trace behaviour are unchanged.
+- **Settings:** offline check row now reports the actual good count and informational count, e.g. `6/7 CLEAR` with `1 informational`, rather than a generic `OFFLINE` pill. Appearance, safety, payload and Play not-configured rows are otherwise unchanged.
+- **Recovery:** verified reports add a lavender **Direct evidence · this run only** card listing privilege proof, marker/return-code agreement, memory-only cleanup and the expected own-root SELinux path, before the existing mint safety card and numbered guidance.
+
+### Alpha11 verification
+
+- **Pure Kotlin tests:** 20 tests across seven classes. New `RootActionEvidenceParserTest` covers extraction of only selected allowlisted action blocks, exact capability summarisation, absence of invented output and the Stage 1 own-path flag. `OfflineCheckParserTest` now also asserts observed/how/scope/raw/tags for clean and flagged snapshots.
+- **Debug/test build:** GitHub Actions run `52017600350` success — all 20 JVM tests passed, debug APK assembled and metadata verified for versionCode 12 / `0.3.0-alpha.11`, package unchanged, no INTERNET permission.
+- **Signed prerelease:** tag `app-v0.3.0-alpha.11`, Actions run `52018113187` success — `RootMyPoco-controller-app-v0.3.0-alpha.11.apk`, 40,891,280 bytes, SHA-256 `47169245ad9ece56a8c2c9f6e963062d1f01b68016dd2a2fc2ff4733fc3dda55`, persistent signer `6a4a3181…fa0d`.
+- **Not done:** phone was not connected. Alpha11 was not installed and its Compose screens were not captured on-device. No native payload was executed for this UI round and native orchestrator/hash are unchanged (`2a934e5`, SHA-256 `6337bc73…b37377`).
 
 ## App logo
 
@@ -64,9 +85,10 @@ The new mark is **Bloom Seed**: four pastel tonal petals (lavender, pink, mint, 
 | `RootSessionRunner.kt` | Low-frequency streaming native session through Shizuku. |
 | `OfflineChecks.kt` | Pure offline snapshot parser plus read-only Shizuku runner. |
 | `RootActions.kt` | Allowlisted read-only commands sent to the verified root child. |
+| `RootActionEvidenceParser.kt` | Pure extractor for returned optional-action blocks from captured native stdout. |
 | `KeyAttestation.kt`, `KeyAttestationProbe.kt` | Pure DER attestation parser and AndroidKeyStore hardware probe. |
 | `RunHistoryStore.kt` | Local-only run records in SharedPreferences. |
-| `RootLogParserTest.kt`, `OfflineCheckParserTest.kt` | Six JVM unit tests executed by Gradle in Actions. |
+| `*Test.kt` under `android/app/src/test` | 20 JVM unit tests across seven classes executed by Gradle in Actions (alpha11). |
 
 ## Alpha6 — crash-safe reliability accounting
 
@@ -163,6 +185,8 @@ w-weak-spin-abort
 
 ## Cloud verification evidence
 
+- **Alpha11 debug/test build — GitHub Actions run `52017600350`, success:** all **20 JVM tests** passed; debug APK assembled/verified, versionCode 12 / versionName `0.3.0-alpha.11`.
+- **Alpha11 signed prerelease — tag `app-v0.3.0-alpha.11`, GitHub Actions run `52018113187`, success:** `RootMyPoco-controller-app-v0.3.0-alpha.11.apk`, 40,891,280 bytes, SHA-256 `47169245ad9ece56a8c2c9f6e963062d1f01b68016dd2a2fc2ff4733fc3dda55`, persistent signer `6a4a3181…fa0d`; published as experimental prerelease. Not installed on the phone in this round.
 - **Alpha10 debug/test build — GitHub Actions run `51997241943`, success:** all **17 JVM tests** passed; debug APK assembled/verified, versionCode 11 / versionName `0.3.0-alpha.10`.
 - **Alpha10 signed prerelease — tag `app-v0.3.0-alpha.10`, GitHub Actions run `51997663846`, success:** `RootMyPoco-controller-app-v0.3.0-alpha.10.apk`, 40,842,128 bytes, SHA-256 `dbac7d361cdf76ea36e969c72b6849c84362725262497dc5cd8ae29fcd9bef0a`, persistent signer `6a4a3181…fa0d`; published and installed on the phone without running native code.
 
@@ -179,7 +203,7 @@ w-weak-spin-abort
 
 ## Not verified yet / remaining work
 
-1. Phase 2.4 has no statistically meaningful native success/panic rate. Earlier device trials were mixed and native trigger variance remains the primary reliability risk.
-2. Alpha5 has not been installed or driven end-to-end on the connected phone. UI rendering, live marker streaming, Shizuku permission flow, reboot shortcut and run history need device screenshots/logs before claiming device validation.
-3. Polling every 1200 ms is intentionally low-frequency, but its effect on trigger reliability has not been measured in an A/B phone trial.
-4. The offline integrity screen uses platform-reported hardware signals. Real Android Key Attestation certificate-chain parsing/verification and an optional trusted Play Integrity backend are not implemented; the app truthfully shows `Not configured / NOT CHECKED` rather than fabricating a verdict.
+1. Native trigger reliability still has no statistically meaningful success/panic rate. Device trials were mixed and weak samples can fail closed; the alpha10 watchdog handles parked workers but awaits a live weak-sample observation.
+2. **Alpha11 has not been installed or observed on the phone.** The phone was disconnected in this round. Cloud compilation, 20 JVM tests, APK metadata and signing are verified; on-device rendering/touch behaviour of the new Home/Live/Checks/Integrity/History/Settings/Recovery additions remains to be checked.
+3. Local hardware evidence is now strong: alpha9 verified a real AndroidKeyStore TEE attestation chain on-device and alpha11 exposes its derived local record. An optional trusted Play Integrity backend is still intentionally not implemented; current Play rows are `NOT CHECKED`. The illustrative future-backend state exists only in HTML, never in the APK.
+4. The five-tab navigation and native payload are unchanged. No new permission, network access or persistent-root capability was added by alpha11.

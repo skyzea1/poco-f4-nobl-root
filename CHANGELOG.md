@@ -3,6 +3,18 @@
 All notable project milestones, newest first. Dates are in the project's local
 development timeline. This project does not yet publish numbered releases.
 
+## 2026-12-27 — Alpha11: approved evidence-first M3 Bloom UI implemented in the Android app
+
+- **Applied in real Compose code, not just HTML:** `v0.3.0-alpha.11` (versionCode 12) implements the approved current-build changes while keeping `BottomDestinations = Home, Live, Checks, History, Settings` unchanged. Integrity and Recovery remain secondary screens.
+- **Home:** verified hero gains scoped badges (`VERIFIED THIS RUN`, `MEMORY ONLY`, `uid 0 · full caps`). The verified-state sky card becomes **Root-session actions · returned**, populated by new `RootActionEvidenceParser` from actual allowlisted `[session-cmd]` output captured in the run. Missing blocks show a fallback instead of invented values.
+- **Live:** verified state gains **How to read this run**, the Stage 1 **OUR PATH** flag (`TimelineStep.expectedOwnPath`) and terminal Copy/Copied feedback. Timeline and raw terminal remain intact.
+- **Checks:** seven tonal rows become clickable evidence accordions showing Observed / How / Scope & limit / Raw + tags. `OfflineCheck` now carries these fields, populated by `OfflineCheckParser` from the real snapshot. Summary label `CHECKS` → `CLEAR`; wording `0 need review` → `0 flagged`; WARN pills read `FLAGGED`; temporary-session evidence is expanded initially.
+- **Integrity:** mint card gains an expandable raw local attestation record derived from the actual `KeyAttestationResult` + hardware snapshot, explicitly not a Play response. Peach Play card adds fourth **App & account** row; all rows remain `NOT CHECKED` under `SERVER REQUIRED · NOT CONFIGURED`. The illustrative future configured backend preview remains HTML-only and is not in the APK.
+- **History / Settings / Recovery:** verified History runs gain six proof chips and the “Ours — this run only” note; Settings reports actual good count + informational count (`6/7 CLEAR`, `1 informational`); verified Recovery adds the lavender **Direct evidence · this run only** card before existing safety guidance.
+- **Tests:** **20 JVM tests across seven classes** passed, including new `RootActionEvidenceParserTest` and expanded `OfflineCheckParserTest` assertions. Debug/test Actions run `52017600350` succeeded and verified debug APK metadata versionCode 12 / `0.3.0-alpha.11`, package/ABI unchanged and no INTERNET permission.
+- **Signed prerelease:** tag `app-v0.3.0-alpha.11`, Actions run `52018113187` succeeded and published `RootMyPoco-controller-app-v0.3.0-alpha.11.apk`, 40,891,280 bytes, SHA-256 `47169245ad9ece56a8c2c9f6e963062d1f01b68016dd2a2fc2ff4733fc3dda55`, persistent signer `6a4a3181…fa0d`. Native payload/hash and five-tab navigation unchanged.
+- **Not done this round:** phone was not connected. Alpha11 was not installed or UI-observed on-device; no native payload was executed. Cloud compile/tests/signing are verified; on-device rendering and touch observation remain pending. Docs, README, ROADMAP, android README, applied comparison/research docs updated; local checkout synced.
+
 ## 2026-12-27 — Current-alpha10 vs new-proposal comparison for every screen
 
 - **Baseline reconstructed:** built [`docs/designs/compare/current.html`](docs/designs/compare/current.html) from alpha10 M3 Bloom source and rendered all seven current screens at the same 430 px width/sample state as the new proposal. Explicitly labelled a source-rendered baseline, not a phone capture.
