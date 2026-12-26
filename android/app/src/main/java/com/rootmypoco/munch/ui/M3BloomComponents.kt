@@ -93,7 +93,7 @@ fun BloomHeader(colors: BloomPalette, eyebrow: String, title: String, subtitle: 
 }
 
 @Composable
-fun TonalCard(modifier: Modifier = Modifier, background: Color, contentColor: Color, padding: Dp = 17.dp, spacing: Dp = 8.dp, content: @Composable ColumnScope.() -> Unit) {
+fun TonalCard(background: Color, contentColor: Color, modifier: Modifier = Modifier, padding: Dp = 17.dp, spacing: Dp = 8.dp, content: @Composable ColumnScope.() -> Unit) {
     Surface(modifier = modifier.fillMaxWidth(), shape = RoundedCornerShape(30.dp), color = background, contentColor = contentColor) {
         Column(Modifier.padding(padding), verticalArrangement = Arrangement.spacedBy(spacing), content = content)
     }
