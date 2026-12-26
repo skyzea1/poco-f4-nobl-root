@@ -22,7 +22,7 @@ body.is-final .d-title, body.is-final .e-title, body.is-final .i-title { font-fa
 body.is-final .d-sub, body.is-final .e-sub, body.is-final .i-sub { font-family: var(--final-font); font-size: 13.5px; line-height: 1.5; font-weight: 500; letter-spacing: -.005em; }
 body.is-final .d-brand, body.is-final .e-brand, body.is-final .i-brand { font-family: var(--final-font); font-size: 17px; font-weight: 800; letter-spacing: -.025em; }
 body.is-final .d-label, body.is-final .e-label { font-family: var(--final-font); font-size: 9.5px; font-weight: 800; letter-spacing: .12em; }
-body.is-final .d-app article[data-screen="home"] > .d-btn, body.is-final .e-app article[data-screen="home"] > .e-glassbtn, body.is-final .i-app article[data-screen="home"] > .i-btn { min-height: 56px; font-size: 16px; font-size: 16px; font-weight: 700; letter-spacing: -.01em; }
+body.is-final .d-app article[data-screen="home"] > .d-btn, body.is-final .e-app article[data-screen="home"] > .e-glassbtn, body.is-final .i-app article[data-screen="home"] > .i-btn { min-height: 56px; font-size: 16px; font-weight: 700; letter-spacing: -.01em; }
 
 body.is-final .d-nav, body.is-final .e-dock, body.is-final .i-dock { left: 16px; right: 16px; bottom: 14px; height: 72px; border-radius: 36px; padding: 6px 8px; }
 body.is-final .d-nav { background: rgba(253,247,255,.97); border: 1px solid rgba(104,69,184,.17); box-shadow: 0 10px 24px rgba(73,54,119,.17); }
@@ -69,8 +69,9 @@ body.is-final .e-app article[data-screen="recovery"] .e-safe h3 { font-size: 25p
 body.is-final .e-app article[data-screen="recovery"] .e-safegrid span { padding: 7px 9px; font-size: 11.5px; }
 body.is-final .e-app article[data-screen="recovery"] .e-steps { margin-top: 13px; gap: 6px; }
 body.is-final .e-app article[data-screen="recovery"] .e-steps li { font-size: 12.5px; line-height: 1.48; }
-body.is-final .e-app article[data-screen="recovery"] .e-app article[data-screen="recovery"]-actions { margin-top: 13px; }
-body.is-final .e-app article[data-screen="recovery"] .e-app article[data-screen="recovery"]-actions .e-glassbtn { min-height: 50px; font-size: 14px; }
+
+body.is-final .e-app article[data-screen="recovery"] .e-recovery-actions { margin-top: 13px; }
+body.is-final .e-app article[data-screen="recovery"] .e-recovery-actions .e-glassbtn { min-height: 50px; font-size: 14px; }
 
 /* M3 Bloom screens (Checks + Integrity + Settings): keep tonal shapes, improve density and readability */
 body.is-final .d-app article[data-screen="checks"] .d-title, body.is-final .d-app article[data-screen="integrity"] .d-title, body.is-final .d-app article[data-screen="settings"] .d-title { font-size: 36px; }
