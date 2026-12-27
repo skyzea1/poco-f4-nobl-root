@@ -278,7 +278,7 @@ fun RootMyPocoScaffold(
                 Box(modifier = Modifier.fillMaxSize()) {
                     content(widthClass, innerPadding)
 
-                    AnimatedVisibility(
+                    androidx.compose.animation.AnimatedVisibility(
                         visible = searchOpen && searchQuery.isNotBlank(),
                         modifier = Modifier
                             .fillMaxSize()

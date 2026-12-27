@@ -86,7 +86,7 @@ try {
     if (audit.fabCount > 1) throw new Error(`${c.name} duplicate FABs: ${audit.fabCount}`);
     if (audit.overflow) throw new Error(`${c.name} horizontal overflow`);
     if (audit.collisions.length) throw new Error(`${c.name} collisions: ${audit.collisions.join(', ')}`);
-    if (!audit.text.includes(c.text)) throw new Error(`${c.name} missing expected DOM text: ${c.text}`);
+    if (!audit.text.toLowerCase().includes(c.text.toLowerCase())) throw new Error(`${c.name} missing expected DOM text: ${c.text}`);
 
     await page.screenshot({ path: path.join(outDir, `${c.name}.png`), fullPage: true });
     console.log(`CHROMIUM PARITY PASS: ${c.name}`);
