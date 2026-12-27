@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>RootMyPoco · Material 3 Expressive Controller</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="m3-scaffold" id="app-scaffold">
+    <!-- Adaptive Leading Navigation Rail (Medium collapsed / Expanded+ expanded with toggle) -->
+    <aside class="m3-nav-rail" id="nav-rail" aria-label="Primary navigation rail">
+      <div class="m3-rail-top">
+        <button class="m3-icon-btn m3-rail-toggle" id="rail-toggle" type="button" aria-label="Toggle navigation rail">☰</button>
+        <span class="m3-rail-brand">RootMyPoco</span>
+      </div>
+      <div class="m3-rail-fab-slot" id="rail-fab-slot">
+        <button class="m3-fab" data-canonical-fab="rail" type="button">
+          <span class="m3-fab-icon" aria-hidden="true">▶</span>
+          <span class="m3-fab-label">Run root</span>
+        </button>
+      </div>
+      <div class="m3-rail-divider" aria-hidden="true"></div>
+      <nav class="m3-rail-nav" id="rail-nav" aria-label="Primary rail destinations"></nav>
+    </aside>
+
+    <!-- Main Shell -->
+    <div class="m3-shell-main">
+      <!-- Single Global Top App Bar -->
+      <header class="m3-top-app-bar" id="top-app-bar">
+        <h1 class="m3-top-title" id="top-bar-title">RootMyPoco</h1>
+        <div class="m3-search-bar" id="global-search-bar" hidden>
+          <button class="m3-icon-btn" id="search-close-btn" type="button" aria-label="Close search">←</button>
+          <input class="m3-search-input" id="global-search-input" type="search" placeholder="Search checks, actions, logs, settings…" aria-label="Search RootMyPoco">
+          <button class="m3-icon-btn" id="search-clear-btn" type="button" aria-label="Clear search" hidden>✕</button>
+        </div>
+        <div class="m3-top-actions" id="top-bar-actions">
+          <button class="m3-icon-btn" id="refresh-diag-btn" type="button" aria-label="Refresh diagnostics" title="Refresh diagnostics" hidden>↻</button>
+          <button class="m3-icon-btn" id="search-open-btn" type="button" aria-label="Search" title="Search">⌕</button>
+          <span class="m3-device-chip" id="device-status-chip">munch · Ready</span>
+        </div>
+      </header>
+
+      <section class="m3-search-results" id="search-results" hidden aria-label="Search results"></section>
+
+      <main class="m3-content" id="main-content" tabindex="-1"></main>
+    </div>
+
+    <!-- Canonical Compact Extended FAB (Compact <600px only, hidden on Settings) -->
+    <button class="m3-fab m3-fab-compact" id="compact-fab" data-canonical-fab="compact" type="button">
+      <span class="m3-fab-icon" aria-hidden="true">▶</span>
+      <span class="m3-fab-label">Run root</span>
+    </button>
+
+    <!-- Bottom Navigation Bar (Compact <600px ONLY) -->
+    <nav class="m3-bottom-bar" id="bottom-nav" aria-label="Primary bottom navigation"></nav>
+  </div>
+
+  <!-- Transient M3 Snackbar -->
+  <div class="m3-snackbar" id="snackbar" role="status" aria-live="polite" hidden></div>
+
+  <!-- Modal Dialog / Recovery Sheet -->
+  <div class="m3-modal-backdrop" id="modal-backdrop" hidden>
+    <div class="m3-dialog" id="modal-dialog" role="dialog" aria-modal="true"></div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
