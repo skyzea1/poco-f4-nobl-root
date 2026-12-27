@@ -32,6 +32,8 @@ object RootSessionRunner {
     private val terminalWeakMarkers = listOf("w-stack-weak-fail-closed", "w-weak-spin-abort")
 
     suspend fun run(extraCommands: List<String> = emptyList(), pollingEnabled: Boolean = true, onEvent: suspend (RootSessionEvent) -> Unit) = coroutineScope {
+        // Snapshot any pre-existing durable log before launching so stale fail-closed markers from an earlier run never abort a new attempt.
+        val initialTrace = runCatching { ShizukuController.capture(arrayOf("tail", "-n", "160", LOG_PATH)).trim() }.getOrDefault("")
         val script = RootActions.buildScript(extraCommands)
         val process = try {
             ShizukuController.exec(arrayOf("sh", "-c", script))
@@ -66,9 +68,10 @@ object RootSessionRunner {
         }
         val pollJob = launch(Dispatchers.IO) {
             val interval = if (pollingEnabled) POLL_ON_MS else POLL_OFF_WATCHDOG_MS
+            delay(interval)
             while (isActive && abortReason.get() == null) {
                 val trace = runCatching { ShizukuController.capture(arrayOf("tail", "-n", "160", LOG_PATH)).trim() }.getOrNull()
-                if (!trace.isNullOrBlank()) {
+                if (!trace.isNullOrBlank() && trace != initialTrace) {
                     if (pollingEnabled) onEvent(RootSessionEvent.Trace(trace))
                     if (terminalWeakMarkers.any { trace.contains(it) }) {
                         abortReason.compareAndSet(null, "Native weak-sample reliability gate parked its worker before any kernel write; the controller terminated the stuck attempt.")
@@ -92,7 +95,8 @@ object RootSessionRunner {
         } else {
             transportError = if (outcome == "abort") abortReason.get() else "Native run exceeded the ${RUN_TIMEOUT_MS / 1000} s watchdog; the controller terminated the stuck remote attempt."
             // The fail-closed native worker intentionally spins in pause(). Kill only our staged binary, then release the remote shell.
-            runCatching { ShizukuController.capture(arrayOf("sh", "-c", "kill -9 $(pidof rootmypoco-munch-0.1) 2>/dev/null || true")) }
+            val binName = REMOTE_PATH.substringAfterLast('/')
+            runCatching { ShizukuController.capture(arrayOf("sh", "-c", "kill -9 $(pidof $binName) 2>/dev/null || true")) }
             runCatching { process.destroy() }
             waitJob.cancel()
         }

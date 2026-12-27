@@ -3,6 +3,17 @@
 All notable project milestones, newest first. Dates are in the project's local
 development timeline. This project does not yet publish numbered releases.
 
+## [0.4.0-alpha.4] - 2026-12-27
+
+### Fixed & Improved
+- **All 5 Optional Root-Child Diagnostics Enabled by Default & Persisted:** All 5 read-only recording checks (`Kernel identity`, `SELinux context`, `Capability sets`, `Resource limits`, `Mount view`) now default to ON (`5 of 5 selected`) and persist user changes in `SharedPreferences`.
+- **Fixed `OfflineCheckParser` False Negative on `2a934e5` Cleanup Traces:** Accepted `auto-stage1-ok` + `generic-cleanup-ok` + `session-shutdown` without requiring an `AUTO_RC=0` line inside `/data/local/tmp/gl12.log` (which the `2a934e5` native binary does not write to the trace file).
+- **Fixed Stale-Log Watchdog Race Condition (`RootSessionRunner`):** Captured the pre-run `/data/local/tmp/gl12.log` snapshot before launching and waited one interval so stale `w-stack-weak-fail-closed` markers from an earlier run can never falsely abort a fresh run.
+- **Fixed `ShizukuController.capture()` Pipe Deadlock Risk:** Drained `stderr` concurrently on a daemon thread while reading `stdout`.
+- **Fixed Auto-Refresh & Dynamic Play Integrity Tile State:** Offline checks now auto-run reliably after Shizuku grant even if an earlier ungranted check occurred, and auto-refresh immediately after a native run finishes. The Session `PLAY INTEGRITY` tile and `Raw JSON` attestation record now reflect saved local verification server settings dynamically, and the `Raw JSON` modal scroll container is height-bounded (`max = 340dp`).
+- **Clear `ENOMEM` (`perf mmap errno=12`) Failure Diagnosis:** Added an explicit explanation in `RootLogParser` for `perf mmap errno=12` fail-closed leak refusals.
+- **Tests:** Expanded to **28 JVM unit tests** across 8 classes (added `verified2a934e5TraceWithoutAutoRcMarkerIsClear` and `perfMmapEnomemIsExplainedAsFailClosedNoWrite`).
+
 ## [0.4.0-alpha.3] - 2026-12-27
 
 ### Added

@@ -20,7 +20,7 @@ class RootActionsTest {
     }
 
     @Test fun defaultActionsAreBoundedAndReadOnly() {
-        assertEquals(setOf("kernel", "context", "caps"), RootActions.defaultSelected)
+        assertEquals(setOf("kernel", "context", "caps", "limits", "mounts"), RootActions.defaultSelected)
         assertTrue(RootActions.optional.all { it.command in setOf("uname -a", "cat /proc/self/attr/current", "grep Cap /proc/self/status", "ulimit -a", "head -n 12 /proc/mounts") })
     }
 }

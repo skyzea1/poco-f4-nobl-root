@@ -69,8 +69,12 @@ object ShizukuController {
     fun capture(cmd: Array<String>): String {
         val process = exec(cmd)
         return try {
-            val stdout = process.inputStream.bufferedReader().use { it.readText() }
-            val stderr = process.errorStream.bufferedReader().use { it.readText() }
+            var stderr = ""
+            val errThread = Thread {
+                stderr = runCatching { process.errorStream.bufferedReader().use { it.readText() } }.getOrDefault("")
+            }.apply { isDaemon = true; start() }
+            val stdout = runCatching { process.inputStream.bufferedReader().use { it.readText() } }.getOrDefault("")
+            errThread.join(5_000)
             process.waitFor()
             stdout + stderr
         } finally {

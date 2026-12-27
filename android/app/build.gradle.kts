@@ -12,8 +12,8 @@ android {
         applicationId = "com.rootmypoco.munch"
         minSdk = 33
         targetSdk = 35
-        versionCode = 16
-        versionName = "0.4.0-alpha.3"
+        versionCode = 17
+        versionName = "0.4.0-alpha.4"
     }
     signingConfigs {
         create("release") {

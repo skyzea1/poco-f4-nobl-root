@@ -88,7 +88,7 @@ object M3SearchEngine {
         }
         val integrityKeywords = listOf(
             "Hardware key attestation" to "AndroidKeyStore TEE certificate chain & RootOfTrust",
-            "Play Integrity" to "Server required · Not configured · 4 unchecked tiers",
+            "Play Integrity & verification server" to "Add HTTPS verification server URL & Cloud project number locally",
             "Raw attestation record" to "Derived local JSON hardware & boot snapshot",
         )
         integrityKeywords.forEachIndexed { i, (title, sub) ->
@@ -115,6 +115,7 @@ object M3SearchEngine {
         }
         val settingsTopics = listOf(
             "Appearance & Dynamic Color" to "System, Light, Dark themes and Material You palette",
+            "Privileged Shizuku bridge (Wireless & USB)" to "Start Shizuku via Wireless debugging or USB — offline APK needs no GitHub access",
             "Live log polling" to "1200 ms durable trace polling toggle",
             "Payload & build identity" to "SHA-256 verification, version, signer, GitHub releases",
         )

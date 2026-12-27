@@ -115,7 +115,17 @@ fun RootMyPocoApp() {
         var checksLoading by remember { mutableStateOf(false) }
         var showRunConfirm by remember { mutableStateOf(false) }
         var showRebootConfirm by remember { mutableStateOf(false) }
-        var selectedActionIds by remember { mutableStateOf(RootActions.defaultSelected) }
+        var selectedActionIds by remember {
+            mutableStateOf(
+                if (prefs.contains("selected_actions")) {
+                    val saved = prefs.getStringSet("selected_actions", emptySet()).orEmpty()
+                    val valid = RootActions.optional.map { it.id }.toSet()
+                    saved.filter { it in valid }.toSet()
+                } else {
+                    RootActions.defaultSelected
+                },
+            )
+        }
         var pollingEnabled by remember { mutableStateOf(prefs.getBoolean("polling", true)) }
         var serverConfig by remember {
             mutableStateOf(
@@ -148,7 +158,7 @@ fun RootMyPocoApp() {
                 checksLoading = false
             }
         }
-        LaunchedEffect(bridgeGranted) { if (bridgeGranted && offlineReport == null) refreshDiagnostics() }
+        LaunchedEffect(bridgeGranted) { if (bridgeGranted && offlineReport?.available != true) refreshDiagnostics() }
 
         fun requestOrRefreshShizuku() {
             if (bridgeRunning) {
@@ -250,6 +260,7 @@ fun RootMyPocoApp() {
                 runs = RunHistoryStore.append(context, record)
                 selectedRunId = record.id
                 RunHistoryStore.clearPending(context)
+                if (bridgeGranted) refreshDiagnostics()
                 if (!verified) showRecoverySheet = true
                 showNotice(if (verified) "Temporary root verified for this session" else "Run finished without verified root")
             }
@@ -328,12 +339,15 @@ fun RootMyPocoApp() {
                     liveLog = if (running) liveRaw else finalRaw.ifBlank { streamed },
                     lastRun = runs.firstOrNull(),
                     offline = offlineReport,
+                    serverConfig = serverConfig,
                     runsCount = runs.size,
                     selectedActions = selectedActionIds,
                     returnedActions = RootActionEvidenceParser.parse(finalRaw.ifBlank { runs.firstOrNull()?.log.orEmpty() }, selectedActionIds),
                     onToggleAction = { id ->
                         if (!running && !sessionVerified) {
-                            selectedActionIds = if (id in selectedActionIds) selectedActionIds - id else selectedActionIds + id
+                            val next = if (id in selectedActionIds) selectedActionIds - id else selectedActionIds + id
+                            selectedActionIds = next
+                            prefs.edit().putStringSet("selected_actions", next).apply()
                         }
                     },
                     onGrantShizuku = { requestOrRefreshShizuku() },

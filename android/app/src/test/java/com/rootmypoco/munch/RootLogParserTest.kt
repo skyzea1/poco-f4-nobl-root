@@ -77,4 +77,15 @@ class RootLogParserTest {
         assertEquals(StepState.FAILED, result.steps.first { it.key == "stage1" }.state)
         assertEquals(StepState.DONE, result.steps.first { it.key == "leak" }.state)
     }
+
+    @Test fun perfMmapEnomemIsExplainedAsFailClosedNoWrite() {
+        val raw = listOf("auto-start", "auto-preflight-ok", "leak-start", "perf mmap failed errno=12", "NATIVE_RC=20", "---TRACE---").joinToString("\n")
+        val result = RootLogParser.analyze(raw, running = false, transportExit = 0)
+        assertTrue(result.finished)
+        assertFalse(result.evidence.verified)
+        assertNotNull(result.failureExplanation)
+        assertTrue(result.failureExplanation!!.contains("ENOMEM"))
+        assertTrue(result.failureExplanation!!.contains("perf mmap errno=12"))
+        assertEquals(20, result.nativeRc)
+    }
 }

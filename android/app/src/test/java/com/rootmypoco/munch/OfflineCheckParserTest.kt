@@ -68,4 +68,13 @@ class OfflineCheckParserTest {
         assertEquals(CheckTone.GOOD, mounts.tone)
         assertFalse(mounts.detail.contains("Writable or overlay-like"))
     }
+
+    @Test fun verified2a934e5TraceWithoutAutoRcMarkerIsClear() {
+        val traceWithoutAutoRc = clean.replace("AUTO_RC=0\n", "")
+        val report = OfflineCheckParser.parse(traceWithoutAutoRc, strongBoxAdvertised = false)
+        val session = report.checks.first { it.id == "temporary-session" }
+        assertEquals(CheckTone.GOOD, session.tone)
+        assertTrue(session.raw.contains("generic-cleanup-ok"))
+        assertTrue(session.raw.contains("session-shutdown"))
+    }
 }

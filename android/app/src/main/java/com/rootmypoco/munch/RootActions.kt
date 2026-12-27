@@ -11,7 +11,7 @@ object RootActions {
         RootActionOption("limits", "Resource limits", "Read ulimit values of the root child", "ulimit -a"),
         RootActionOption("mounts", "Mount view", "First 12 lines of /proc/mounts seen by root", "head -n 12 /proc/mounts"),
     )
-    val defaultSelected: Set<String> = setOf("kernel", "context", "caps")
+    val defaultSelected: Set<String> = optional.map { it.id }.toSet()
     private val requiredCommands = listOf("id", "getenforce", "cat /proc/self/status | grep -E \"Uid|Gid|CapEff\"", "echo ROOT_APP_OK")
 
     /** Selection is by allowlisted id only; unknown ids are ignored. */

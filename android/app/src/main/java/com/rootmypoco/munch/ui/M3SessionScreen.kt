@@ -82,6 +82,7 @@ fun SessionScreen(
     liveLog: String,
     lastRun: RunRecord?,
     offline: OfflineReport?,
+    serverConfig: PlayIntegrityServerConfig,
     runsCount: Int,
     selectedActions: Set<String>,
     returnedActions: List<ReturnedActionEvidence>,
@@ -121,6 +122,7 @@ fun SessionScreen(
                     prepLabel = prepLabel,
                     lastRun = lastRun,
                     offline = offline,
+                    serverConfig = serverConfig,
                     runsCount = runsCount,
                     selectedActions = selectedActions,
                     returnedActions = returnedActions,
@@ -168,6 +170,7 @@ fun SessionScreen(
                 prepLabel = prepLabel,
                 lastRun = lastRun,
                 offline = offline,
+                serverConfig = serverConfig,
                 runsCount = runsCount,
                 selectedActions = selectedActions,
                 returnedActions = returnedActions,
@@ -201,6 +204,7 @@ private fun SessionPrimaryPane(
     prepLabel: String,
     lastRun: RunRecord?,
     offline: OfflineReport?,
+    serverConfig: PlayIntegrityServerConfig,
     runsCount: Int,
     selectedActions: Set<String>,
     returnedActions: List<ReturnedActionEvidence>,
@@ -334,11 +338,15 @@ private fun SessionPrimaryPane(
             supporting = "Local history only",
             onClick = onOpenHistory,
         )
+        val configuredHost = serverConfig.serverUrl
+            .removePrefix("https://")
+            .removePrefix("HTTPS://")
+            .substringBefore('/')
         StatusOverviewTile(
             modifier = Modifier.weight(1f),
             label = "PLAY INTEGRITY",
-            value = "Not configured",
-            supporting = "Server required",
+            value = if (serverConfig.isConfigured) "Saved · offline" else "Not configured",
+            supporting = if (serverConfig.isConfigured) configuredHost.ifBlank { "Server saved" } else "Server required",
             onClick = { onOpenDiagnostics(DiagnosticsTab.INTEGRITY) },
         )
     }

@@ -138,7 +138,7 @@ object OfflineCheckParser {
             raw = "ro.boot.verifiedbootstate=${hw.bootState.ifBlank { "unknown" }} · ro.boot.vbmeta.device_state=${hw.deviceState.ifBlank { "unknown" }} · ro.boot.flash.locked=${hw.flashLocked.ifBlank { "unknown" }} · ro.boot.veritymode=${hw.verityMode.ifBlank { "unknown" }}",
             tags = listOf(if (hw.lockedSignals) "CLEAR" else "REVIEW", "BOOT START", "NOT ATTESTATION"),
         )
-        val completedCleanup = traceText.contains("auto-stage1-ok") && traceText.contains("generic-cleanup-ok") && traceText.contains("session-shutdown") && traceText.contains("AUTO_RC=0")
+        val completedCleanup = traceText.contains("auto-stage1-ok") && traceText.contains("generic-cleanup-ok") && traceText.contains("session-shutdown")
         val sessionDetail = when {
             completedCleanup -> "Durable trace records the RootMyPoco memory-only chain, cleanup and shutdown. This is a temporary session, not a persistent root install."
             traceText.isNotBlank() -> "A durable native trace exists on this boot but does not show complete verified cleanup. Inspect it before another run."
@@ -149,7 +149,7 @@ object OfflineCheckParser {
             observed = sessionDetail,
             how = "Read-only tail of the last 48 lines of /data/local/tmp/gl12.log through the Shizuku shell.",
             scope = "Expected RootMyPoco evidence scoped to this boot and run. It is not evidence of persistent compromise; reboot removes the session.",
-            raw = when { completedCleanup -> "auto-stage1-ok · generic-cleanup-ok · session-shutdown · AUTO_RC=0"; traceText.isNotBlank() -> "durable trace present · cleanup incomplete"; else -> "no durable RootMyPoco trace found on this boot" },
+            raw = when { completedCleanup -> if (traceText.contains("AUTO_RC=0")) "auto-stage1-ok · generic-cleanup-ok · session-shutdown · AUTO_RC=0" else "auto-stage1-ok · generic-cleanup-ok · session-shutdown"; traceText.isNotBlank() -> "durable trace present · cleanup incomplete"; else -> "no durable RootMyPoco trace found on this boot" },
             tags = when { completedCleanup -> listOf("CLEAR", "OUR ROOT", "THIS RUN ONLY", "EXPECTED"); traceText.isNotBlank() -> listOf("INFO", "INCOMPLETE CLEANUP", "INSPECT TRACE"); else -> listOf("INFO", "NO TRACE THIS BOOT") },
         )
         return OfflineReport(true, checks, hw, raw, System.currentTimeMillis())

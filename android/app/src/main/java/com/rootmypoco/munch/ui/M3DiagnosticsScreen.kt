@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -379,7 +380,9 @@ private fun HardwareAndIntegrityPane(
         appendLine("  \"verified_boot\": \"${hw.bootState.ifBlank { "unknown" }}\",")
         appendLine("  \"dm_verity\": \"${hw.verityMode.ifBlank { "unknown" }}\",")
         appendLine("  \"tee_backend\": \"$teeBackend\",")
-        appendLine("  \"play_integrity\": \"NOT_CONFIGURED\"")
+        appendLine("  \"play_integrity\": \"${if (serverConfig.isConfigured) "SERVER_SAVED_OFFLINE" else "NOT_CONFIGURED"}\",")
+        appendLine("  \"verification_server\": ${if (serverConfig.isConfigured) "\"${serverConfig.serverUrl}\"" else "null"},")
+        appendLine("  \"cloud_project_number\": ${if (serverConfig.cloudProjectNumber.isNotBlank()) "\"${serverConfig.cloudProjectNumber}\"" else "null"}")
         append("}")
     }
     val proofTitle = when {
@@ -612,7 +615,7 @@ private fun HardwareAndIntegrityPane(
                         SelectionContainer {
                             Text(
                                 text = rawRecord,
-                                modifier = Modifier.padding(12.dp).verticalScroll(rememberScrollState()),
+                                modifier = Modifier.heightIn(max = 340.dp).padding(12.dp).verticalScroll(rememberScrollState()),
                                 style = MaterialTheme.typography.bodySmall.copy(fontFamily = FontFamily.Monospace, fontSize = 10.5.sp, lineHeight = 15.sp),
                                 color = sem.onTerminalContainer,
                             )
