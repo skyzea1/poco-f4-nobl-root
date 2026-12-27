@@ -117,6 +117,14 @@ fun RootMyPocoApp() {
         var showRebootConfirm by remember { mutableStateOf(false) }
         var selectedActionIds by remember { mutableStateOf(RootActions.defaultSelected) }
         var pollingEnabled by remember { mutableStateOf(prefs.getBoolean("polling", true)) }
+        var serverConfig by remember {
+            mutableStateOf(
+                PlayIntegrityServerConfig(
+                    serverUrl = prefs.getString("pi_server_url", "").orEmpty(),
+                    cloudProjectNumber = prefs.getString("pi_cloud_project", "").orEmpty(),
+                ),
+            )
+        }
         var attestation by remember { mutableStateOf<KeyAttestationResult?>(null) }
 
         LaunchedEffect(Unit) { attestation = withContext(Dispatchers.IO) { KeyAttestationProbe.run() } }
@@ -347,6 +355,15 @@ fun RootMyPocoApp() {
                     loading = checksLoading,
                     strongBoxAdvertised = strongBoxAdvertised,
                     attestation = attestation,
+                    serverConfig = serverConfig,
+                    onSaveServerConfig = { cfg ->
+                        serverConfig = cfg
+                        prefs.edit()
+                            .putString("pi_server_url", cfg.serverUrl)
+                            .putString("pi_cloud_project", cfg.cloudProjectNumber)
+                            .apply()
+                        showNotice(if (cfg.isConfigured) "Verification server saved locally" else "Verification server cleared")
+                    },
                     onCopyJson = { json ->
                         clipboard.setText(AnnotatedString(json))
                         showNotice("Raw attestation JSON copied")

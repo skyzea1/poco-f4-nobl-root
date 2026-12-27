@@ -23,6 +23,8 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Assessment
 import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.ErrorOutline
+import androidx.compose.material.icons.rounded.ExpandLess
+import androidx.compose.material.icons.rounded.ExpandMore
 import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.Key
 import androidx.compose.material.icons.rounded.VerifiedUser
@@ -38,6 +40,10 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -337,29 +343,50 @@ private fun SessionPrimaryPane(
         )
     }
 
-    // Bounded root-session actions (allowlisted toggles before run; returned evidence after verified run)
+    // Bounded root-session actions (collapsible optional toggles before run; returned evidence after verified run)
     if (!sessionVerified) {
-        M3SectionCard(containerColor = MaterialTheme.colorScheme.surfaceContainerLow, spacing = 4.dp) {
-            Text("ROOT-SESSION ACTIONS", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
-            Text(
-                "Allowlisted read-only diagnostics sent to the verified root child during the next run. No arbitrary command text.",
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-            Spacer(Modifier.height(4.dp))
-            RootActions.optional.forEachIndexed { idx, action ->
-                val checked = action.id in selectedActions
-                ListItem(
-                    modifier = Modifier.clickable(enabled = !running) { onToggleAction(action.id) },
-                    leadingContent = {
-                        Checkbox(checked = checked, onCheckedChange = { if (!running) onToggleAction(action.id) }, enabled = !running)
-                    },
-                    headlineContent = { Text(action.label, style = MaterialTheme.typography.titleSmall) },
-                    supportingContent = { Text(action.description, style = MaterialTheme.typography.bodySmall) },
-                    colors = ListItemDefaults.colors(containerColor = Color.Transparent),
+        var actionsExpanded by remember { mutableStateOf(false) }
+        M3SectionCard(
+            containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+            spacing = 8.dp,
+            onClick = { actionsExpanded = !actionsExpanded },
+        ) {
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    Text("OPTIONAL ROOT-CHILD DIAGNOSTICS", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
+                    Text(
+                        "${selectedActions.size} of ${RootActions.optional.size} selected · none required for root verification",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+                Icon(
+                    imageVector = if (actionsExpanded) Icons.Rounded.ExpandLess else Icons.Rounded.ExpandMore,
+                    contentDescription = if (actionsExpanded) "Collapse optional diagnostics" else "Expand optional diagnostics",
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
-                if (idx < RootActions.optional.lastIndex) {
-                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+            }
+            if (actionsExpanded) {
+                Text(
+                    "Core root proof (id, getenforce, Uid/Gid/CapEff, ROOT_APP_OK) always runs automatically. Tick any extra read-only commands to run inside the temporary root child before it exits.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                RootActions.optional.forEachIndexed { idx, action ->
+                    val checked = action.id in selectedActions
+                    ListItem(
+                        modifier = Modifier.clickable(enabled = !running) { onToggleAction(action.id) },
+                        leadingContent = {
+                            Checkbox(checked = checked, onCheckedChange = { if (!running) onToggleAction(action.id) }, enabled = !running)
+                        },
+                        headlineContent = { Text(action.label, style = MaterialTheme.typography.titleSmall) },
+                        supportingContent = { Text(action.description, style = MaterialTheme.typography.bodySmall) },
+                        colors = ListItemDefaults.colors(containerColor = Color.Transparent),
+                    )
+                    if (idx < RootActions.optional.lastIndex) {
+                        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                    }
                 }
             }
         }

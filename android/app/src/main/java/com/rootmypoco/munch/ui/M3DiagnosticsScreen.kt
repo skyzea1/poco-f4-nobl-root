@@ -27,6 +27,7 @@ import androidx.compose.material.icons.rounded.ExpandLess
 import androidx.compose.material.icons.rounded.ExpandMore
 import androidx.compose.material.icons.rounded.RadioButtonUnchecked
 import androidx.compose.material.icons.rounded.Security
+import androidx.compose.material.icons.rounded.Dns
 import androidx.compose.material.icons.rounded.VerifiedUser
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
@@ -36,7 +37,9 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.PrimaryTabRow
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Tab
@@ -75,6 +78,8 @@ fun DiagnosticsScreen(
     loading: Boolean,
     strongBoxAdvertised: Boolean,
     attestation: KeyAttestationResult?,
+    serverConfig: PlayIntegrityServerConfig = PlayIntegrityServerConfig(),
+    onSaveServerConfig: (PlayIntegrityServerConfig) -> Unit = {},
     onCopyJson: (String) -> Unit = {},
 ) {
     val hPad = screenHorizontalPadding(widthClass)
@@ -102,6 +107,8 @@ fun DiagnosticsScreen(
                     report = report,
                     strongBoxAdvertised = strongBoxAdvertised,
                     attestation = attestation,
+                    serverConfig = serverConfig,
+                    onSaveServerConfig = onSaveServerConfig,
                     onCopyJson = onCopyJson,
                 )
             }
@@ -136,6 +143,8 @@ fun DiagnosticsScreen(
                         report = report,
                         strongBoxAdvertised = strongBoxAdvertised,
                         attestation = attestation,
+                        serverConfig = serverConfig,
+                        onSaveServerConfig = onSaveServerConfig,
                         onCopyJson = onCopyJson,
                     )
                 }
@@ -187,7 +196,7 @@ private fun OfflineChecksPane(report: OfflineReport?, loading: Boolean) {
                     style = MaterialTheme.typography.titleLarge,
                 )
                 Text(
-                    text = if (report?.available == true) "$good clear · $warn flagged · $info informational" else "Start Shizuku and tap Refresh in the top bar.",
+                    text = if (report?.available == true) "$good clear · $warn flagged · $info informational · auto-runs when Shizuku is granted" else "Auto-runs once Shizuku is granted, or tap ↻ in the top bar.",
                     style = MaterialTheme.typography.bodyMedium,
                 )
             }
@@ -342,8 +351,11 @@ private fun HardwareAndIntegrityPane(
     report: OfflineReport?,
     strongBoxAdvertised: Boolean,
     attestation: KeyAttestationResult?,
+    serverConfig: PlayIntegrityServerConfig,
+    onSaveServerConfig: (PlayIntegrityServerConfig) -> Unit,
     onCopyJson: (String) -> Unit,
 ) {
+    var serverDialogOpen by remember { mutableStateOf(false) }
     val sem = M3SemanticTheme.colors
     val hw = report?.hardware ?: HardwareSummary(strongBoxAdvertised = strongBoxAdvertised)
     var rawDialogOpen by remember { mutableStateOf(false) }
@@ -497,16 +509,21 @@ private fun HardwareAndIntegrityPane(
     // 2. Play Integrity Card (Play Integrity API Checker verdict rows + SPIC 4-section structured readout, honestly UNEVALUATED)
     M3SectionCard(containerColor = MaterialTheme.colorScheme.surfaceContainerLow, padding = 18.dp, spacing = 10.dp) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            Icon(Icons.Rounded.Security, contentDescription = null, tint = sem.warning)
+            Icon(Icons.Rounded.Security, contentDescription = null, tint = if (serverConfig.isConfigured) MaterialTheme.colorScheme.primary else sem.warning)
             Column(Modifier.weight(1f)) {
                 Text("Play Integrity Result", style = MaterialTheme.typography.titleMedium)
                 Text(
-                    "No trusted verification backend is configured in this build. No Play verdict is requested or displayed.",
+                    if (serverConfig.isConfigured) "Server URL saved locally. This offline release declares no INTERNET permission, so no network request is sent."
+                    else "Add your trusted verification server URL below. No Play verdict is requested or fabricated in this offline build.",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
-            M3StatusPill("SERVER REQUIRED", sem.warningContainer, sem.onWarningContainer)
+            M3StatusPill(
+                text = if (serverConfig.isConfigured) "SAVED · OFFLINE" else "SERVER REQUIRED",
+                containerColor = if (serverConfig.isConfigured) MaterialTheme.colorScheme.secondaryContainer else sem.warningContainer,
+                contentColor = if (serverConfig.isConfigured) MaterialTheme.colorScheme.onSecondaryContainer else sem.onWarningContainer,
+            )
         }
         HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
 
@@ -534,7 +551,16 @@ private fun HardwareAndIntegrityPane(
                 HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
                 SpicGroupRow("Account Details", "App licensing verdict", "UNEVALUATED · offline build")
                 HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-                SpicGroupRow("Request Details", "Package · transport", "${BuildConfig.APPLICATION_ID} · no INTERNET permission")
+                SpicGroupRow(
+                    "Request Details",
+                    "Package · server endpoint",
+                    if (serverConfig.isConfigured) {
+                        val proj = serverConfig.cloudProjectNumber.takeIf { it.isNotBlank() }?.let { " · project=$it" } ?: ""
+                        "${BuildConfig.APPLICATION_ID} · ${serverConfig.serverUrl}$proj (offline build)"
+                    } else {
+                        "${BuildConfig.APPLICATION_ID} · no server configured · no INTERNET permission"
+                    },
+                )
             }
         }
 
@@ -551,6 +577,11 @@ private fun HardwareAndIntegrityPane(
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
+        }
+        FilledTonalButton(onClick = { serverDialogOpen = true }, modifier = Modifier.fillMaxWidth()) {
+            Icon(Icons.Rounded.Dns, contentDescription = null, modifier = Modifier.size(18.dp))
+            Spacer(Modifier.width(8.dp))
+            Text(if (serverConfig.isConfigured) "Edit verification server" else "Add verification server")
         }
     }
 
@@ -598,6 +629,74 @@ private fun HardwareAndIntegrityPane(
             },
             confirmButton = {
                 TextButton(onClick = { rawDialogOpen = false }) { Text("OK") }
+            },
+        )
+    }
+
+    if (serverDialogOpen) {
+        var urlDraft by remember(serverConfig) { mutableStateOf(serverConfig.serverUrl) }
+        var projectDraft by remember(serverConfig) { mutableStateOf(serverConfig.cloudProjectNumber) }
+        val urlErr = PlayIntegrityServerConfig.validateServerUrl(urlDraft)
+        val projErr = PlayIntegrityServerConfig.validateCloudProject(projectDraft)
+        val canSave = urlErr == null && projErr == null
+
+        AlertDialog(
+            onDismissRequest = { serverDialogOpen = false },
+            icon = { Icon(Icons.Rounded.Dns, contentDescription = null) },
+            title = { Text("Verification server") },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Text(
+                        "Store your own HTTPS Play Integrity verification server endpoint locally (like SPIC). Keep Google service-account keys only on your backend—never in the APK.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    OutlinedTextField(
+                        value = urlDraft,
+                        onValueChange = { urlDraft = it },
+                        label = { Text("HTTPS server URL") },
+                        placeholder = { Text("https://integrity.example.com/verify") },
+                        singleLine = true,
+                        isError = urlErr != null,
+                        supportingText = urlErr?.let { err -> { Text(err) } },
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                    OutlinedTextField(
+                        value = projectDraft,
+                        onValueChange = { projectDraft = it },
+                        label = { Text("Cloud project number (optional)") },
+                        placeholder = { Text("123456789012") },
+                        singleLine = true,
+                        isError = projErr != null,
+                        supportingText = projErr?.let { err -> { Text(err) } },
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                    Text(
+                        "Note: This offline release has no INTERNET permission, so saving a server stores your config without sending network traffic.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            },
+            dismissButton = {
+                Row {
+                    if (serverConfig.isConfigured) {
+                        TextButton(onClick = {
+                            onSaveServerConfig(PlayIntegrityServerConfig())
+                            serverDialogOpen = false
+                        }) { Text("Clear") }
+                    }
+                    TextButton(onClick = { serverDialogOpen = false }) { Text("Cancel") }
+                }
+            },
+            confirmButton = {
+                TextButton(
+                    enabled = canSave,
+                    onClick = {
+                        onSaveServerConfig(PlayIntegrityServerConfig(urlDraft.trim(), projectDraft.trim()))
+                        serverDialogOpen = false
+                    },
+                ) { Text("Save") }
             },
         )
     }

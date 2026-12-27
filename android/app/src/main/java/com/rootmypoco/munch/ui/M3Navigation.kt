@@ -131,3 +131,41 @@ object M3SearchEngine {
         return results.take(12)
     }
 }
+
+/** Locally saved optional Play Integrity backend configuration (no credentials stored in APK). */
+data class PlayIntegrityServerConfig(
+    val serverUrl: String = "",
+    val cloudProjectNumber: String = "",
+) {
+    val isConfigured: Boolean get() = serverUrl.isNotBlank()
+
+    companion object {
+        fun validateServerUrl(raw: String): String? {
+            val trimmed = raw.trim()
+            if (trimmed.isEmpty()) return null
+            if (!trimmed.startsWith("https://", ignoreCase = true)) {
+                return "Server URL must start with https://"
+            }
+            if (trimmed.any { it.isWhitespace() }) {
+                return "Server URL cannot contain spaces"
+            }
+            if (trimmed.contains("@")) {
+                return "Do not embed credentials in the URL"
+            }
+            val host = trimmed.removePrefix("https://").removePrefix("HTTPS://").substringBefore('/').substringBefore(':')
+            if (host.isBlank() || !host.contains('.')) {
+                return "Enter a valid HTTPS host (e.g. https://integrity.example.com/verify)"
+            }
+            return null
+        }
+
+        fun validateCloudProject(raw: String): String? {
+            val trimmed = raw.trim()
+            if (trimmed.isEmpty()) return null
+            if (!trimmed.all { it.isDigit() } || trimmed.length < 6) {
+                return "Cloud project number must be numeric (6+ digits)"
+            }
+            return null
+        }
+    }
+}

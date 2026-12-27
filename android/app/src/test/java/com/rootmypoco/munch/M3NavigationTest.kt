@@ -4,9 +4,12 @@ import com.rootmypoco.munch.ui.DiagnosticsTab
 import com.rootmypoco.munch.ui.M3Destination
 import com.rootmypoco.munch.ui.M3SearchEngine
 import com.rootmypoco.munch.ui.NavChromeKind
+import com.rootmypoco.munch.ui.PlayIntegrityServerConfig
 import com.rootmypoco.munch.ui.WindowWidthClass
 import com.rootmypoco.munch.ui.navChromeFor
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -55,5 +58,22 @@ class M3NavigationTest {
 
         val settingsHits = M3SearchEngine.search("dynamic color", checks, runs)
         assertTrue(settingsHits.any { it.destination == M3Destination.SETTINGS })
+    }
+
+    @Test
+    fun playIntegrityServerUrlValidationEnforcesHttpsAndNoEmbeddedCredentials() {
+        assertNull(PlayIntegrityServerConfig.validateServerUrl(""))
+        assertNull(PlayIntegrityServerConfig.validateServerUrl("https://integrity.example.com/verify"))
+        assertNotNull(PlayIntegrityServerConfig.validateServerUrl("http://integrity.example.com/verify"))
+        assertNotNull(PlayIntegrityServerConfig.validateServerUrl("https://user:pass@integrity.example.com/verify"))
+        assertNotNull(PlayIntegrityServerConfig.validateServerUrl("https://localhost"))
+    }
+
+    @Test
+    fun playIntegrityCloudProjectValidationRequiresNumericDigits() {
+        assertNull(PlayIntegrityServerConfig.validateCloudProject(""))
+        assertNull(PlayIntegrityServerConfig.validateCloudProject("123456789012"))
+        assertNotNull(PlayIntegrityServerConfig.validateCloudProject("abc123"))
+        assertNotNull(PlayIntegrityServerConfig.validateCloudProject("12345"))
     }
 }
