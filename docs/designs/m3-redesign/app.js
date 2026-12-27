@@ -518,7 +518,7 @@
       <div class="m3-pane-col">
         <section class="m3-card">
           <div class="m3-eyebrow">Observed reliability · this device only</div>
-          <div class="m3-kv-grid" style="grid-template-columns:repeat(3,1fr)">
+          <div class="m3-kv-grid" style="grid-template-columns:repeat(auto-fit,minmax(88px,1fr))">
             <div class="m3-kv-cell"><span class="m3-kv-label">Recorded</span><span class="m3-kv-value">${state.runs.length}</span></div>
             <div class="m3-kv-cell"><span class="m3-kv-label">Verified</span><span class="m3-kv-value" style="color:var(--md-ext-success)">${pct}%</span></div>
             <div class="m3-kv-cell"><span class="m3-kv-label">Interrupted*</span><span class="m3-kv-value" style="color:var(--md-ext-warning)">0</span></div>
