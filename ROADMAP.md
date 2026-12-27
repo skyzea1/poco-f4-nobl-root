@@ -316,18 +316,39 @@ Design proposals and research: `docs/APP-DESIGN-PROPOSALS.md` and
 
 ### KernelSU / SukiSU late-load
 
-- [ ] Build or verify a munch-ABI-matching kernel module
-- [ ] Validate module loading from the verified root session
+- [x] Build or verify a munch-ABI-matching kernel module — `kernelsu/kernelsu.ko` built (vermagic `4.19.157-perf-g1f9b135a6fcc`); device load not yet tested
+- [ ] Validate module loading from the verified root session — native mode 52 `sukisu <ko> <setup.sh> [apk]` already exists in the payload but has never been run on the phone
+- [ ] Wire the KernelSU late-load action into the app (only `auto` diagnostics mode is reachable today)
+- [ ] Provide the uid-0 setup script and stage the manager APK (KernelSU / ReSukiSU), validating its production signature before install
 - [ ] Validate `ksud` userspace packaging
-- [ ] Review SELinux-policy and stub limitations
+- [ ] Verify late-load through the KernelSU UAPI (`ksud debug info`) and `/proc/modules` fallback
+- [ ] Review SELinux-policy and stub limitations (4.19: `sepolicy.rule` module commands stubbed, KSU allow-rule injection no-op, SELinux-hide unavailable)
 - [ ] Test stability and reboot behavior
 - [ ] Only then expose a manager/root-manager integration in the app
 
 ### Broader compatibility
 
 - [ ] Only for exact new firmware/kernel hashes
+- [ ] Per-build `boot.img` analysis: kernel identity, symbols, DWARF struct layouts, slide geometry, and `remove_waiter()` patch-state detection (refuse patched builds)
 - [ ] Derive offsets and runtime geometry independently per build
 - [ ] Never copy alioth/thyme offsets
+- [ ] Payload catalog with auto-match by model + three-part kernel version, plus manual advanced selection with warnings (Root My Galaxy model)
+- [ ] Feed delivery pinned to an immutable commit with per-artifact SHA-256 and manifest signatures (stronger than the Galaxy schema v3, which carries neither)
+- [ ] Per-device porting record with validation evidence (`docs/PORTING.md` style)
+
+### Reliability hardening (from alpha.7 fresh-boot trials)
+
+- [ ] Investigate the alpha.7 stage-1 panic (trial 4, boot `082d842c`, `w-stack-votes=8168/8192 n=8192`) and add a fail-closed guard for abnormal sample geometry
+- [ ] Record the anchor decision numbers (`best/second/samples/agree`) in the durable `gl12.log`, not only stdout — `gl12.out` is zeroed by a panic
+- [ ] Restore SELinux Enforcing at the end of a session (currently Permissive until reboot)
+- [ ] Re-run fresh-boot trials with the 3-minute settle + manual-unlock protocol and require zero panics over a larger sample before Phase 6 is enabled
+
+### UX / operations polish (from Root My Pixel)
+
+- [ ] Export/share the run trace and raw output
+- [ ] Soft reboot action after a session
+- [ ] Unroot / cleanup flow and a clear "root is lost on reboot" notice
+- [ ] Re-grant Shizuku guidance after app reinstall (uninstall clears the Shizuku grant)
 
 ---
 
@@ -343,11 +364,9 @@ Design proposals and research: `docs/APP-DESIGN-PROPOSALS.md` and
 
 ## Recommended order right now
 
-1. **Fix/handle gid corruption**
-2. **Build native root-session helper**
-3. **Create one native orchestrator**
-4. **Run repeat clean-boot reliability tests**
-5. **Build Compose + Shizuku controller app**
-6. **Build debug APK in GitHub Actions and test on phone**
-7. **Polish UI and release signing**
-8. **Optionally attempt KernelSU late-load afterward**
+1. **Investigate the alpha.7 stage-1 panic** (trial 4, boot `082d842c`) and harden the sample-geometry gate
+2. **Make anchor decision numbers durable** — write `best/second/samples/agree` into `gl12.log`, not only `gl12.out`
+3. **Re-run fresh-boot trials** with the 3-minute settle + manual-unlock protocol; require zero panics over a larger sample
+4. **Validate KernelSU late-load** on munch (native mode 52 + `kernelsu/kernelsu.ko`) — roadmap Phase 6
+5. **Wire the late-load action into the app** with setup script, manager APK signature validation and UAPI verification
+6. **Borrow the multi-build ideas** (`boot.img` analysis, payload catalog) only if more munch firmware builds are ever supported
