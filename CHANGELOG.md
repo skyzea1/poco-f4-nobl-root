@@ -3,6 +3,11 @@
 All notable project milestones, newest first. Dates are in the project's local
 development timeline. This project does not yet publish numbered releases.
 
+## [0.4.0-alpha.7] - 2026-12-28
+
+### Fixed
+
+- **Anchor acceptance now scales with sample yield and uses cross-sample agreement (`ghostlock/munch_stamp/gl12_munch.c`):** the absolute `best >= 2000` floor was unreachable on boots that yield only ~2.5k samples, so boot `5934dd18` was refused even though three independent samples all returned the same slide `0x2936000000` (1906/631, 1855/597, 1794/533). The wrapper now accepts a single sample at >=5x with `best >= 0.5 * samples`, or at least 2 of 3 samples returning the same candidate with `best >= 0.5 * samples` and `best >= 3 * second`. The hard floor stays at 3x, so the 2.88x panic case is still refused.
 ## [0.4.0-alpha.6] - 2026-12-28
 
 ### Fixed
