@@ -577,7 +577,6 @@ static int collect(struct prec *out, int max, int mode)
     return n;
 }
 
-static int leak_slide(void)
 /* Last sample's separation, published for the adaptive wrapper. */
 static int g_slide_best, g_slide_second;
 
