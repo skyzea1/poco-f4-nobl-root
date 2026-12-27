@@ -3,6 +3,16 @@
 All notable project milestones, newest first. Dates are in the project's local
 development timeline. This project does not yet publish numbered releases.
 
+## [0.4.0-alpha.8] - 2026-12-28
+
+### Added
+
+- **Connection type in run history (`ConnectionInfo`, `RunRecord.connection`):** each saved run now records whether the ADB/Shizuku bridge was on `USB`, `Wireless`, `USB + Wireless`, or `Unknown`, detected from `sys.usb.state` / USB gadget state, `service.adb.tcp.port` and `adb_wifi_enabled`. Shown in the History list row, the run detail grid, and global search results.
+- **History survives app updates/reinstalls (`RunHistoryStore` mirror):** the run archive is mirrored to shell-owned `/data/local/tmp/rootmypoco-history.json` via Shizuku after every append/clear, and merged back into app-private prefs on the next start once Shizuku is granted. Uninstall/reinstall no longer wipes the archive.
+
+### Tests
+
+- Added `ConnectionInfoTest` (5 cases: USB, wireless debugging, TCP port, both, unknown).
 ## [0.4.0-alpha.7] - 2026-12-28
 
 ### Fixed

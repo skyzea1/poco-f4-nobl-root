@@ -102,6 +102,7 @@ fun RootMyPocoApp() {
         LaunchedEffect(Unit) { while (isActive) { refreshBridge(); delay(1500) } }
 
         var runs by remember { mutableStateOf(RunHistoryStore.recoverInterrupted(context)) }
+        var runConnection by remember { mutableStateOf(ConnectionInfo.UNKNOWN) }
         var running by remember { mutableStateOf(false) }
         var startedAt by remember { mutableLongStateOf(0L) }
         var elapsedMs by remember { mutableLongStateOf(0L) }
@@ -159,6 +160,14 @@ fun RootMyPocoApp() {
             }
         }
         LaunchedEffect(bridgeGranted) { if (bridgeGranted && offlineReport?.available != true) refreshDiagnostics() }
+        // Restore history mirrored in /data/local/tmp after an app update/reinstall wiped app-private prefs.
+        LaunchedEffect(bridgeGranted) {
+            if (bridgeGranted) {
+                val restored = withContext(Dispatchers.IO) { RunHistoryStore.restoreFromMirror(context) }
+                if (restored != null) runs = restored
+                withContext(Dispatchers.IO) { RunHistoryStore.mirror(context, runs) }
+            }
+        }
 
         fun requestOrRefreshShizuku() {
             if (bridgeRunning) {
@@ -177,7 +186,9 @@ fun RootMyPocoApp() {
         fun startRun() {
             if (running || !compatible || !bridgeGranted) return
             val pendingId = System.currentTimeMillis()
-            val pending = PendingRun(pendingId, pendingId, BuildConfig.VERSION_NAME, "2a934e5 · 63.4 KB")
+            val connection = ConnectionInfo.detect()
+            runConnection = connection
+            val pending = PendingRun(pendingId, pendingId, BuildConfig.VERSION_NAME, "2a934e5 · 63.4 KB", connection)
             if (!RunHistoryStore.markStarted(context, pending)) {
                 showNotice("Could not persist pending-run journal; refusing to run.")
                 return
@@ -255,9 +266,12 @@ fun RootMyPocoApp() {
                     versionName = BuildConfig.VERSION_NAME,
                     payloadLabel = "2a934e5 · 63.4 KB",
                     log = raw,
+                    connection = runConnection,
                 )
                 finalRaw = raw
-                runs = RunHistoryStore.append(context, record)
+                val updatedRuns = RunHistoryStore.append(context, record)
+                runs = updatedRuns
+                withContext(Dispatchers.IO) { RunHistoryStore.mirror(context, updatedRuns) }
                 selectedRunId = record.id
                 RunHistoryStore.clearPending(context)
                 if (bridgeGranted) refreshDiagnostics()

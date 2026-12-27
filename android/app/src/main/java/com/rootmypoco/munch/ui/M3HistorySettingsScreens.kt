@@ -199,7 +199,7 @@ private fun HistoryListPane(
                         )
                     },
                     headlineContent = { Text(if (run.verified) "Root verified" else run.title.ifBlank { "Not verified" }, style = MaterialTheme.typography.titleSmall) },
-                    supportingContent = { Text("${formatTimestamp(run.timestamp)} · ${formatDuration(run.durationMs)}", style = MaterialTheme.typography.bodySmall) },
+                    supportingContent = { Text("${formatTimestamp(run.timestamp)} · ${formatDuration(run.durationMs)} · ${run.connection}", style = MaterialTheme.typography.bodySmall) },
                     trailingContent = { Text("#${idx + 1}", style = MaterialTheme.typography.labelMedium) },
                     colors = ListItemDefaults.colors(containerColor = Color.Transparent),
                 )
@@ -255,6 +255,7 @@ private fun HistoryDetailPane(
                 "NATIVE_RC" to (run.nativeRc?.toString() ?: "—"),
                 "Version" to run.versionName,
                 "Payload" to run.payloadLabel,
+                "Connection" to run.connection,
             ),
             cellContainerColor = cardFg.copy(alpha = 0.1f),
             labelColor = cardFg.copy(alpha = 0.78f),

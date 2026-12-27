@@ -107,7 +107,7 @@ object M3SearchEngine {
                 results += M3SearchResult(
                     id = "run:${run.id}",
                     title = run.title,
-                    subtitle = "Saved run · ${run.versionName} · ${run.explanation.take(72)}",
+                    subtitle = "Saved run · ${run.versionName} · ${run.connection} · ${run.explanation.take(72)}",
                     destination = M3Destination.HISTORY,
                     runId = run.id,
                 )
