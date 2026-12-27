@@ -3,6 +3,19 @@
 All notable project milestones, newest first. Dates are in the project's local
 development timeline. This project does not yet publish numbered releases.
 
+## [0.4.0-alpha.3] - 2026-12-27
+
+### Added
+- **Play Integrity Verification Server Configuration:** Added an SPIC-style `Add / Edit verification server` M3 `AlertDialog` inside **Diagnostics → Hardware & Play** allowing users to validate and store their own HTTPS server URL and optional Google Cloud Project Number locally (`rootmypoco.settings.v1`), with Clear/Save controls and `Snackbar` confirmation. The offline release APK continues to declare zero `INTERNET` permission and never fabricates a `PASS`.
+- **Collapsible Optional Root-Child Diagnostics:** Made the 5 optional allowlisted root-session checkboxes (`Kernel identity`, `SELinux context`, `Capability sets`, `Resource limits`, `Mount view`) collapsible on **Session** (collapsed by default with a clear `"3 of 5 selected · none required for root verification"` summary) so users know core root verification runs automatically.
+- **Auto-Run Diagnostics Clarity:** Clarified that Offline Checks auto-run once Shizuku permission is granted (and Hardware Key Attestation auto-runs on launch), with manual refresh via the Diagnostics top-bar `↻` action.
+- **Tests:** Added `PlayIntegrityServerConfig` URL & project-number validation tests in `M3NavigationTest.kt` (**26 JVM unit tests** across 8 test classes).
+
+### On-Device Verification Record (`v0.4.0-alpha.1` & `v0.4.0-alpha.2`)
+- Signed `v0.4.0-alpha.1` (`74be0941…e5cc`) and `v0.4.0-alpha.2` (`05189ea9…518b`) installed in place over `alpha12` on POCO F4 (`e4c17935`), preserving all 8 local run records with zero crashes.
+- Verified live on-device: Dark & Light edge-to-edge themes, 4-tab M3 `NavigationBar`, auto-focused Global Search navigating directly to `Hardware & Play`, SPIC-style `Raw JSON result` modal + Copy `Snackbar`, expandable offline checks (`5/7 CLEAR`), single-line History reliability metrics, and `RecoveryReportSheet`.
+- App-driven `v0.4.0-alpha.2` trial on boot `f6ee366a-…` validated the full controller pipeline through a clean fail-closed read-only leak refusal (`perf mmap errno=12`, `NATIVE_RC=20`, zero kernel writes, `SELinux=Enforcing`), auto-opening `RecoveryReportSheet` and recording Run #1 in History. Verified-only UI states still await a fresh-boot run that reaches `ROOT_APP_OK`.
+
 ## [0.4.0-alpha.2] - 2026-12-27
 
 ### Changed

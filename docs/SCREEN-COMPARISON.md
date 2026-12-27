@@ -1,5 +1,8 @@
 # RootMyPoco screen comparison — current alpha10 vs new applied proposal
 
+> **Current architecture note (`v0.4.0-alpha.3`):** The 7-screen alpha10/alpha11 M3 Bloom comparison below is retained as design history; current `main` uses the consolidated 4-destination Material 3 & M3 Expressive layout in [`M3-EXPRESSIVE-REDESIGN.md`](M3-EXPRESSIVE-REDESIGN.md).
+
+
 **Hosted side-by-side gallery:** [skyzea1.github.io/poco-f4-nobl-root/compare/](https://skyzea1.github.io/poco-f4-nobl-root/compare/)  
 **Full interactive new mockup:** [skyzea1.github.io/poco-f4-nobl-root/checkers/](https://skyzea1.github.io/poco-f4-nobl-root/checkers/)  
 **Source:** [`docs/designs/compare/`](designs/compare/) · [baseline HTML](designs/compare/current.html) · [comparison gallery](designs/compare/index.html)

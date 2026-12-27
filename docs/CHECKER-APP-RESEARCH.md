@@ -1,5 +1,8 @@
 # Root checkers and Play Integrity checkers — design and implementation review
 
+> **Current implementation note (`v0.4.0-alpha.3`):** The SPIC & Play Integrity API Checker verdict layouts, `Raw JSON result` dialog, and local HTTPS server URL configuration are now implemented in the 4-destination M3 Expressive controller; see [`M3-EXPRESSIVE-REDESIGN.md`](M3-EXPRESSIVE-REDESIGN.md).
+
+
 Reviewed **27 December 2026** from fresh shallow clones in the cloud Codespace. This is a design and source review: none of the five third-party apps was installed, executed on the POCO F4, or copied into RootMyPoco. The accompanying mockups apply the strongest ideas **inside the existing RootMyPoco alpha10 M3 Bloom controller**—not as new standalone apps. Every bottom tab plus both secondary screens is shown at full scroll length.
 
 **Open the applied gallery:** [Inside RootMyPoco — checker ideas applied](https://skyzea1.github.io/poco-f4-nobl-root/checkers/)

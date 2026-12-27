@@ -1,5 +1,8 @@
 # RootMyPoco M3 Bloom controller — alpha12
 
+> **Superseded by `v0.4.0` (2026-12-27):** The 7-screen M3 Bloom layout documented below has been redesigned into the 4-destination Material 3 & M3 Expressive controller (`v0.4.0-alpha.3`). See [`M3-EXPRESSIVE-REDESIGN.md`](M3-EXPRESSIVE-REDESIGN.md) for current architecture and verification; historical alpha5–alpha12 notes are preserved below.
+
+
 **Version:** `0.3.0-alpha.12` (versionCode 13)
 **Selected direction:** M3 Bloom, with dark, light and SYSTEM-following appearances.  
 **Build policy:** every compile, JUnit run, APK assembly, metadata check and signing check happens on GitHub Actions or the cloud Codespace. No Android/Gradle build runs on the user's PC.

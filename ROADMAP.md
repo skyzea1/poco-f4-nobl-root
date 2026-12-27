@@ -264,6 +264,8 @@ optional history/reboot-button polish and native trigger reliability statistics 
 
 ---
 
+**v0.4.0 Material 3 & M3 Expressive Complete Redesign (2026-12-27):** merged PR #1 (`feat/material-3-redesign` → `main`) and published persistently signed `v0.4.0-alpha.1` (SHA-256 `74be0941…e5cc`), `v0.4.0-alpha.2` (SHA-256 `05189ea9…518b`), and `v0.4.0-alpha.3` (versionCode 16, 26 JVM tests). Replaced the 7-screen M3 Bloom shell with 4 canonical adaptive destinations (**Session**, **Diagnostics**, **History**, **Settings**), single edge-to-edge `Scaffold` (`NavigationBar` / collapsed `NavigationRail` / expanded collapsible `NavigationRail`), Material You Dynamic Color, auto-focused global TopAppBar search, canonical `ExtendedFAB`, `SnackbarHost`, collapsible optional root-child diagnostics, and modal `RecoveryReportSheet`. Adopted **SPIC** & **Play Integrity API Checker** icon-first verdict rows, `Raw JSON result` modal dialog, and local HTTPS verification server configuration (offline APK retains zero `INTERNET` permission; `PASS` is never fabricated). Verified in the cloud via Blood Browser + Headless Chromium (`.github/workflows/m3-redesign-qa.yml`) and installed in place on the POCO F4 (preserving all 8 local run records). An app-driven `v0.4.0-alpha.2` trial on boot `f6ee366a-…` validated the full controller pipeline end-to-end through the known read-only leak refusal `perf mmap errno=12` (`NATIVE_RC=20`, zero writes, `SELinux=Enforcing`, auto-opened `RecoveryReportSheet`). Alpha9 remains the latest end-to-end verified-root session on-device.
+
 ## Phase 5 — Live logs, integrity checks, and design refresh ✅ Complete (offline scope; optional server backend intentionally not configured)
 
 ### 5.1 Live root logs in the app

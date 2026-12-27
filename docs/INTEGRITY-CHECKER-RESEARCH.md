@@ -1,5 +1,8 @@
 # Root-checker and Play Integrity research
 
+> **Update 27 December 2026 (`v0.4.0-alpha.3`):** The redesigned Diagnostics → Hardware & Play screen implements SPIC & Play Integrity API Checker verdict layouts, a `Raw JSON result` modal dialog, and local HTTPS verification server configuration (`PlayIntegrityServerConfig`) while keeping zero `INTERNET` permission in the offline APK. See [`M3-EXPRESSIVE-REDESIGN.md`](M3-EXPRESSIVE-REDESIGN.md).
+
+
 Reviewed 2026-12-25 from the user-supplied research list. Repository metadata and
 license identifiers were checked through GitHub; Play Integrity requirements were
 checked against the projects' README files. None of these projects was installed or
