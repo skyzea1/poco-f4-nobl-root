@@ -33,6 +33,7 @@ object RootSessionRunner {
         "w-stack-weak-fail-closed",
         "w-weak-spin-abort",
         "w-anchor-weak-fail-closed",
+        "w-anchor-resample-disagree",
     )
 
     suspend fun run(extraCommands: List<String> = emptyList(), pollingEnabled: Boolean = true, onEvent: suspend (RootSessionEvent) -> Unit) = coroutineScope {

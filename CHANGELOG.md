@@ -3,6 +3,17 @@
 All notable project milestones, newest first. Dates are in the project's local
 development timeline. This project does not yet publish numbered releases.
 
+## [0.4.0-alpha.6] - 2026-12-28
+
+### Fixed
+
+- **Adaptive KASLR anchor gate (`ghostlock/munch_stamp/gl12_munch.c`):** the fixed 2x floor panicked at 2.88x separation, and the fixed 4x floor then refused a usable 3.1x boot. The gate is now: trust a sample at >=5x, refuse below 3x outright, and for 3x-5x re-sample the leak read-only up to two more times, requiring >=4x before any kernel write. A non-converging re-sample writes the new `w-anchor-resample-disagree` marker and refuses.
+- **A fail-closed refusal no longer consumes the boot (`orchestrator_auto`):** `munch-root.bootid` was written before the stage-1 child ran, so a zero-write refusal still marked the boot dirty and forced a reboot. The marker is now committed only after stage 1 returns success (a kernel write happened), recorded as `auto-boot-marker-committed`.
+- **Controller explains the new gates (`RootSessionRunner`, `RootLogParser`):** `w-anchor-resample-disagree` is a terminal weak marker, and both anchor markers render a specific recovery message instead of a generic failure.
+
+### Notes
+
+- alpha.5 (4x floor) refused boot `6b2add20` at 3.1x with zero writes and no panic; alpha.4 (2x floor) panicked on boot `326d8085` at 2.88x. Passing boots measured 11.5x (`ad0e5e0e`) and 5.7x (`7c7ed752`).
 ## [0.4.0-alpha.5] - 2026-12-28
 
 ### Fixed
