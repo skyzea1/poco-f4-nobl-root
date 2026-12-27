@@ -347,6 +347,10 @@ fun RootMyPocoApp() {
                     loading = checksLoading,
                     strongBoxAdvertised = strongBoxAdvertised,
                     attestation = attestation,
+                    onCopyJson = { json ->
+                        clipboard.setText(AnnotatedString(json))
+                        showNotice("Raw attestation JSON copied")
+                    },
                 )
 
                 M3Destination.HISTORY -> HistoryScreen(

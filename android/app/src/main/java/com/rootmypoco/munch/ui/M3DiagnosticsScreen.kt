@@ -1,6 +1,8 @@
 package com.rootmypoco.munch.ui
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
@@ -13,14 +15,20 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Cancel
+import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.Code
+import androidx.compose.material.icons.rounded.ContentCopy
 import androidx.compose.material.icons.rounded.ExpandLess
 import androidx.compose.material.icons.rounded.ExpandMore
+import androidx.compose.material.icons.rounded.RadioButtonUnchecked
 import androidx.compose.material.icons.rounded.Security
 import androidx.compose.material.icons.rounded.VerifiedUser
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
@@ -28,10 +36,12 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.PrimaryTabRow
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -45,11 +55,14 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.rootmypoco.munch.BuildConfig
 import com.rootmypoco.munch.CheckTone
 import com.rootmypoco.munch.HardwareSummary
 import com.rootmypoco.munch.KeyAttestationResult
 import com.rootmypoco.munch.OfflineCheck
 import com.rootmypoco.munch.OfflineReport
+
+private enum class VerdictBadgeState { PASS, FAIL, UNEVALUATED }
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -62,6 +75,7 @@ fun DiagnosticsScreen(
     loading: Boolean,
     strongBoxAdvertised: Boolean,
     attestation: KeyAttestationResult?,
+    onCopyJson: (String) -> Unit = {},
 ) {
     val hPad = screenHorizontalPadding(widthClass)
     val bottomClearance = if (widthClass == WindowWidthClass.COMPACT) 88.dp else 24.dp
@@ -88,6 +102,7 @@ fun DiagnosticsScreen(
                     report = report,
                     strongBoxAdvertised = strongBoxAdvertised,
                     attestation = attestation,
+                    onCopyJson = onCopyJson,
                 )
             }
         }
@@ -121,6 +136,7 @@ fun DiagnosticsScreen(
                         report = report,
                         strongBoxAdvertised = strongBoxAdvertised,
                         attestation = attestation,
+                        onCopyJson = onCopyJson,
                     )
                 }
             }
@@ -285,14 +301,54 @@ private fun EvidenceField(label: String, value: String) {
 }
 
 @Composable
+private fun IntegrityVerdictRow(
+    state: VerdictBadgeState,
+    title: String,
+    codeLabel: String,
+    trailingText: String,
+) {
+    val sem = M3SemanticTheme.colors
+    val (icon, iconTint, pillBg, pillFg) = when (state) {
+        VerdictBadgeState.PASS -> listOf(Icons.Rounded.CheckCircle, sem.success, sem.successContainer, sem.onSuccessContainer)
+        VerdictBadgeState.FAIL -> listOf(Icons.Rounded.Cancel, MaterialTheme.colorScheme.error, MaterialTheme.colorScheme.errorContainer, MaterialTheme.colorScheme.onErrorContainer)
+        VerdictBadgeState.UNEVALUATED -> listOf(Icons.Rounded.RadioButtonUnchecked, MaterialTheme.colorScheme.onSurfaceVariant, MaterialTheme.colorScheme.surfaceContainerHighest, MaterialTheme.colorScheme.onSurfaceVariant)
+    }
+    ListItem(
+        leadingContent = {
+            Icon(
+                imageVector = icon as androidx.compose.ui.graphics.vector.ImageVector,
+                contentDescription = trailingText,
+                tint = iconTint as Color,
+                modifier = Modifier.size(26.dp),
+            )
+        },
+        headlineContent = { Text(title, style = MaterialTheme.typography.titleSmall) },
+        supportingContent = {
+            Text(
+                text = codeLabel,
+                style = MaterialTheme.typography.bodySmall.copy(fontFamily = FontFamily.Monospace, fontSize = 11.sp),
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+            )
+        },
+        trailingContent = { M3StatusPill(trailingText, pillBg as Color, pillFg as Color) },
+        colors = ListItemDefaults.colors(containerColor = Color.Transparent),
+    )
+}
+
+@Composable
 private fun HardwareAndIntegrityPane(
     report: OfflineReport?,
     strongBoxAdvertised: Boolean,
     attestation: KeyAttestationResult?,
+    onCopyJson: (String) -> Unit,
 ) {
     val sem = M3SemanticTheme.colors
     val hw = report?.hardware ?: HardwareSummary(strongBoxAdvertised = strongBoxAdvertised)
-    var rawRecordOpen by remember { mutableStateOf(true) }
+    var rawDialogOpen by remember { mutableStateOf(false) }
+    var rawInlineOpen by remember { mutableStateOf(false) }
+
     val teeBackend = hw.teeType.ifBlank { hw.keystoreHardware }.ifBlank { attestation?.parsed?.attestationLevelLabel ?: "not reported" }
     val rawRecord = buildString {
         appendLine("{")
@@ -331,7 +387,8 @@ private fun HardwareAndIntegrityPane(
         else -> "NOT VERIFIED"
     }
 
-    M3SectionCard(containerColor = MaterialTheme.colorScheme.surfaceContainerLow, padding = 18.dp, spacing = 14.dp) {
+    // 1. Live Local Hardware Attestation Card (icon-first PIChecker clarity + full facts + SPIC-style Raw JSON dialog)
+    M3SectionCard(containerColor = MaterialTheme.colorScheme.surfaceContainerLow, padding = 18.dp, spacing = 12.dp) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             Icon(Icons.Rounded.VerifiedUser, contentDescription = null, tint = sem.success, modifier = Modifier.size(28.dp))
             Column(Modifier.weight(1f)) {
@@ -343,6 +400,50 @@ private fun HardwareAndIntegrityPane(
                 )
             }
         }
+
+        // Clear icon-first hardware verdict rows (inspired by Play Integrity API Checker)
+        Column {
+            IntegrityVerdictRow(
+                state = when {
+                    attestation == null -> VerdictBadgeState.UNEVALUATED
+                    attestation.hardwareBacked -> VerdictBadgeState.PASS
+                    else -> VerdictBadgeState.FAIL
+                },
+                title = "Hardware-backed TEE attestation",
+                codeLabel = attValue,
+                trailingText = if (attestation?.hardwareBacked == true) "PASS" else if (attestation == null) "WAIT" else "CHECK",
+            )
+            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+            IntegrityVerdictRow(
+                state = when {
+                    attestation == null -> VerdictBadgeState.UNEVALUATED
+                    attestation.chainSignaturesValid -> VerdictBadgeState.PASS
+                    else -> VerdictBadgeState.FAIL
+                },
+                title = "Certificate chain & challenge",
+                codeLabel = chainValue,
+                trailingText = if (attestation?.chainSignaturesValid == true) "PASS" else if (attestation == null) "WAIT" else "CHECK",
+            )
+            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+            IntegrityVerdictRow(
+                state = when {
+                    report?.available != true -> VerdictBadgeState.UNEVALUATED
+                    hw.lockedSignals -> VerdictBadgeState.PASS
+                    else -> VerdictBadgeState.FAIL
+                },
+                title = "Verified boot & dm-verity",
+                codeLabel = "${hw.deviceState.ifBlank { "unknown" }} · ${hw.bootState.ifBlank { "unknown" }} · ${hw.verityMode.ifBlank { "unknown" }}".uppercase(),
+                trailingText = if (report?.available != true) "REFRESH" else if (hw.lockedSignals) "LOCKED" else "REVIEW",
+            )
+            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+            IntegrityVerdictRow(
+                state = if (hw.strongBoxAdvertised) VerdictBadgeState.PASS else VerdictBadgeState.UNEVALUATED,
+                title = "StrongBox hardware keystore",
+                codeLabel = if (hw.strongBoxAdvertised) "FEATURE_STRONGBOX_KEYSTORE" else "Not advertised · TEE active",
+                trailingText = if (hw.strongBoxAdvertised) "YES" else "NO",
+            )
+        }
+
         M3KeyValueGrid(
             entries = listOf(
                 "Bootloader" to hw.deviceState.ifBlank { "unknown" }.uppercase(),
@@ -351,59 +452,56 @@ private fun HardwareAndIntegrityPane(
                 "TEE backend" to teeBackend.uppercase(),
                 "StrongBox" to if (hw.strongBoxAdvertised) "ADVERTISED" else "not reported",
                 "Checked" to if (report?.available == true) "offline · now" else "refresh",
-                "Key attestation" to attValue,
-                "Attestation chain" to chainValue,
             ),
         )
-        Surface(
-            onClick = { rawRecordOpen = !rawRecordOpen },
-            shape = MaterialTheme.shapes.medium,
-            color = MaterialTheme.colorScheme.surfaceContainer,
-            modifier = Modifier.fillMaxWidth(),
-        ) {
-            Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                    Icon(Icons.Rounded.Code, contentDescription = null, modifier = Modifier.size(18.dp), tint = MaterialTheme.colorScheme.primary)
-                    Spacer(Modifier.width(8.dp))
-                    Text("RAW ATTESTATION RECORD", style = MaterialTheme.typography.labelMedium, modifier = Modifier.weight(1f))
-                    Icon(
-                        imageVector = if (rawRecordOpen) Icons.Rounded.ExpandLess else Icons.Rounded.ExpandMore,
-                        contentDescription = if (rawRecordOpen) "Collapse" else "Expand",
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
-                if (rawRecordOpen) {
+
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            OutlinedButton(onClick = { rawDialogOpen = true }, modifier = Modifier.weight(1f)) {
+                Icon(Icons.Rounded.Code, contentDescription = null, modifier = Modifier.size(18.dp))
+                Spacer(Modifier.width(6.dp))
+                Text("Raw JSON")
+            }
+            TextButton(onClick = { rawInlineOpen = !rawInlineOpen }) {
+                Text(if (rawInlineOpen) "Hide inline" else "Show inline")
+                Icon(
+                    imageVector = if (rawInlineOpen) Icons.Rounded.ExpandLess else Icons.Rounded.ExpandMore,
+                    contentDescription = null,
+                    modifier = Modifier.size(18.dp),
+                )
+            }
+        }
+
+        if (rawInlineOpen) {
+            Text(
+                "DERIVED LOCALLY · NOT A PLAY RESPONSE",
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            Surface(
+                shape = MaterialTheme.shapes.small,
+                color = sem.terminalContainer,
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                SelectionContainer {
                     Text(
-                        "DERIVED LOCALLY · NOT A PLAY RESPONSE",
-                        style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        text = rawRecord,
+                        modifier = Modifier.padding(12.dp),
+                        style = MaterialTheme.typography.bodySmall.copy(fontFamily = FontFamily.Monospace, fontSize = 10.5.sp, lineHeight = 15.sp),
+                        color = sem.onTerminalContainer,
                     )
-                    Surface(
-                        shape = MaterialTheme.shapes.small,
-                        color = sem.terminalContainer,
-                        modifier = Modifier.fillMaxWidth(),
-                    ) {
-                        SelectionContainer {
-                            Text(
-                                text = rawRecord,
-                                modifier = Modifier.padding(12.dp),
-                                style = MaterialTheme.typography.bodySmall.copy(fontFamily = FontFamily.Monospace, fontSize = 10.5.sp, lineHeight = 15.sp),
-                                color = sem.onTerminalContainer,
-                            )
-                        }
-                    }
                 }
             }
         }
     }
 
+    // 2. Play Integrity Card (Play Integrity API Checker verdict rows + SPIC 4-section structured readout, honestly UNEVALUATED)
     M3SectionCard(containerColor = MaterialTheme.colorScheme.surfaceContainerLow, padding = 18.dp, spacing = 10.dp) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             Icon(Icons.Rounded.Security, contentDescription = null, tint = sem.warning)
             Column(Modifier.weight(1f)) {
-                Text("Play Integrity · Not configured", style = MaterialTheme.typography.titleMedium)
+                Text("Play Integrity Result", style = MaterialTheme.typography.titleMedium)
                 Text(
-                    "No trusted verification backend is configured in this build. No Play Integrity verdict is requested or displayed.",
+                    "No trusted verification backend is configured in this build. No Play verdict is requested or displayed.",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -411,22 +509,35 @@ private fun HardwareAndIntegrityPane(
             M3StatusPill("SERVER REQUIRED", sem.warningContainer, sem.onWarningContainer)
         }
         HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-        listOf(
-            "Basic integrity" to "Meets basic Android integrity",
-            "Device integrity" to "Genuine device · passes policy",
-            "Strong integrity" to "Hardware-backed strong integrity",
-            "App & account" to "App recognition · licensing · account details",
-        ).forEachIndexed { idx, (title, sub) ->
-            ListItem(
-                headlineContent = { Text(title, style = MaterialTheme.typography.titleSmall) },
-                supportingContent = { Text(sub, style = MaterialTheme.typography.bodySmall) },
-                trailingContent = {
-                    M3StatusPill("NOT CHECKED", MaterialTheme.colorScheme.surfaceContainerHighest, MaterialTheme.colorScheme.onSurfaceVariant)
-                },
-                colors = ListItemDefaults.colors(containerColor = Color.Transparent),
-            )
-            if (idx < 3) HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+
+        // Play Integrity API Checker clear tri-state verdict rows (neutral unchecked until server configured)
+        Column {
+            IntegrityVerdictRow(VerdictBadgeState.UNEVALUATED, "Device integrity", "MEETS_DEVICE_INTEGRITY", "NOT CHECKED")
+            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+            IntegrityVerdictRow(VerdictBadgeState.UNEVALUATED, "Basic integrity", "MEETS_BASIC_INTEGRITY", "NOT CHECKED")
+            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+            IntegrityVerdictRow(VerdictBadgeState.UNEVALUATED, "Strong integrity", "MEETS_STRONG_INTEGRITY", "NOT CHECKED")
+            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+            IntegrityVerdictRow(VerdictBadgeState.UNEVALUATED, "App & account", "appRecognitionVerdict · appLicensingVerdict", "NOT CHECKED")
         }
+
+        // SPIC-style 4-section structured readout
+        Surface(
+            shape = MaterialTheme.shapes.medium,
+            color = MaterialTheme.colorScheme.surfaceContainer,
+            modifier = Modifier.fillMaxWidth(),
+        ) {
+            Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                SpicGroupRow("Device Integrity", "Device recognition verdict", "○ ○ ○  NOT_CONFIGURED (server required)")
+                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                SpicGroupRow("App Integrity", "App recognition verdict", "UNEVALUATED · offline build")
+                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                SpicGroupRow("Account Details", "App licensing verdict", "UNEVALUATED · offline build")
+                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                SpicGroupRow("Request Details", "Package · transport", "${BuildConfig.APPLICATION_ID} · no INTERNET permission")
+            }
+        }
+
         Surface(
             shape = MaterialTheme.shapes.medium,
             color = MaterialTheme.colorScheme.surfaceContainer,
@@ -448,4 +559,59 @@ private fun HardwareAndIntegrityPane(
         style = MaterialTheme.typography.bodySmall,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
     )
+
+    // SPIC-style Raw JSON Result Modal Dialog
+    if (rawDialogOpen) {
+        AlertDialog(
+            onDismissRequest = { rawDialogOpen = false },
+            icon = { Icon(Icons.Rounded.Code, contentDescription = null) },
+            title = { Text("Raw JSON result") },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(
+                        "Derived locally from AndroidKeyStore + shell boot properties (not a Play response).",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    Surface(
+                        shape = MaterialTheme.shapes.medium,
+                        color = sem.terminalContainer,
+                        modifier = Modifier.fillMaxWidth(),
+                    ) {
+                        SelectionContainer {
+                            Text(
+                                text = rawRecord,
+                                modifier = Modifier.padding(12.dp).verticalScroll(rememberScrollState()),
+                                style = MaterialTheme.typography.bodySmall.copy(fontFamily = FontFamily.Monospace, fontSize = 10.5.sp, lineHeight = 15.sp),
+                                color = sem.onTerminalContainer,
+                            )
+                        }
+                    }
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { onCopyJson(rawRecord) }) {
+                    Icon(Icons.Rounded.ContentCopy, contentDescription = null, modifier = Modifier.size(16.dp))
+                    Spacer(Modifier.width(4.dp))
+                    Text("Copy")
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = { rawDialogOpen = false }) { Text("OK") }
+            },
+        )
+    }
+}
+
+@Composable
+private fun SpicGroupRow(section: String, subtitle: String, value: String) {
+    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+        Text(section, style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary)
+        Text(subtitle, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(
+            text = value,
+            style = MaterialTheme.typography.bodySmall.copy(fontFamily = FontFamily.Monospace, fontSize = 11.sp),
+            color = MaterialTheme.colorScheme.onSurface,
+        )
+    }
 }

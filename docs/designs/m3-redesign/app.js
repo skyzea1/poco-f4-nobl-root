@@ -471,14 +471,21 @@
         </div>
         <div class="m3-list">
           ${[
-            ['Basic integrity', 'Meets basic Android integrity'],
-            ['Device integrity', 'Genuine device · passes policy'],
-            ['Strong integrity', 'Hardware-backed strong integrity'],
-            ['App & account', 'App recognition · licensing · account details'],
+            ['Device integrity', 'MEETS_DEVICE_INTEGRITY'],
+            ['Basic integrity', 'MEETS_BASIC_INTEGRITY'],
+            ['Strong integrity', 'MEETS_STRONG_INTEGRITY'],
+            ['App & account', 'appRecognitionVerdict · appLicensingVerdict'],
           ].map(([t, s]) => `<div class="m3-list-item">
-            <div class="m3-list-body"><div class="m3-title-sm">${t}</div><div class="m3-body-muted">${s}</div></div>
+            <span class="m3-list-lead">○</span>
+            <div class="m3-list-body"><div class="m3-title-sm">${t}</div><div class="m3-body-muted" style="font-family:ui-monospace,monospace;font-size:11px">${s}</div></div>
             <span class="m3-pill">NOT CHECKED</span>
           </div>`).join('')}
+        </div>
+        <div class="m3-accordion-body">
+          <div><div class="m3-eyebrow" style="font-size:10px">Device Integrity</div><div class="m3-raw-inline">○ ○ ○  NOT_CONFIGURED (server required)</div></div>
+          <div><div class="m3-eyebrow" style="font-size:10px">App Integrity</div><div class="m3-raw-inline">UNEVALUATED · offline build</div></div>
+          <div><div class="m3-eyebrow" style="font-size:10px">Account Details</div><div class="m3-raw-inline">UNEVALUATED · offline build</div></div>
+          <div><div class="m3-eyebrow" style="font-size:10px">Request Details</div><div class="m3-raw-inline">com.rootmypoco.munch · no INTERNET permission</div></div>
         </div>
         <div class="m3-accordion-body">
           <div class="m3-eyebrow" style="font-size:10px">Prerequisites for optional backend</div>
