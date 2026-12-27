@@ -84,7 +84,7 @@ jobs:
           "$TOOLS/aapt" dump badging "$OUT" > verification/badging.txt
           echo "=== package metadata ===" | tee -a verification/apk-metadata.txt
           grep -E "^package:|^native-code:|^sdkVersion:|^targetSdkVersion:" verification/badging.txt | tee -a verification/apk-metadata.txt
-          grep -q "^package: name='com.rootmypoco.munch' versionCode='14' versionName='0.4.0-alpha.1'" verification/badging.txt
+          grep -q "^package: name='com.rootmypoco.munch' versionCode='15' versionName='0.4.0-alpha.2'" verification/badging.txt
           grep -q "native-code:.*'arm64-v8a'" verification/badging.txt
           "$TOOLS/aapt" dump permissions "$OUT" > verification/permissions.txt
           echo "=== permissions ===" | tee -a verification/apk-metadata.txt

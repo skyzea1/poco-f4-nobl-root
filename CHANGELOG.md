@@ -3,6 +3,14 @@
 All notable project milestones, newest first. Dates are in the project's local
 development timeline. This project does not yet publish numbered releases.
 
+## [0.4.0-alpha.2] - 2026-12-27
+
+### Changed
+- **Complete Material 3 & M3 Expressive Redesign:** Consolidated 7 fragmented screens into 4 canonical adaptive destinations (**Session**, **Diagnostics**, **History**, **Settings**) inside a single edge-to-edge root `Scaffold` (`M3Scaffold.kt`) with adaptive Window Width Classes (`NavigationBar` on Compact `< 600dp`, collapsed `NavigationRail` on Medium `600–839dp`, expanded collapsible `NavigationRail` on Expanded+ `>= 840dp`), full 5-tier `surfaceContainer*` hierarchy, Material You dynamic color (Android 13+), unified TopAppBar global search (`FocusRequester` auto-focus), single canonical `ExtendedFAB`, `SnackbarHost`, and modal `RecoveryReportSheet`.
+- **SPIC & Play Integrity API Checker Integrity UI:** Upgraded `Hardware & Play` with icon-first tri-state verdict rows (`MEETS_DEVICE_INTEGRITY`, `MEETS_BASIC_INTEGRITY`, `MEETS_STRONG_INTEGRITY`, `App & account`), SPIC-style 4-section structured readout (`Device Integrity`, `App Integrity`, `Account Details`, `Request Details` — honestly `NOT_CONFIGURED` / `UNEVALUATED` without fabricating PASS), and an SPIC-style `Raw JSON result` modal `AlertDialog` with Copy + Snackbar feedback.
+- **History & Mobile Polish:** Fixed single-line `INTERRUPTED*` metric label wrapping on `1080px` portrait displays and preserved all 8 local run records across in-place signed upgrades.
+- **Cloud-Only QA:** Removed all 5 legacy `M3Bloom*` files, added 4 `M3NavigationTest` JVM unit tests (24 tests total), updated `.devcontainer/devcontainer.json`, and added responsive web preview + Blood Browser & Headless Chromium parity workflow (`.github/workflows/m3-redesign-qa.yml`).
+
 ## 2026-12-27 — Alpha12: on-device UI fixes, alpha11 reliability findings and verified-root boundary
 
 - **On-device defects found in alpha11:** signed alpha11 was installed over alpha10 on the connected POCO F4 and its Compose UI was exercised. Integrity displayed `TEE backend: NOT REPORTED` even though the live AndroidKeyStore attestation was verified `TEE · VERIFIED · LOCKED=TRUE`; long grid values were truncated (`TEE · VERIFIED ·`, `SIGNATURES OK · 4`). The verified-state Recovery report had no reachable route in the app.

@@ -1,6 +1,6 @@
 # RootMyPoco — Material 3 & M3 Expressive Complete Redesign
 
-**Version:** `0.4.0-alpha.1` (versionCode 14)  
+**Version:** `0.4.0-alpha.2` (versionCode 15)  
 **Branch:** `feat/material-3-redesign`  
 **Build & Verification:** 100% cloud-only (GitHub Codespaces + Blood Browser + GitHub Actions).
 

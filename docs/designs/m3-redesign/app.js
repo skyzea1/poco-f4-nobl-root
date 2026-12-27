@@ -28,7 +28,7 @@
 
   const SAMPLE_RUNS = [
     {
-      id: 3, timestamp: 'Dec 27 · 08:14:21', duration: '26.9 s', verified: true, title: 'Root session verified', nativeRc: 0, version: '0.4.0-alpha.1', payload: '2a934e5 · 63.4 KB',
+      id: 3, timestamp: 'Dec 27 · 08:14:21', duration: '26.9 s', verified: true, title: 'Root session verified', nativeRc: 0, version: '0.4.0-alpha.2', payload: '2a934e5 · 63.4 KB',
       explanation: 'uid 0 · clean gid · full effective capabilities · ROOT_APP_OK · AUTO_RC=0 · NATIVE_RC=0',
       log: 'auto-start\nauto-preflight-ok\nleak-start\nw-stack-votes=3412/3450 n=3450\nauto-stage1-ok\nsession-ready\n[session-cmd] id\nuid=0(root) gid=0(root) groups=0(root)\nUid:\t0\t0\t0\t0\nGid:\t0\t0\t0\t0\nCapEff:\t0000003fffffffff\nROOT_APP_OK\n[session-cmd] uname -a\nLinux localhost 4.19.157-perf-g1f9b135a6fcc #1 SMP PREEMPT aarch64\ngeneric-cleanup-ok\nsession-shutdown\nNATIVE_RC=0',
     },
@@ -308,7 +308,7 @@
         <section class="m3-card m3-card-hero ${heroClass}" id="session-hero">
           <div class="m3-pill-row" style="justify-content:space-between">
             <span class="m3-pill m3-pill-on-tone">${state.sessionVerified ? 'VERIFIED THIS RUN' : 'BRIDGE READY'}</span>
-            <span style="font-size:12px;opacity:.82">v0.4.0-alpha.1 · 2a934e5</span>
+            <span style="font-size:12px;opacity:.82">v0.4.0-alpha.2 · 2a934e5</span>
           </div>
           <h2 class="m3-headline">${state.sessionVerified ? 'Temporary root active' : 'Ready for a clean run'}</h2>
           <p class="m3-body-muted">${state.sessionVerified
@@ -624,7 +624,7 @@
         <section class="m3-card">
           <div class="m3-eyebrow">Payload &amp; build identity</div>
           <div class="m3-kv-grid">
-            <div class="m3-kv-cell"><span class="m3-kv-label">App version</span><span class="m3-kv-value">v0.4.0-alpha.1</span></div>
+            <div class="m3-kv-cell"><span class="m3-kv-label">App version</span><span class="m3-kv-value">v0.4.0-alpha.2</span></div>
             <div class="m3-kv-cell"><span class="m3-kv-label">Payload build</span><span class="m3-kv-value">2a934e5 · 63.4 KB</span></div>
             <div class="m3-kv-cell"><span class="m3-kv-label">Payload SHA-256</span><span class="m3-kv-value">6337bc73…b37377</span></div>
             <div class="m3-kv-cell"><span class="m3-kv-label">Signer</span><span class="m3-kv-value">6a4a3181…fa0d</span></div>
