@@ -1,0 +1,61 @@
+name: Material 3 Expressive Cloud UI QA (Blood Browser + Chromium)
+
+on:
+  push:
+    branches:
+      - main
+      - 'feat/**'
+    paths:
+      - 'docs/designs/m3-redesign/**'
+      - 'android/app/src/main/java/com/rootmypoco/munch/ui/**'
+      - '.github/workflows/m3-redesign-qa.yml'
+  pull_request:
+    paths:
+      - 'docs/designs/m3-redesign/**'
+      - 'android/app/src/main/java/com/rootmypoco/munch/ui/**'
+      - '.github/workflows/m3-redesign-qa.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  blood-browser-and-chromium-qa:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Blood Browser standalone binary (~26 MB)
+        run: |
+          set -euo pipefail
+          curl -fsSL https://raw.githubusercontent.com/context-dot-dev/blood-browser/main/install.sh | sh
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+          "$HOME/.local/bin/blood-browser" --version
+
+      - name: Run Blood Browser layout, zero-overlap, zero-redundancy, and Light/Dark DOM checks
+        run: bash docs/designs/m3-redesign/qa/verify-blood.sh
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Install Playwright Chromium for Mode 5 Chrome pixel-parity verification
+        run: |
+          set -euo pipefail
+          npm install --no-save --no-package-lock playwright@latest
+          npx playwright install --with-deps chromium
+
+      - name: Run Headless Chromium parity verification across mobile, tablet, and desktop
+        run: node docs/designs/m3-redesign/qa/verify-chromium.mjs
+
+      - name: Upload Blood Browser & Chromium verification screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: m3-redesign-ui-verification
+          path: |
+            design-qa/m3-redesign/
+            design-qa/m3-redesign-chromium/
+          retention-days: 7
+          if-no-files-found: error

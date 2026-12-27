@@ -1,0 +1,133 @@
+package com.rootmypoco.munch.ui
+
+import com.rootmypoco.munch.OfflineCheck
+import com.rootmypoco.munch.RootActions
+import com.rootmypoco.munch.RunRecord
+
+/**
+ * Four canonical top-level destinations consolidating the previous seven fragmented screens:
+ * - SESSION: Home + Live + Recovery report
+ * - DIAGNOSTICS: Offline Checks + Hardware & Play Integrity
+ * - HISTORY: Observed reliability + local run archive + durable trace
+ * - SETTINGS: Theme, Dynamic Color, safety switches, payload/build identity
+ */
+enum class M3Destination(val label: String, val topBarTitle: String) {
+    SESSION("Session", "RootMyPoco"),
+    DIAGNOSTICS("Checks", "Diagnostics"),
+    HISTORY("History", "Run history"),
+    SETTINGS("Settings", "Settings"),
+}
+
+enum class DiagnosticsTab(val label: String) {
+    CHECKS("Offline checks"),
+    INTEGRITY("Hardware & Play"),
+}
+
+/** Official Material 3 window width breakpoints. */
+enum class WindowWidthClass {
+    COMPACT,   // < 600dp  -> Bottom NavigationBar
+    MEDIUM,    // 600..839 -> Collapsed NavigationRail
+    EXPANDED;  // >= 840dp -> Expanded NavigationRail (toggleable) + multi-pane layouts
+
+    companion object {
+        fun fromWidthDp(widthDp: Int): WindowWidthClass = when {
+            widthDp < 600 -> COMPACT
+            widthDp < 840 -> MEDIUM
+            else -> EXPANDED
+        }
+    }
+}
+
+enum class NavChromeKind { BOTTOM_BAR, COLLAPSED_RAIL, EXPANDED_RAIL }
+
+fun navChromeFor(widthClass: WindowWidthClass, railExpanded: Boolean): NavChromeKind = when (widthClass) {
+    WindowWidthClass.COMPACT -> NavChromeKind.BOTTOM_BAR
+    WindowWidthClass.MEDIUM -> NavChromeKind.COLLAPSED_RAIL
+    WindowWidthClass.EXPANDED -> if (railExpanded) NavChromeKind.EXPANDED_RAIL else NavChromeKind.COLLAPSED_RAIL
+}
+
+data class M3SearchResult(
+    val id: String,
+    val title: String,
+    val subtitle: String,
+    val destination: M3Destination,
+    val diagnosticsTab: DiagnosticsTab? = null,
+    val runId: Long? = null,
+)
+
+/** Unified global search engine powering the single TopAppBar search trigger across all destinations. */
+object M3SearchEngine {
+    fun search(
+        query: String,
+        checks: List<OfflineCheck>,
+        runs: List<RunRecord>,
+    ): List<M3SearchResult> {
+        val q = query.trim().lowercase()
+        if (q.isEmpty()) return emptyList()
+        val results = mutableListOf<M3SearchResult>()
+        RootActions.optional.forEach { action ->
+            if (action.label.lowercase().contains(q) || action.description.lowercase().contains(q) || action.command.lowercase().contains(q)) {
+                results += M3SearchResult(
+                    id = "action:${action.id}",
+                    title = action.label,
+                    subtitle = "Root-session action · ${action.command}",
+                    destination = M3Destination.SESSION,
+                )
+            }
+        }
+        checks.forEach { check ->
+            if (check.title.lowercase().contains(q) || check.detail.lowercase().contains(q) || check.raw.lowercase().contains(q)) {
+                results += M3SearchResult(
+                    id = "check:${check.id}",
+                    title = check.title,
+                    subtitle = "Offline check · ${check.detail}",
+                    destination = M3Destination.DIAGNOSTICS,
+                    diagnosticsTab = DiagnosticsTab.CHECKS,
+                )
+            }
+        }
+        val integrityKeywords = listOf(
+            "Hardware key attestation" to "AndroidKeyStore TEE certificate chain & RootOfTrust",
+            "Play Integrity" to "Server required · Not configured · 4 unchecked tiers",
+            "Raw attestation record" to "Derived local JSON hardware & boot snapshot",
+        )
+        integrityKeywords.forEachIndexed { i, (title, sub) ->
+            if (title.lowercase().contains(q) || sub.lowercase().contains(q)) {
+                results += M3SearchResult(
+                    id = "integrity:$i",
+                    title = title,
+                    subtitle = sub,
+                    destination = M3Destination.DIAGNOSTICS,
+                    diagnosticsTab = DiagnosticsTab.INTEGRITY,
+                )
+            }
+        }
+        runs.forEach { run ->
+            if (run.title.lowercase().contains(q) || run.explanation.lowercase().contains(q) || run.log.lowercase().contains(q)) {
+                results += M3SearchResult(
+                    id = "run:${run.id}",
+                    title = run.title,
+                    subtitle = "Saved run · ${run.versionName} · ${run.explanation.take(72)}",
+                    destination = M3Destination.HISTORY,
+                    runId = run.id,
+                )
+            }
+        }
+        val settingsTopics = listOf(
+            "Appearance & Dynamic Color" to "System, Light, Dark themes and Material You palette",
+            "Live log polling" to "1200 ms durable trace polling toggle",
+            "Payload & build identity" to "SHA-256 verification, version, signer, GitHub releases",
+        )
+        settingsTopics.forEachIndexed { i, (title, sub) ->
+            if (title.lowercase().contains(q) || sub.lowercase().contains(q)) {
+                results += M3SearchResult(
+                    id = "settings:$i",
+                    title = title,
+                    subtitle = sub,
+                    destination = M3Destination.SETTINGS,
+                )
+            }
+        }
+        return results.take(12)
+    }
+}
