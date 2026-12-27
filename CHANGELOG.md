@@ -3,6 +3,18 @@
 All notable project milestones, newest first. Dates are in the project's local
 development timeline. This project does not yet publish numbered releases.
 
+## [0.4.0-alpha.5] - 2026-12-28
+
+### Fixed
+
+- **KASLR anchor gate fails closed on an ambiguous slide (`ghostlock/munch_stamp/gl12_munch.c`):** the slide was only rejected below 2x separation, so boot `326d8085-3bcc-46ba-8ca4-690a205fb6ad` proceeded with `anchor_hits=3390 / runner_up=1175` (2.88x); the stage-1 fake-lock write then landed on unmapped memory and the kernel panicked. The floor is now **4x** (the passing boots measured 11.5x and 5.7x) and a rejection writes the durable `w-anchor-weak-fail-closed` marker.
+- **Controller surfaces the new gate (`RootSessionRunner`):** `w-anchor-weak-fail-closed` is a terminal weak marker, so the watchdog stops the attempt and shows the recovery report instead of waiting out the 150 s timeout.
+
+### Verified on device (fresh-boot trials)
+
+- **Pass** - boots `ad0e5e0e` and `7c7ed752`: `uid=0(root)`, `context=u:r:kernel:s0`, `CapEff=0000003fffffffff`, `ROOT_APP_OK`, 10 root children, clean `session-shutdown`.
+- **Panic** - boot `326d8085`: kernel reboot at `pre-trigger`; this is exactly the ambiguous-slide case the gate now refuses.
+- Restored a corrupted staged payload (`bce18bc1...`) back to the pinned `6337bc73...` from the alpha.4 release asset before retesting.
 ## [0.4.0-alpha.4] - 2026-12-27
 
 ### Fixed & Improved

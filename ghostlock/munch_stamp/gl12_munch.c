@@ -628,8 +628,15 @@ static int leak_slide(void)
         else if (score[k] > second) second = score[k];
     }
     free(rs);
-    if (best < 8 || (second > 0 && best < second * 2)) {
-        printf("[!] slide rejected (best=%d second=%d of %d samples)\n",
+    /* Fail closed on an ambiguous slide. The old 2x floor let boot
+     * 326d8085-3bcc-46ba-8ca4-690a205fb6ad through with
+     * anchor_hits=3390 / runner_up=1175 (2.88x); the wrong slide sent the
+     * stage-1 fake-lock write at unmapped memory and panicked the kernel.
+     * Boots that completed measured 11.5x and 5.7x separation, so require 4x
+     * and mark the durable trace so the controller can surface it. */
+    if (best < 8 || (second > 0 && best < second * 4)) {
+        mark("w-anchor-weak-fail-closed");
+        printf("[!] slide rejected (best=%d second=%d of %d samples, need 4x)\n",
                best, second, n);
         return 0;
     }

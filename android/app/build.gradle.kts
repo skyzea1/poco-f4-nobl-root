@@ -13,7 +13,7 @@ android {
         minSdk = 33
         targetSdk = 35
         versionCode = 17
-        versionName = "0.4.0-alpha.4"
+        versionName = "0.4.0-alpha.5"
     }
     signingConfigs {
         create("release") {

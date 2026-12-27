@@ -29,7 +29,11 @@ object RootSessionRunner {
     private const val POLL_ON_MS = 1200L
     private const val POLL_OFF_WATCHDOG_MS = 2500L
     const val RUN_TIMEOUT_MS = 150_000L
-    private val terminalWeakMarkers = listOf("w-stack-weak-fail-closed", "w-weak-spin-abort")
+    private val terminalWeakMarkers = listOf(
+        "w-stack-weak-fail-closed",
+        "w-weak-spin-abort",
+        "w-anchor-weak-fail-closed",
+    )
 
     suspend fun run(extraCommands: List<String> = emptyList(), pollingEnabled: Boolean = true, onEvent: suspend (RootSessionEvent) -> Unit) = coroutineScope {
         // Snapshot any pre-existing durable log before launching so stale fail-closed markers from an earlier run never abort a new attempt.
