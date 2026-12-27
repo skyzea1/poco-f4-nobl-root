@@ -23,6 +23,7 @@ import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.text.AnnotatedString
 import com.rootmypoco.munch.BuildConfig
 import com.rootmypoco.munch.CheckTone
+import com.rootmypoco.munch.ConnectionInfo
 import com.rootmypoco.munch.EXPECTED_KERNEL
 import com.rootmypoco.munch.EXPECTED_SHA256
 import com.rootmypoco.munch.KeyAttestationProbe
