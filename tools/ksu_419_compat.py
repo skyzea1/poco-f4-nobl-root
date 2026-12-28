@@ -278,6 +278,12 @@ patch('infra/su_mount_ns.c', '    int pm_ret = path_mount(NULL, &root_path, NULL
 add_include('feature/kernel_umount.c', 'kernel_umount compat include')
 patch('feature/kernel_umount.c', '    int err = path_umount(path, flags);', '    int err = ksu419_path_umount(path, flags);', 'kernel_umount path_umount')
 
+# --- hook/arm64/patch_memory.c: 4.19 has no pmd_leaf()/pud_leaf(); pmd_bad()/pud_bad() mean block mapping (leaf) ---
+patch('hook/arm64/patch_memory.c',
+      '    pud = pud_offset(p4d, addr);\n    if (pud_none(*pud) || pud_bad(*pud))\n        goto fail;\n#if defined(pud_leaf)\n    if (pud_leaf(*pud)) {\n        return __pud_to_phys(*pud) + ((addr & ~PUD_MASK));\n    }\n#endif\n\n    pmd = pmd_offset(pud, addr);\n#if defined(pmd_leaf)\n    if (pmd_leaf(*pmd)) {\n        return __pmd_to_phys(*pmd) + ((addr & ~PMD_MASK));\n    }\n#endif\n\n    if (pmd_none(*pmd) || pmd_bad(*pmd))\n        goto fail;\n\n    pte = pte_offset_kernel(pmd, addr);',
+      '    pud = pud_offset(p4d, addr);\n#if defined(pud_leaf)\n    if (pud_none(*pud) || pud_bad(*pud))\n        goto fail;\n    if (pud_leaf(*pud)) {\n        return __pud_to_phys(*pud) + ((addr & ~PUD_MASK));\n    }\n#else\n    /* 4.19 arm64: no pud_leaf(); pud_bad() is true for a block mapping */\n    if (pud_none(*pud))\n        goto fail;\n    if (pud_bad(*pud)) {\n        return __pud_to_phys(*pud) + ((addr & ~PUD_MASK));\n    }\n#endif\n\n    pmd = pmd_offset(pud, addr);\n#if defined(pmd_leaf)\n    if (pmd_leaf(*pmd)) {\n        return __pmd_to_phys(*pmd) + ((addr & ~PMD_MASK));\n    }\n    if (pmd_none(*pmd) || pmd_bad(*pmd))\n        goto fail;\n#else\n    /* 4.19 arm64: no pmd_leaf(); pmd_bad() is true for a block mapping */\n    if (pmd_none(*pmd))\n        goto fail;\n    if (pmd_bad(*pmd)) {\n        return __pmd_to_phys(*pmd) + ((addr & ~PMD_MASK));\n    }\n#endif\n\n    pte = pte_offset_kernel(pmd, addr);',
+      'patch_memory phys_from_virt 4.19 block mappings')
+
 # --- hook/arm64/patch_memory.c: init_mm, __set_fixmap ---
 add_include('hook/arm64/patch_memory.c', 'patch_memory compat include')
 patch('hook/arm64/patch_memory.c', '    struct mm_struct *mm = &init_mm;', '    struct mm_struct *mm = ksu419_init_mm;', 'patch_memory init_mm')
