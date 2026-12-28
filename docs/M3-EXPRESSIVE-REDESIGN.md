@@ -1,10 +1,10 @@
 # RootMyPoco — Material 3 & M3 Expressive Complete Redesign
 
-**Version:** `0.4.0-alpha.9` (versionCode 22)  
+**Version:** `0.4.0-alpha.10` (versionCode 23)  
 **Branch:** Merged to `main` (PR #1 `a058796`, updated through `v0.4.0-alpha.8`)  
 **Build & Verification:** 100% cloud-only (GitHub Codespaces + Blood Browser + GitHub Actions).
 
-**Post-redesign releases (2026-12-28):** alpha.4 defaulted all 5 optional diagnostics ON; alpha.5 raised the anchor gate to 4×; alpha.6 made the gate adaptive (read-only re-sample) and moved the boot-marker commit to after the first real kernel write; alpha.7 made anchor acceptance proportional (`best >= 0.5 * samples`) with cross-sample agreement (≥2 of 3 at ≥3×, hard floor 3×); alpha.8 added per-run connection type (`USB` / `Wireless` / `USB + Wireless`) to History and mirrored history to `/data/local/tmp/rootmypoco-history.json` so updates no longer wipe it; alpha.9 added optional GitHub history sync (Settings → GitHub history sync, fine-grained token, auto-upload after each run to `history/device-history.json`; `INTERNET` is declared for this opt-in sync only).
+**Post-redesign releases (2026-12-28):** alpha.4 defaulted all 5 optional diagnostics ON; alpha.5 raised the anchor gate to 4×; alpha.6 made the gate adaptive (read-only re-sample) and moved the boot-marker commit to after the first real kernel write; alpha.7 made anchor acceptance proportional (`best >= 0.5 * samples`) with cross-sample agreement (≥2 of 3 at ≥3×, hard floor 3×); alpha.8 added per-run connection type (`USB` / `Wireless` / `USB + Wireless`) to History and mirrored history to `/data/local/tmp/rootmypoco-history.json` so updates no longer wipe it; alpha.9 added optional GitHub history sync (Settings → GitHub history sync, fine-grained token, auto-upload after each run to `history/device-history.json`; `INTERNET` is declared for this opt-in sync only); alpha.10 added the top-bar in-app long screenshot (full scroll content saved to `Pictures/RootMyPoco/`).
 
 ## Consolidation Blueprint (7 Screens → 4 Canonical Destinations)
 
