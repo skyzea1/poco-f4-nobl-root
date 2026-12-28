@@ -1,8 +1,10 @@
 # RootMyPoco — Material 3 & M3 Expressive Complete Redesign
 
-**Version:** `0.4.0-alpha.3` (versionCode 16)  
-**Branch:** Merged to `main` (PR #1 `a058796`, updated in `v0.4.0-alpha.3`)  
+**Version:** `0.4.0-alpha.8` (versionCode 21)  
+**Branch:** Merged to `main` (PR #1 `a058796`, updated through `v0.4.0-alpha.8`)  
 **Build & Verification:** 100% cloud-only (GitHub Codespaces + Blood Browser + GitHub Actions).
+
+**Post-redesign releases (2026-12-28):** alpha.4 defaulted all 5 optional diagnostics ON; alpha.5 raised the anchor gate to 4×; alpha.6 made the gate adaptive (read-only re-sample) and moved the boot-marker commit to after the first real kernel write; alpha.7 made anchor acceptance proportional (`best >= 0.5 * samples`) with cross-sample agreement (≥2 of 3 at ≥3×, hard floor 3×); alpha.8 added per-run connection type (`USB` / `Wireless` / `USB + Wireless`) to History and mirrored history to `/data/local/tmp/rootmypoco-history.json` so updates no longer wipe it.
 
 ## Consolidation Blueprint (7 Screens → 4 Canonical Destinations)
 
@@ -35,7 +37,7 @@
 ## Cloud & On-Device Verification Evidence
 
 - **Cloud QA:** `.github/workflows/m3-redesign-qa.yml` runs Blood Browser across 8 viewport/theme checks (`360×800`, `768×1024`, `1440×900`, `1600×900`, Light & Dark) plus Headless Chromium parity checks.
-- **Android Build & Tests:** `.github/workflows/build-munch-app.yml` runs **26 JVM unit tests**, assembles APK, verifies `munch-stamp` SHA-256 `6337bc73…b37377`, confirms zero `INTERNET` permission, and verifies persistent signing (`6a4a3181…fa0d`).
+- **Android Build & Tests:** `.github/workflows/build-munch-app.yml` runs **33 JVM unit tests**, assembles APK, verifies `munch-stamp` SHA-256 `f53e5737…fc8c308`, confirms zero `INTERNET` permission, and verifies persistent signing (`6a4a3181…fa0d`).
 - **On-Device POCO F4 (`e4c17935`):**
   - Signed `v0.4.0-alpha.1` (`74be0941…e5cc`) and `v0.4.0-alpha.2` (`05189ea9…518b`) installed in place over `alpha12` preserving all 8 local run records with zero crashes.
   - Verified live: Dark & Light edge-to-edge themes, 4-tab `NavigationBar`, auto-focused Global Search → `Hardware & Play`, SPIC-style `Raw JSON result` dialog + Copy `Snackbar`, expandable offline checks (`5/7 CLEAR`), single-line History metrics, and `RecoveryReportSheet`.

@@ -1,8 +1,12 @@
 # RootMyPoco — Clear Project Roadmap
 
-**Current status:** Temporary in-memory root is verified on the POCO F4. It is not
-permanent root, and the native chain still needs hardening before a polished one-tap
-app.
+**Current status (2026-12-28):** Temporary in-memory root is verified on the POCO F4 with
+`0.4.0-alpha.8` (versionCode 21). It is not permanent root. The native chain now uses an
+adaptive KASLR anchor gate (agreement-based acceptance, hard floor 3x) and commits the
+per-boot marker only after a real kernel write. Fresh-boot trial evidence for alpha.7:
+3 verified root sessions, 2 fail-closed refusals (zero writes, boot stays retryable) and
+1 stage-1 kernel panic. Remaining work is tracked in Phase 6 (reliability hardening,
+KernelSU late-load wiring, multi-build compatibility, UX polish).
 
 ---
 
@@ -148,6 +152,8 @@ corruption is preferred.
 limited to diagnostic files in `/data/local/tmp`.
 After the later panic, the recovered boot `74786aa0-…` was again AVB green with the
 same vbmeta digest.
+
+**Alpha.6–alpha.7 anchor-gate trials (2026-12-28, `munch` 4.19.157):** the KASLR anchor gate was changed from a fixed ratio to a proportional, agreement-based rule. `alpha.6` (4x re-sample floor) refused boot `6b2add20` at 3.1x with zero writes; `alpha.7` (accept a single sample at >=5x with `best >= 0.5*samples`, or >=2 of 3 samples returning the same slide at >=3x; hard floor 3x) produced: boot `5934dd18` PASS (agreement 2/2, `uid=0(root)`, `CapEff=0000003fffffffff`, `ROOT_APP_OK`, clean `session-shutdown`); boot `94530e46` refused twice at 2.88x and 2.79x (hard floor, zero writes, marker unchanged, boot retryable) then PASS on the third attempt (agreement 2/2); boot `829dea6b` PASS (agreement 2/2); boot `082d842c` PANIC at stage-1 write (`pre-trigger`, `w-stack-votes=8168/8192 n=8192`, `gl12.out` zeroed so the anchor numbers were lost). Tally: 3 pass, 2 refusals, 1 panic. `alpha.8` adds the connection type (USB/Wireless) to history and mirrors history to `/data/local/tmp/rootmypoco-history.json`.
 
 **Done when:** root success is repeatable enough for a beta app and all limitations are documented.
 
