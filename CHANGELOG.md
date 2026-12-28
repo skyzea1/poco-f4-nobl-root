@@ -3,6 +3,11 @@
 All notable project milestones, newest first. Dates are in the project's local
 development timeline. This project does not yet publish numbered releases.
 
+## [0.4.0-alpha.12] - 2026-12-28
+
+### Fixed
+
+- **`run_stage()` fake-lock reuse across stages (`ghostlock/munch_stamp/gl12_munch.c`):** alpha.11's fast-release ordering did not stop the mode 52 r2 panic — the real cause was that `run_stage()` always used `g_task + TASK_PI_WAITERS` as the fake lock, which stage 1's chainwalk dirties. The working session path uses `MUNCH_FAKE_LOCK2_OFF` (0x940) for the credential stage. `run_stage()` now alternates per call: stage 1 `TASK_PI_WAITERS`, stage 2 `MUNCH_FAKE_LOCK2_OFF`, mirroring seldel → session in `main()`.
 ## [0.4.0-alpha.11] - 2026-12-28
 
 ### Fixed
