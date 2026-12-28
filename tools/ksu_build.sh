@@ -16,7 +16,12 @@ if [ ! -f "$KDIR/vmlinux" ]; then
 fi
 
 if [ ! -d "$KSU_DIR/kernel" ]; then
-  git clone --depth 1 https://github.com/tiann/KernelSU.git "$KSU_DIR"
+  # Pinned to the mainline commit the original Dec-22 module was built from.
+  mkdir -p "$KSU_DIR"
+  git -C "$KSU_DIR" init -q
+  git -C "$KSU_DIR" remote add origin https://github.com/tiann/KernelSU.git
+  git -C "$KSU_DIR" fetch --depth 1 origin "${KSU_COMMIT:-dc48a9d7b929957d5d0204390aaa1d4f6e37f8e6}"
+  git -C "$KSU_DIR" checkout -q FETCH_HEAD
 fi
 
 # --- one-time source compatibility patches (idempotent) -------------------
@@ -74,6 +79,10 @@ grep -q 'poco-f4-nobl-root' "$KSU_DIR/kernel/policy/allowlist.c" || \
 cp "$REPO_DIR/tools/ksu_419_stubs/rules.c"        "$KSU_DIR/kernel/selinux/rules.c"
 cp "$REPO_DIR/tools/ksu_419_stubs/sepolicy.c"     "$KSU_DIR/kernel/selinux/sepolicy.c"
 cp "$REPO_DIR/tools/ksu_419_stubs/selinux_hide.c" "$KSU_DIR/kernel/feature/selinux_hide.c"
+
+# 2e) 4.19 API guards for KernelSU mainline sources (file_wrapper, pkg_observer,
+#     app_profile). Idempotent; see tools/ksu_419_compat.py.
+python3 "$REPO_DIR/tools/ksu_419_compat.py" "$KSU_DIR/kernel"
 
 # 3) strncpy_from_user_nofault is 5.8+; 4.19 has strncpy_from_unsafe.
 #    (re-append from scratch in case an earlier run left a mangled line)

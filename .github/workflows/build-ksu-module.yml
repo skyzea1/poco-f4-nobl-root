@@ -32,7 +32,15 @@ jobs:
           sudo apt-get install -y -qq gcc-aarch64-linux-gnu binutils-aarch64-linux-gnu \
             cpio kmod bc libssl-dev python-is-python3 flex bison clang-14
 
+      - name: Cache built kernel tree
+        id: kcache
+        uses: actions/cache@v4
+        with:
+          path: f4build/src
+          key: kallsyms-tree-${{ hashFiles('tools/build_kernel.sh', 'firmware/kernel.config') }}
+
       - name: Build kernel tree with shipped KALLSYMS options
+        if: steps.kcache.outputs.cache-hit != 'true'
         env:
           KEEP_KALLSYMS: "1"
         run: bash tools/build_kernel.sh
