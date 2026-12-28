@@ -11,6 +11,7 @@ on:
       - 'tools/build_kernel.sh'
       - 'tools/ksu_build.sh'
       - 'tools/ksu_419_stubs/**'
+      - 'tools/ksu_419_compat.py'
       - 'kernelsu/**'
       - '.github/workflows/build-ksu-module.yml'
 

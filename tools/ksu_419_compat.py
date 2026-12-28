@@ -107,11 +107,6 @@ patch(PO,
       '#if LINUX_VERSION_CODE >= KERNEL_VERSION(5, 9, 0)\n    .handle_inode_event = ksu_handle_inode_event,\n#else\n    .handle_event = ksu_handle_inode_event,\n#endif',
       'pkg_observer ops assignment')
 
-patch(PO,
-      '    if (fsnotify_add_inode_mark(m, inode, 0)) {',
-      '#if LINUX_VERSION_CODE >= KERNEL_VERSION(4, 20, 0)\n    if (fsnotify_add_inode_mark(m, inode, 0)) {\n#else\n    if (fsnotify_add_mark(m, g, inode, NULL)) { /* 4.19: 4-arg form */\n#endif',
-      'pkg_observer add mark')
-
 # 5) app_profile.c: seccomp.filter_count (added in 5.9)
 AP = 'policy/app_profile.c'
 
