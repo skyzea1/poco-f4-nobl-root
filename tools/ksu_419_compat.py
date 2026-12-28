@@ -284,7 +284,7 @@ patch('hook/arm64/patch_memory.c', '    struct mm_struct *mm = &init_mm;', '    
 patch('hook/arm64/patch_memory.c', '    void *map = set_fixmap_offset(FIX_TEXT_POKE0, phy);',
       '    void *map = ksu419_set_fixmap_offset(FIX_TEXT_POKE0, phy);', 'patch_memory set_fixmap_offset')
 patch('hook/arm64/patch_memory.c', '    clear_fixmap(FIX_TEXT_POKE0);',
-      '    ksu419_set_fixmap(FIX_TEXT_POKE0, 0, FIXMAP_PAGE_CLEAR);', 'patch_memory clear_fixmap')
+      '    ksu419_clear_fixmap(FIX_TEXT_POKE0);', 'patch_memory clear_fixmap')
 
 # --- selinux/selinux.c: selinux_state ---
 add_include('selinux/selinux.c', 'selinux compat include')

@@ -27,7 +27,6 @@
 #include <linux/seccomp.h>
 #include <linux/tracepoint.h>
 #include <linux/fsnotify_backend.h>
-#include <linux/rwlock_types.h>
 #include <asm/pgtable.h>
 #include <asm/fixmap.h>
 #include <asm-generic/fixmap.h>
@@ -51,7 +50,7 @@ unsigned long ksu419_kln_lookup(const char *name)
 struct selinux_state *ksu419_selinux_state;
 struct mm_struct *ksu419_init_mm;
 const struct proc_ns_operations *ksu419_mntns_operations;
-rwlock_t *ksu419_tasklist_lock;
+void *ksu419_tasklist_lock; /* rwlock_t * */
 struct tracepoint *ksu419_tracepoint_sys_enter;
 
 /* ---- function symbols ---- */
@@ -71,7 +70,7 @@ void (*ksu419_fsnotify_init_mark)(struct fsnotify_mark *, struct fsnotify_group 
 void (*ksu419_fsnotify_put_mark)(struct fsnotify_mark *);
 void (*ksu419_fsnotify_destroy_mark)(struct fsnotify_mark *, struct fsnotify_group *);
 int (*ksu419_fsnotify_add_mark)(struct fsnotify_mark *, void *, unsigned int, int);
-void (*ksu419_set_fixmap)(int, phys_addr_t, pgprot_t);
+static void (*ksu419_set_fixmap)(int, phys_addr_t, pgprot_t);
 void (*ksu419_seccomp_filter_release)(struct task_struct *);
 static long (*ksu419_strncpy_from_unsafe_fn)(char *, const void *, long);
 static long (*ksu419_ns_get_path_fn)(struct path *, struct task_struct *, const struct proc_ns_operations *);
@@ -134,7 +133,7 @@ int ksu419_path_umount(struct path *path, int flags)
     return -ENOSYS;
 }
 
-void *ksu419_set_fixmap_offset(int idx, phys_addr_t phys)
+void *ksu419_set_fixmap_offset(int idx, unsigned long phys)
 {
     unsigned long addr;
 
@@ -142,6 +141,12 @@ void *ksu419_set_fixmap_offset(int idx, phys_addr_t phys)
         ksu419_set_fixmap(idx, phys & PAGE_MASK, FIXMAP_PAGE_NORMAL);
     addr = fix_to_virt((unsigned int)idx);
     return (void *)(addr + (phys & ~PAGE_MASK));
+}
+
+void ksu419_clear_fixmap(int idx)
+{
+    if (ksu419_set_fixmap)
+        ksu419_set_fixmap(idx, 0, FIXMAP_PAGE_CLEAR);
 }
 
 #define KSU419_FN(fn, type, name) do { \
