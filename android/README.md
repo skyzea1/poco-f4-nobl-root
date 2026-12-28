@@ -3,9 +3,9 @@
 This directory contains the first Compose + Shizuku controller for the verified
 munch native orchestrator. It is a research/debug app, not a public root release.
 
-> **Current source: `v0.4.0-alpha.8` (versionCode 21) — Material 3 & M3 Expressive 4-destination adaptive controller.** See [`docs/M3-EXPRESSIVE-REDESIGN.md`](../docs/M3-EXPRESSIVE-REDESIGN.md) for the full architecture and Blood Browser + Chromium QA details. Historical M3 Bloom (`v0.3.0-alpha.5`–`alpha.12`) notes remain below for traceability.
+> **Current source: `v0.4.0-alpha.9` (versionCode 22) — Material 3 & M3 Expressive 4-destination adaptive controller.** See [`docs/M3-EXPRESSIVE-REDESIGN.md`](../docs/M3-EXPRESSIVE-REDESIGN.md) for the full architecture and Blood Browser + Chromium QA details. Historical M3 Bloom (`v0.3.0-alpha.5`–`alpha.12`) notes remain below for traceability.
 
-## Material 3 & M3 Expressive v0.4.0-alpha.8 — current controller
+## Material 3 & M3 Expressive v0.4.0-alpha.9 — current controller
 
 - **4 Canonical Destinations:** **Session** (Home + Live + modal Recovery report), **Diagnostics** (Offline Checks + Hardware & Play Integrity), **History**, and **Settings** inside one edge-to-edge adaptive `Scaffold` (`NavigationBar` `< 600dp`, collapsed `NavigationRail` `600–839dp`, expanded collapsible `NavigationRail` `>= 840dp`).
 - **Auto-Run Diagnostics & SPIC/PIChecker Integrity:** Hardware Key Attestation (AndroidKeyStore TEE probe) auto-runs on launch; Offline Checks auto-run when Shizuku permission is granted (manual re-run via top-bar `↻`). `Hardware & Play` displays icon-first tri-state verdict rows, an SPIC-style `Raw JSON result` modal dialog with Copy (`Snackbar`), SPIC 4-section Play Integrity readout, and local HTTPS verification server configuration (zero `INTERNET` permission; `PASS` is never fabricated).
@@ -13,7 +13,8 @@ munch native orchestrator. It is a research/debug app, not a public root release
 - **Wireless Usage:** Works completely standalone on-phone using **Wireless debugging + Shizuku** (no PC/USB required once installed; restart Shizuku after reboot), or remotely via `adb pair` / `adb connect`.
 - **Adaptive KASLR anchor gate (alpha.6–alpha.7):** a single sample is trusted at ≥5× with `best ≥ 0.5 × samples`; 3×–5× is re-sampled read-only up to two more times; ≥2 of 3 samples returning the same slide are accepted at ≥3×; hard floor 3×. Refusals write `w-anchor-weak-fail-closed` / `w-anchor-resample-disagree` with zero kernel writes, and the per-boot marker is committed only after a real kernel write so the boot stays retryable.
 - **History connection & durability (alpha.8):** every run records the active link (`USB`, `Wireless`, `USB + Wireless`, `Unknown`) detected by `ConnectionInfo` via read-only Shizuku probes; the archive is mirrored to `/data/local/tmp/rootmypoco-history.json` and merged back on the next start once Shizuku is granted, so app updates/reinstalls keep history.
-- **Tests & Verification:** **33 JVM unit tests** across 9 classes (`.github/workflows/build-munch-app.yml`) + automated Blood Browser & Chromium QA (`.github/workflows/m3-redesign-qa.yml`). Signed `v0.4.0-alpha.8` (`versionCode 21`) is the current release; alpha.7 fresh-boot trials: 3 verified root sessions, 2 fail-closed refusals, 1 stage-1 kernel panic.
+- **Optional GitHub history sync (alpha.9):** Settings → `GITHUB HISTORY SYNC` has an auto-upload switch, repository, file path and a fine-grained GitHub token. When enabled, the run archive is uploaded to `history/device-history.json` after every completed run (and on `Sync history to GitHub now`) so it stays on GitHub even if the local copy is deleted. `INTERNET` is declared for this opt-in sync only.
+- **Tests & Verification:** **33 JVM unit tests** across 9 classes (`.github/workflows/build-munch-app.yml`) + automated Blood Browser & Chromium QA (`.github/workflows/m3-redesign-qa.yml`). Signed `v0.4.0-alpha.9` (`versionCode 22`) is the current release; alpha.7 fresh-boot trials: 3 verified root sessions, 2 fail-closed refusals, 1 stage-1 kernel panic.
 
 ---
 

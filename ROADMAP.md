@@ -355,6 +355,7 @@ Design proposals and research: `docs/APP-DESIGN-PROPOSALS.md` and
 - [ ] Soft reboot action after a session
 - [ ] Unroot / cleanup flow and a clear "root is lost on reboot" notice
 - [ ] Re-grant Shizuku guidance after app reinstall (uninstall clears the Shizuku grant)
+- [x] Optional GitHub history sync (alpha.9): Settings card with auto-upload switch, repo/path and fine-grained token; uploads the archive to `history/device-history.json` after each run
 
 ---
 

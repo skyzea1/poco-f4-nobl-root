@@ -1,5 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- INTERNET is used only for the optional GitHub history sync the user enables in Settings. -->
+    <uses-permission android:name="android.permission.INTERNET" />
     <queries>
         <package android:name="moe.shizuku.manager" />
     </queries>

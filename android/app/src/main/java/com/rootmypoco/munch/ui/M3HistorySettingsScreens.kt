@@ -16,6 +16,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.CheckCircle
+import androidx.compose.material.icons.rounded.CloudUpload
 import androidx.compose.material.icons.rounded.DeleteOutline
 import androidx.compose.material.icons.rounded.ErrorOutline
 import androidx.compose.material.icons.rounded.Info
@@ -29,6 +30,7 @@ import androidx.compose.material3.ListItem
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
@@ -45,6 +47,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.unit.dp
@@ -307,6 +310,16 @@ fun SettingsScreen(
     debugBuild: Boolean,
     runsCount: Int,
     onCheckUpdates: () -> Unit,
+    ghEnabled: Boolean,
+    onGhEnabledChange: (Boolean) -> Unit,
+    ghRepo: String,
+    onGhRepoChange: (String) -> Unit,
+    ghPath: String,
+    onGhPathChange: (String) -> Unit,
+    ghToken: String,
+    onGhTokenChange: (String) -> Unit,
+    ghStatus: String,
+    onGhSyncNow: () -> Unit,
 ) {
     val hPad = screenHorizontalPadding(widthClass)
     val bottomClearance = 24.dp
@@ -325,6 +338,7 @@ fun SettingsScreen(
             ) {
                 AppearanceSettingsCard(themeMode, onThemeMode, dynamicColor, onDynamicColorChange)
                 SafetySettingsCard(bridgeStatus, bridgeGranted, onGrantBridge, pollingEnabled, onPollingChange)
+                GitHubSyncSettingsCard(ghEnabled, onGhEnabledChange, ghRepo, onGhRepoChange, ghPath, onGhPathChange, ghToken, onGhTokenChange, ghStatus, onGhSyncNow)
             }
             Column(
                 modifier = Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(bottom = bottomClearance),
@@ -345,6 +359,7 @@ fun SettingsScreen(
         ) {
             AppearanceSettingsCard(themeMode, onThemeMode, dynamicColor, onDynamicColorChange)
             SafetySettingsCard(bridgeStatus, bridgeGranted, onGrantBridge, pollingEnabled, onPollingChange)
+            GitHubSyncSettingsCard(ghEnabled, onGhEnabledChange, ghRepo, onGhRepoChange, ghPath, onGhPathChange, ghToken, onGhTokenChange, ghStatus, onGhSyncNow)
             BuildIdentitySettingsCard(versionName, debugBuild, runsCount, onCheckUpdates)
         }
     }
@@ -442,6 +457,54 @@ private fun SafetySettingsCard(
 }
 
 @Composable
+private fun GitHubSyncSettingsCard(
+    enabled: Boolean,
+    onEnabledChange: (Boolean) -> Unit,
+    repo: String,
+    onRepoChange: (String) -> Unit,
+    path: String,
+    onPathChange: (String) -> Unit,
+    token: String,
+    onTokenChange: (String) -> Unit,
+    status: String,
+    onSyncNow: () -> Unit,
+) {
+    M3SectionCard(containerColor = MaterialTheme.colorScheme.surfaceContainerLow, spacing = 10.dp) {
+        Text("GITHUB HISTORY SYNC", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
+        ListItem(
+            headlineContent = { Text("Auto-upload history after each run", style = MaterialTheme.typography.titleSmall) },
+            supportingContent = { Text("Uploads the run archive to the repository below so it survives a reinstall and can be diagnosed from GitHub. Requires a fine-grained token with Contents: read/write.", style = MaterialTheme.typography.bodySmall) },
+            trailingContent = { Switch(checked = enabled, onCheckedChange = onEnabledChange) },
+            colors = ListItemDefaults.colors(containerColor = Color.Transparent),
+        )
+        OutlinedTextField(
+            value = repo, onValueChange = onRepoChange, singleLine = true,
+            label = { Text("Repository (owner/name)") },
+            modifier = Modifier.fillMaxWidth(),
+        )
+        OutlinedTextField(
+            value = path, onValueChange = onPathChange, singleLine = true,
+            label = { Text("File path in repo") },
+            modifier = Modifier.fillMaxWidth(),
+        )
+        OutlinedTextField(
+            value = token, onValueChange = onTokenChange, singleLine = true,
+            label = { Text("GitHub token (Contents: read/write)") },
+            visualTransformation = PasswordVisualTransformation(),
+            modifier = Modifier.fillMaxWidth(),
+        )
+        if (status.isNotBlank()) {
+            Text(status, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+        OutlinedButton(onClick = onSyncNow, modifier = Modifier.fillMaxWidth()) {
+            Icon(Icons.Rounded.CloudUpload, contentDescription = null, modifier = Modifier.size(18.dp))
+            Spacer(Modifier.width(8.dp))
+            Text("Sync history to GitHub now")
+        }
+    }
+}
+
+@Composable
 private fun BuildIdentitySettingsCard(
     versionName: String,
     debugBuild: Boolean,
@@ -456,7 +519,7 @@ private fun BuildIdentitySettingsCard(
                 "Payload build" to "2a934e5 · 63.4 KB",
                 "Payload SHA-256" to "6337bc73…b37377",
                 "Signer" to if (debugBuild) "debug · disposable" else "6a4a3181…fa0d",
-                "Updates" to "Manual · no network permission",
+                "Updates" to "Manual · GitHub releases",
                 "Min Android" to "13 · API 33",
             ),
         )
@@ -468,7 +531,7 @@ private fun BuildIdentitySettingsCard(
         }
     }
     Text(
-        text = "Experimental temporary in-memory kernel research tool for POCO F4 (munch) only. Root is lost on reboot, no partition is modified, and GPL-2.0-only upstream research attributions are documented in NOTICE. This build requests zero network permissions.",
+        text = "Experimental temporary in-memory kernel research tool for POCO F4 (munch) only. Root is lost on reboot, no partition is modified, and GPL-2.0-only upstream research attributions are documented in NOTICE. INTERNET permission is used only for the optional GitHub history sync you enable in Settings; nothing is uploaded unless you turn it on and provide a token.",
         style = MaterialTheme.typography.bodySmall,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
     )

@@ -3,6 +3,16 @@
 All notable project milestones, newest first. Dates are in the project's local
 development timeline. This project does not yet publish numbered releases.
 
+## [0.4.0-alpha.9] - 2026-12-28
+
+### Added
+
+- **Optional GitHub history sync (`GitHubSync`):** Settings now has a `GITHUB HISTORY SYNC` card — auto-upload switch, repository (default `skyzea1/poco-f4-nobl-root`), file path (default `history/device-history.json`) and a fine-grained GitHub token (Contents: read/write). When enabled, the run archive is uploaded to GitHub after every completed run (and via "Sync history to GitHub now") through the GitHub Contents API, so history stays available on GitHub even if the local copy is deleted. Disabled by default; nothing is uploaded without a token.
+- **INTERNET permission** is now declared for this optional sync only; the CI workflow asserts it is present and that no other dangerous permissions are requested.
+
+### Changed
+
+- Settings payload grid now shows `Updates: Manual · GitHub releases`, and the footer explains that network access is limited to the opt-in GitHub history sync.
 ## [0.4.0-alpha.8] - 2026-12-28
 
 ### Added

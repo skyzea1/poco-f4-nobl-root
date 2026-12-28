@@ -26,6 +26,7 @@ import com.rootmypoco.munch.CheckTone
 import com.rootmypoco.munch.ConnectionInfo
 import com.rootmypoco.munch.EXPECTED_KERNEL
 import com.rootmypoco.munch.EXPECTED_SHA256
+import com.rootmypoco.munch.GitHubSync
 import com.rootmypoco.munch.KeyAttestationProbe
 import com.rootmypoco.munch.KeyAttestationResult
 import com.rootmypoco.munch.OfflineChecksRunner
@@ -104,6 +105,15 @@ fun RootMyPocoApp() {
 
         var runs by remember { mutableStateOf(RunHistoryStore.recoverInterrupted(context)) }
         var runConnection by remember { mutableStateOf(ConnectionInfo.UNKNOWN) }
+        val ghCfg = remember { GitHubSync.loadConfig(context) }
+        var ghEnabled by remember { mutableStateOf(ghCfg.enabled) }
+        var ghRepo by remember { mutableStateOf(ghCfg.repo) }
+        var ghPath by remember { mutableStateOf(ghCfg.path) }
+        var ghToken by remember { mutableStateOf(ghCfg.token) }
+        var ghStatus by remember { mutableStateOf(GitHubSync.lastStatus(context)) }
+        fun saveGh(enabled: Boolean, repo: String, path: String, token: String) {
+            GitHubSync.saveConfig(context, GitHubSync.Config(enabled, repo, path, token, ghCfg.branch))
+        }
         var running by remember { mutableStateOf(false) }
         var startedAt by remember { mutableLongStateOf(0L) }
         var elapsedMs by remember { mutableLongStateOf(0L) }
@@ -273,6 +283,9 @@ fun RootMyPocoApp() {
                 val updatedRuns = RunHistoryStore.append(context, record)
                 runs = updatedRuns
                 withContext(Dispatchers.IO) { RunHistoryStore.mirror(context, updatedRuns) }
+                if (ghEnabled && ghToken.isNotBlank()) {
+                    ghStatus = withContext(Dispatchers.IO) { GitHubSync.sync(context, updatedRuns, BuildConfig.VERSION_NAME) }
+                }
                 selectedRunId = record.id
                 RunHistoryStore.clearPending(context)
                 if (bridgeGranted) refreshDiagnostics()
@@ -445,6 +458,23 @@ fun RootMyPocoApp() {
                     onCheckUpdates = {
                         runCatching { uriHandler.openUri("https://github.com/skyzea1/poco-f4-nobl-root/releases/latest") }
                             .onFailure { showNotice("Could not open GitHub releases page") }
+                    },
+                    ghEnabled = ghEnabled,
+                    onGhEnabledChange = { v -> ghEnabled = v; saveGh(v, ghRepo, ghPath, ghToken) },
+                    ghRepo = ghRepo,
+                    onGhRepoChange = { v -> ghRepo = v; saveGh(ghEnabled, v, ghPath, ghToken) },
+                    ghPath = ghPath,
+                    onGhPathChange = { v -> ghPath = v; saveGh(ghEnabled, ghRepo, v, ghToken) },
+                    ghToken = ghToken,
+                    onGhTokenChange = { v -> ghToken = v; saveGh(ghEnabled, ghRepo, ghPath, v) },
+                    ghStatus = ghStatus,
+                    onGhSyncNow = {
+                        scope.launch {
+                            val snapshot = runs
+                            val status = withContext(Dispatchers.IO) { GitHubSync.sync(context, snapshot, BuildConfig.VERSION_NAME) }
+                            ghStatus = status
+                            showNotice(status)
+                        }
                     },
                 )
             }
