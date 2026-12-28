@@ -79,6 +79,8 @@ grep -q 'poco-f4-nobl-root' "$KSU_DIR/kernel/policy/allowlist.c" || \
 cp "$REPO_DIR/tools/ksu_419_stubs/rules.c"        "$KSU_DIR/kernel/selinux/rules.c"
 cp "$REPO_DIR/tools/ksu_419_stubs/sepolicy.c"     "$KSU_DIR/kernel/selinux/sepolicy.c"
 cp "$REPO_DIR/tools/ksu_419_stubs/selinux_hide.c" "$KSU_DIR/kernel/feature/selinux_hide.c"
+cp "$REPO_DIR/tools/ksu_419_stubs/ksu_419_compat.c" "$KSU_DIR/kernel/infra/ksu_419_compat.c"
+cp "$REPO_DIR/tools/ksu_419_stubs/ksu_419_compat.h" "$KSU_DIR/kernel/include/ksu_419_compat.h"
 
 # 2e) 4.19 API guards for KernelSU mainline sources (file_wrapper, pkg_observer,
 #     app_profile). Idempotent; see tools/ksu_419_compat.py.
@@ -90,7 +92,8 @@ sed -i '/# 4.19 compat (added by poco-f4-nobl-root porting)/,$d' "$KSU_DIR/kerne
 printf '%s\n' \
   '' \
   '# 4.19 compat (added by poco-f4-nobl-root porting)' \
-  'ccflags-y += "-Dstrncpy_from_user_nofault(dst,src,n)=strncpy_from_unsafe(dst,src,n)"' \
+  'ccflags-y += "-Dstrncpy_from_user_nofault(dst,src,n)=ksu419_strncpy_from_unsafe(dst,src,n)"' \
+  'kernelsu-objs += infra/ksu_419_compat.o' \
   'ccflags-y += "-Dcopy_to_kernel_nofault(dst,src,n)=probe_kernel_write(dst,src,n)"' \
   'ccflags-y += "-Dcopy_from_kernel_nofault(dst,src,n)=probe_kernel_read(dst,src,n)"' \
   'ccflags-y += "-Dcopy_from_user_nofault(dst,src,n)=strncpy_from_unsafe((char *)(dst),(const void *)(src),(n))"' \

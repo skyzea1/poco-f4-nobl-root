@@ -119,3 +119,176 @@ patch('selinux/inode.c',
       '    return selinux_inode(inode);',
       '#if LINUX_VERSION_CODE >= KERNEL_VERSION(5, 0, 0)\n    return selinux_inode(inode);\n#else\n    return inode->i_security; /* 4.19: no selinux_inode() inline */\n#endif',
       'selinux_inode inline')
+
+
+# ============================================================================
+# 7) 4.19 late-load symbol compat (munch stock kernel does not export ~30
+#    symbols KernelSU mainline links against).  Resolve them at runtime via
+#    kln= and route the call sites through tools/ksu_419_stubs/ksu_419_compat.c
+# ============================================================================
+
+def patch_all(rel, old, new, label):
+    p = KSU / rel
+    t = p.read_text()
+    if new in t:
+        print('already patched:', label)
+        return
+    if old not in t:
+        print('WARNING: pattern not found for', label, 'in', rel)
+        return
+    p.write_text(t.replace(old, new))
+    print('patched:', label)
+
+
+def patch_line(rel, needle, replacement, label):
+    """Replace the whole line containing needle; keep indent and trailing backslash."""
+    p = KSU / rel
+    lines = p.read_text().split('\n')
+    hit = None
+    for i, l in enumerate(lines):
+        if needle in l:
+            hit = i
+            break
+    if hit is None:
+        print('WARNING: line not found for', label, 'in', rel)
+        return
+    if replacement is None:
+        del lines[hit]
+    else:
+        line = lines[hit]
+        indent = line[:len(line) - len(line.lstrip())]
+        cont = line.rstrip().endswith('\\')
+        lines[hit] = indent + replacement + (' \\' if cont else '')
+    p.write_text('\n'.join(lines))
+    print('patched:', label)
+
+
+def add_include(rel, label):
+    """Insert #include "ksu_419_compat.h" after the first #include line."""
+    p = KSU / rel
+    t = p.read_text()
+    if 'ksu_419_compat.h' in t:
+        print('already patched:', label)
+        return
+    lines = t.split('\n')
+    for i, l in enumerate(lines):
+        if l.startswith('#include'):
+            lines.insert(i + 1, '#include "ksu_419_compat.h"')
+            break
+    p.write_text('\n'.join(lines))
+    print('patched:', label)
+
+
+# --- include/util.h: avc_has_perm + ksyscall (__arm64_sys_* not exported) ---
+add_include('include/util.h', 'util.h compat include')
+patch('include/util.h',
+      '#if LINUX_VERSION_CODE >= KERNEL_VERSION(6, 6, 0)\n#define ksu_avc_has_perm_compat(...) avc_has_perm(__VA_ARGS__)\n#else\n#define ksu_avc_has_perm_compat(...) avc_has_perm(&selinux_state, __VA_ARGS__)\n#endif\n',
+      '#define ksu_avc_has_perm_compat(...) ksu419_avc_has_perm(ksu419_selinux_state, __VA_ARGS__)\n',
+      'util.h avc compat')
+patch_line('include/util.h', 'extern long KSU_SYS_PREFIX(name)(const struct pt_regs *);', None,
+           'util.h ksyscall extern drop')
+patch_line('include/util.h', '(long)KSU_SYS_PREFIX(name)(&__ksu_regs);',
+           'ksu419_call_syscall("__arm64_sys_" #name, &__ksu_regs);', 'util.h ksyscall call')
+
+# --- core/init.c: resolve compat symbols before ksu_init_symbol_resolver ---
+add_include('core/init.c', 'core/init.c compat include')
+patch('core/init.c',
+      'int __init kernelsu_init(void)\n{\n    int ret;\n\n    pr_info("welcome to KernelSU version "',
+      'int __init kernelsu_init(void)\n{\n    int ret;\n\n    ksu419_compat_init();\n\n    pr_info("welcome to KernelSU version "',
+      'core/init.c compat init call')
+
+# --- infra/symbol_resolver.c: kallsyms_lookup_name / kallsyms_lookup ---
+add_include('infra/symbol_resolver.c', 'symbol_resolver compat include')
+patch('infra/symbol_resolver.c',
+      '    addr = kallsyms_lookup_name(symbol_name);\n    // check if it is kernel symbol\n    kallsyms_lookup(addr, NULL, NULL, &module_name, buf);',
+      '    addr = ksu419_kln_lookup(symbol_name);\n    // check if it is kernel symbol\n    if (addr && ksu419_kallsyms_lookup)\n        ksu419_kallsyms_lookup(addr, NULL, NULL, &module_name, buf);',
+      'symbol_resolver kln')
+
+# --- hook/syscall_hook_manager.c: __tracepoint_sys_enter ---
+add_include('hook/syscall_hook_manager.c', 'syscall_hook_manager compat include')
+patch('hook/syscall_hook_manager.c',
+      '    ret = register_trace_prio_sys_enter(ksu_sys_enter_handler, NULL, INT_MIN);',
+      '    ret = tracepoint_probe_register_prio(ksu419_tracepoint_sys_enter, (void *)ksu_sys_enter_handler, NULL, INT_MIN);',
+      'syscall_hook_manager register tracepoint')
+patch('hook/syscall_hook_manager.c',
+      '        unregister_trace_sys_enter(ksu_sys_enter_handler, NULL);',
+      '        tracepoint_probe_unregister(ksu419_tracepoint_sys_enter, (void *)ksu_sys_enter_handler, NULL);',
+      'syscall_hook_manager unregister tracepoint')
+
+# --- hook/tp_marker.c: tasklist_lock, get_task_cred, find_task_by_vpid ---
+add_include('hook/tp_marker.c', 'tp_marker compat include')
+patch_all('hook/tp_marker.c', 'read_lock(&tasklist_lock);', 'read_lock(ksu419_tasklist_lock);', 'tp_marker read_lock')
+patch_all('hook/tp_marker.c', 'read_unlock(&tasklist_lock);', 'read_unlock(ksu419_tasklist_lock);', 'tp_marker read_unlock')
+patch('hook/tp_marker.c', 'const struct cred *cred = get_task_cred(t);', 'const struct cred *cred = ksu419_get_task_cred(t);', 'tp_marker get_task_cred')
+patch_all('hook/tp_marker.c', 'task = find_task_by_vpid(pid);', 'task = ksu419_find_task_by_vpid(pid);', 'tp_marker find_task_by_vpid')
+
+# --- supercall/dispatch.c: tasklist_lock, change_pid ---
+add_include('supercall/dispatch.c', 'dispatch compat include')
+patch('supercall/dispatch.c', 'write_lock_irq(&tasklist_lock);', 'write_lock_irq(ksu419_tasklist_lock);', 'dispatch write_lock tasklist')
+patch('supercall/dispatch.c', 'write_unlock_irq(&tasklist_lock);', 'write_unlock_irq(ksu419_tasklist_lock);', 'dispatch write_unlock tasklist')
+patch('supercall/dispatch.c', '        change_pid(p, PIDTYPE_PGID, init_group);', '        ksu419_change_pid(p, PIDTYPE_PGID, init_group);', 'dispatch change_pid')
+
+# --- manager/pkg_observer.c: fsnotify_*, task_work_add ---
+add_include('manager/pkg_observer.c', 'pkg_observer compat include')
+patch('manager/pkg_observer.c', '    fsnotify_init_mark(m, g);', '    ksu419_fsnotify_init_mark(m, g);', 'pkg_observer init_mark')
+patch('manager/pkg_observer.c', '    if (fsnotify_add_inode_mark(m, inode, 0)) {',
+      '    if (ksu419_fsnotify_add_mark(m, &inode->i_fsnotify_marks, FSNOTIFY_OBJ_TYPE_INODE, 0)) {',
+      'pkg_observer add_inode_mark')
+patch('manager/pkg_observer.c', '        fsnotify_put_mark(m);', '        ksu419_fsnotify_put_mark(m);', 'pkg_observer put_mark m')
+patch('manager/pkg_observer.c', '        fsnotify_destroy_mark(wd->mark, g);', '        ksu419_fsnotify_destroy_mark(wd->mark, g);', 'pkg_observer destroy_mark')
+patch('manager/pkg_observer.c', '        fsnotify_put_mark(wd->mark);', '        ksu419_fsnotify_put_mark(wd->mark);', 'pkg_observer put_mark wd')
+patch('manager/pkg_observer.c', '    g = fsnotify_alloc_group(&ksu_ops);', '    g = ksu419_fsnotify_alloc_group(&ksu_ops);', 'pkg_observer alloc_group')
+patch('manager/pkg_observer.c', '    fsnotify_destroy_group(g);', '    ksu419_fsnotify_destroy_group(g);', 'pkg_observer destroy_group')
+patch('manager/pkg_observer.c', 'if (!task_work_add(current, cb, TWA_RESUME))', 'if (!ksu419_task_work_add(current, cb, TWA_RESUME))', 'pkg_observer task_work_add')
+
+# --- policy/allowlist.c, supercall/supercall.c: task_work_add ---
+add_include('policy/allowlist.c', 'allowlist compat include')
+patch('policy/allowlist.c', '    if (task_work_add(tsk, cb, TWA_RESUME)) {', '    if (ksu419_task_work_add(tsk, cb, TWA_RESUME)) {', 'allowlist task_work_add')
+add_include('supercall/supercall.c', 'supercall compat include')
+patch('supercall/supercall.c', '        if (task_work_add(current, &tw->cb, TWA_RESUME)) {', '        if (ksu419_task_work_add(current, &tw->cb, TWA_RESUME)) {', 'supercall task_work_add')
+
+# --- policy/app_profile.c: alloc_uid, free_uid, seccomp_filter_release ---
+add_include('policy/app_profile.c', 'app_profile compat include')
+patch('policy/app_profile.c', '    new_user = alloc_uid(cred->uid);', '    new_user = ksu419_alloc_uid(cred->uid);', 'app_profile alloc_uid')
+patch('policy/app_profile.c', '    free_uid(cred->user);', '    ksu419_free_uid(cred->user);', 'app_profile free_uid')
+patch('policy/app_profile.c', '    seccomp_filter_release(fake);', '    ksu419_seccomp_filter_release(fake);', 'app_profile seccomp_filter_release')
+patch('policy/app_profile.c', '    ret = kallsyms_lookup_size_offset(seccomp_filter_release_sym, &size, NULL);',
+      '    ret = ksu419_kallsyms_lookup_size_offset(seccomp_filter_release_sym, &size, NULL);', 'app_profile lookup_size_offset')
+
+# --- hook/lsm_hook.c: kallsyms_lookup_size_offset ---
+add_include('hook/lsm_hook.c', 'lsm_hook compat include')
+patch('hook/lsm_hook.c', 'if (!kallsyms_lookup_size_offset(scalls_addr, &sym_size, NULL)) {',
+      'if (!ksu419_kallsyms_lookup_size_offset(scalls_addr, &sym_size, NULL)) {', 'lsm_hook lookup_size scalls')
+patch('hook/lsm_hook.c', 'if (!kallsyms_lookup_size_offset(heads_addr, &heads_size, NULL)) {',
+      'if (!ksu419_kallsyms_lookup_size_offset(heads_addr, &heads_size, NULL)) {', 'lsm_hook lookup_size heads')
+
+# --- runtime/boot_event.c: ext4_unregister_sysfs ---
+add_include('runtime/boot_event.c', 'boot_event compat include')
+patch('runtime/boot_event.c', '    ext4_unregister_sysfs(path.dentry->d_inode->i_sb);',
+      '    ksu419_ext4_unregister_sysfs(path.dentry->d_inode->i_sb);', 'boot_event ext4_unregister_sysfs')
+
+# --- infra/su_mount_ns.c: ns_get_path, mntns_operations, path_mount ---
+add_include('infra/su_mount_ns.c', 'su_mount_ns compat include')
+patch('infra/su_mount_ns.c', '    long ret = ns_get_path(&ns_path, pid1_task, &mntns_operations);',
+      '    long ret = ksu419_ns_get_path(&ns_path, pid1_task, ksu419_mntns_operations);', 'su_mount_ns ns_get_path')
+patch('infra/su_mount_ns.c', '    int pm_ret = path_mount(NULL, &root_path, NULL, MS_PRIVATE | MS_REC, NULL);',
+      '    int pm_ret = ksu419_path_mount(NULL, &root_path, NULL, MS_PRIVATE | MS_REC, NULL);', 'su_mount_ns path_mount')
+
+# --- feature/kernel_umount.c: path_umount ---
+add_include('feature/kernel_umount.c', 'kernel_umount compat include')
+patch('feature/kernel_umount.c', '    int err = path_umount(path, flags);', '    int err = ksu419_path_umount(path, flags);', 'kernel_umount path_umount')
+
+# --- hook/arm64/patch_memory.c: init_mm, __set_fixmap ---
+add_include('hook/arm64/patch_memory.c', 'patch_memory compat include')
+patch('hook/arm64/patch_memory.c', '    struct mm_struct *mm = &init_mm;', '    struct mm_struct *mm = ksu419_init_mm;', 'patch_memory init_mm')
+patch('hook/arm64/patch_memory.c', '    void *map = set_fixmap_offset(FIX_TEXT_POKE0, phy);',
+      '    void *map = ksu419_set_fixmap_offset(FIX_TEXT_POKE0, phy);', 'patch_memory set_fixmap_offset')
+patch('hook/arm64/patch_memory.c', '    clear_fixmap(FIX_TEXT_POKE0);',
+      '    ksu419_set_fixmap(FIX_TEXT_POKE0, 0, FIXMAP_PAGE_CLEAR);', 'patch_memory clear_fixmap')
+
+# --- selinux/selinux.c: selinux_state ---
+add_include('selinux/selinux.c', 'selinux compat include')
+patch('selinux/selinux.c', '    selinux_state.enforcing = enforce;', '    ksu419_selinux_state->enforcing = enforce;', 'selinux setenforce')
+patch('selinux/selinux.c', '    if (selinux_state.disabled) {', '    if (ksu419_selinux_state->disabled) {', 'selinux disabled')
+patch('selinux/selinux.c', '    return selinux_state.enforcing;', '    return ksu419_selinux_state->enforcing;', 'selinux getenforce')
+
