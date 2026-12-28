@@ -286,6 +286,11 @@ patch('hook/arm64/patch_memory.c', '    void *map = set_fixmap_offset(FIX_TEXT_P
 patch('hook/arm64/patch_memory.c', '    clear_fixmap(FIX_TEXT_POKE0);',
       '    ksu419_clear_fixmap(FIX_TEXT_POKE0);', 'patch_memory clear_fixmap')
 
+# --- strncpy_from_user_nofault callers (Kbuild maps it to ksu419_strncpy_from_unsafe) ---
+add_include('feature/sucompat.c', 'sucompat compat include')
+add_include('runtime/ksud_integration.c', 'ksud_integration compat include')
+add_include('sulog/event.c', 'sulog event compat include')
+
 # --- selinux/selinux.c: selinux_state ---
 add_include('selinux/selinux.c', 'selinux compat include')
 patch('selinux/selinux.c', '    selinux_state.enforcing = enforce;', '    ksu419_selinux_state->enforcing = enforce;', 'selinux setenforce')
