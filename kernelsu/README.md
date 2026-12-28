@@ -1,14 +1,12 @@
 # KernelSU module for POCO F4 (kernel 4.19.157-perf-g1f9b135a6fcc)
 
-**STATUS: `kernelsu.ko` REBUILT 2026-12-28 with the KEEP_KALLSYMS kernel tree** — vermagic `4.19.157-perf-g1f9b135a6fcc SMP preempt
+**STATUS: `kernelsu.ko` LOADED ON DEVICE 2026-12-28** — vermagic `4.19.157-perf-g1f9b135a6fcc SMP preempt
 mod_unload modversions aarch64` (exact match with the running kernel).
 
-- Built from `tiann/KernelSU` @ `dc48a9d7b929` against the munch-s-oss tree built with `KEEP_KALLSYMS=1` (shipped `CONFIG_KALLSYMS*` kept so genksyms CRCs match the stock kernel).
-- Workflow: `.github/workflows/build-ksu-module.yml` (kernel tree cached in Actions cache); compat patches in `tools/ksu_419_compat.py`.
-- Output: `kernelsu/kernelsu.ko` (223 552 bytes, clang-14, MODVERSIONS on), sha256 `e901ae2e84b4c4c762c130a3bdd3461e440e3867c722aff851b347743c1c1b0c`.
-- `module_layout` CRC changed from `0x9b2117c2` (old KALLSYMS-off tree) to `0xa1dce978` (KEEP_KALLSYMS tree) — **device load test pending**.
-- First on-device attempt (old module, alpha.12): exploit r1/r2 verified, `init_module` returned -1 ENOEXEC, dmesg `kernelsu: disagrees about version of symbol module_layout` (CONFIG_MODULE_FORCE_LOAD is not set).
-
+- Built from `tiann/KernelSU` @ `dc48a9d7b929` against the munch-s-oss tree built with `KEEP_KALLSYMS=1`; workflow `.github/workflows/build-ksu-module.yml` (kernel tree cached); compat patches in `tools/ksu_419_compat.py`; runtime symbol layer `tools/ksu_419_stubs/ksu_419_compat.c`.
+- Output: `kernelsu/kernelsu.ko` (236 992 bytes, clang-14, MODVERSIONS on), sha256 `46909d174b9e3867a57b2b37b95222687c455f6dc1c6b03070694fd9a3cf6648`; `module_layout` CRC `0xcceeb794` (stock value, all 151 `__versions` CRCs rewritten to the stock crctab by `patch_ko_crc.py`).
+- **Device evidence (trial-11, boot `43a2bea1`, mode 52 `sukisu`):** `init_module ret=0 eno=0`; `/proc/modules` shows `kernelsu 126976 0 - Live`; dmesg: `ksu419: compat symbols resolved`, `welcome to KernelSU version 32776`, `found variant: sys_call_table`, `dispatcher installed at slot 42`, `registered syscall hook for nr=147/221/281/79/48`, `hook_manager: sys_enter tracepoint registered`, `Crowning manager: uid=10278` (me.weishu.kernelsu); `ksu_setup.out` shows `uid=0(root) context=u:r:kernel:s0`, `getenforce` Permissive.
+- Known limits on 4.19 (stubbed): no `u:r:ksu:s0` SELinux domain (`security_secctx_to_secid` -> -EINVAL; setup runs in `u:r:kernel:s0`), `sepolicy.rule` unsupported, `apply_kernelsu_rules` no-op, selinux-hide disabled, `path_mount`/`path_umount`/`seccomp_filter_release` missing (no-op stubs), no kprobes (reboot kprobe -ENOSYS), SELinux left Permissive after late-load.
 ## 4.19 compatibility (what `tools/ksu_build.sh` does)
 
 The module targets 5.10+ APIs; the script applies a compat layer:

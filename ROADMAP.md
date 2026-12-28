@@ -322,10 +322,10 @@ Design proposals and research: `docs/APP-DESIGN-PROPOSALS.md` and
 
 ### KernelSU / SukiSU late-load
 
-- [x] Build or verify a munch-ABI-matching kernel module — `kernelsu/kernelsu.ko` built (vermagic `4.19.157-perf-g1f9b135a6fcc`); device load not yet tested
-- [ ] Validate module loading from the verified root session — native mode 52 `sukisu <ko> <setup.sh> [apk]` already exists in the payload but has never been run on the phone
+- [x] Build or verify a munch-ABI-matching kernel module — `kernelsu/kernelsu.ko` (vermagic `4.19.157-perf-g1f9b135a6fcc`, sha256 `46909d17…`, stock `module_layout` CRC `0xcceeb794`); **loaded on device 2026-12-28**
+- [x] Validate module loading from the verified root session — native mode 52 `sukisu <ko> <setup.sh>`: trial-11 boot `43a2bea1` `init_module ret=0`, `kernelsu 126976 0 - Live` in `/proc/modules`, syscall dispatcher installed at slot 42, syscall hooks + `sys_enter` tracepoint registered, manager crowned uid 10278, `ksu_setup.out` uid=0(root) Permissive
 - [ ] Wire the KernelSU late-load action into the app (only `auto` diagnostics mode is reachable today)
-- [ ] Provide the uid-0 setup script and stage the manager APK (KernelSU / ReSukiSU), validating its production signature before install
+- [x] Provide the uid-0 setup script (`/data/local/tmp/ksu_setup.sh`, ran as uid 0 in trial-11) — [ ] stage the manager APK (KernelSU / ReSukiSU) with production signature validation still pending
 - [ ] Validate `ksud` userspace packaging
 - [ ] Verify late-load through the KernelSU UAPI (`ksud debug info`) and `/proc/modules` fallback
 - [ ] Review SELinux-policy and stub limitations (4.19: `sepolicy.rule` module commands stubbed, KSU allow-rule injection no-op, SELinux-hide unavailable)

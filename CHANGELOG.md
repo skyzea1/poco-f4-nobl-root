@@ -3,6 +3,17 @@
 All notable project milestones, newest first. Dates are in the project's local
 development timeline. This project does not yet publish numbered releases.
 
+## [KernelSU late-load] - 2026-12-28
+
+### Verified
+
+- **KernelSU late-load now works on stock munch 4.19** (trial-11, boot `43a2bea1`, mode 52 `sukisu`): `init_module ret=0`; `/proc/modules` shows `kernelsu 126976 0 - Live`; dmesg: `ksu419: compat symbols resolved`, `welcome to KernelSU version 32776`, `found variant: sys_call_table`, `dispatcher installed at slot 42`, `registered syscall hook for nr=147/221/281/79/48`, `hook_manager: sys_enter tracepoint registered`, `Crowning manager: uid=10278`; `ksu_setup.out` shows `uid=0(root) context=u:r:kernel:s0`, SELinux Permissive.
+- **4.19 late-load symbol compat layer** (`tools/ksu_419_stubs/ksu_419_compat.c/.h`, `tools/ksu_419_compat.py`): stock kernel exports none of the ~30 symbols KernelSU mainline links against; the payload's `kln=` param (kallsyms_lookup_name address) resolves them at init (data: `selinux_state`, `init_mm`, `tasklist_lock`, `mntns_operations`, `__tracepoint_sys_enter`; functions: `task_work_add`, `alloc_uid`/`free_uid`, `change_pid`, `find_task_by_vpid`, `get_task_cred`, `avc_has_perm`, `kallsyms_lookup*`, `ext4_unregister_sysfs`, `fsnotify_*`, `__set_fixmap`, `strncpy_from_unsafe`, `ns_get_path`; `__arm64_sys_*` via `ksu419_call_syscall`); `path_mount`/`path_umount`/`seccomp_filter_release` are no-op stubs.
+- **CRC patch** (`patch_ko_crc.py`): all 151 `__versions` CRCs rewritten to the stock crctab values (`module_layout` `0xcceeb794`). Module sha256 `46909d174b9e3867a57b2b37b95222687c455f6dc1c6b03070694fd9a3cf6648`.
+- **`phys_from_virt` 4.19 fix** (`tools/ksu_419_compat.py`): munch 4.19 arm64 has no `pmd_leaf`/`pud_leaf` and `pmd_bad()` means a block mapping; without handling block mappings the `sys_call_table` patch failed and every marked task's hooked syscall (execve/newfstatat/faccessat/setresuid) returned -ENOSYS (trial-07 hung the phone).
+- **Payload mode 52 stage split** (`ghostlock/munch_stamp/gl12_munch.c`): r1 (`seldel`) now runs in a forked child process and r2 is forced to the alternate fake-lock region (`MUNCH_FAKE_LOCK2_OFF`) — same split as the reliable `auto` seldel -> session path; r2 no longer panics at pre-trigger.
+- **Keep permissive**: late-load no longer restores SELinux Enforcing on 4.19 (no `u:r:ksu:s0` policy — sepolicy/rules are stubbed); setup script runs as uid 0 in `u:r:kernel:s0` with SELinux Permissive.
+- Known 4.19 limits: no ksu SELinux domain, `sepolicy.rule` unsupported, `apply_kernelsu_rules` no-op, selinux-hide disabled, no kprobes (supercall reboot kprobe -ENOSYS).
 ## [kernelsu.ko rebuild] - 2026-12-28
 
 ### Build
@@ -364,63 +375,3 @@ See [`docs/M3-BLOOM-CONTROLLER.md`](docs/M3-BLOOM-CONTROLLER.md) for the archite
   only; no app implementation changes pending design selection.
 - **Superseding redesign:** the three directions reused one composition and were
   rebuilt from scratch as distinct interactive HTML prototypes. Aurora Command is
-  a dense monospace instrument console with a vertical command rail; Neon Pulse is
-  an oversized condensed neon cockpit with a radial gauge and floating dock;
-  Obsidian Calm is an ivory editorial serif direction with airy spacing and a
-  chapter menu. Each contains seven working linked screens. Added a self-contained
-  review page with A/B/C tabs, a seven-screen rail, keyboard navigation and
-  side-by-side Compare all three mode. Guided by Penpot's documented Flex/Grid,
-  token-level and prototyping practices; prepared 104 Penpot-importable DTCG-style
-  tokens. Final Playwright verification on GitHub Actions run `51727779061`
-  passed 21/21 screens, all interactions, mobile smoke checks and zero browser
-  errors. No Android app code changed.
-- **Nine-direction expansion:** researched Material 3 Expressive, Apple Liquid
-  Glass, Microsoft Fluent 2, hardware dot-matrix/glyph design, neobrutalism and
-  claymorphism. Added six new seven-screen HTML directions — M3 Bloom, Liquid
-  Glass, Fluent Mica, Glyph Matrix, Brick Pop and Soft Clay — alongside the
-  existing three. Each has distinct layout, type, spacing, controls and in-app
-  navigation; A–I tabs and Compare all nine synchronize the same screen.
-  Modular sources are assembled and browser-tested only on GitHub Actions, which
-  commits the built self-contained HTML back after QA passes.
-- **Custom comparison + GitHub Pages:** Compare now opens a chooser with per-design
-  checkboxes; nothing is auto-selected. Users pick two or more directions, apply,
-  edit the subset, use presets (Original three / New six / All nine / Clear) or
-  exit; picked tabs show checks and hashes encode the subset. Enabled and deployed
-  the built review to <https://skyzea1.github.io/poco-f4-nobl-root/> through
-  GitHub Actions Pages. Final remote run `51736225308` passed 63/63 screens, all
-  interactions, mobile checks and zero browser errors.
-- **My Mix per-screen customizer:** added a 7 × 9 checkbox matrix (63 real screen
-  variants) allowing any design to supply each of Home, Live Root, Checks,
-  Integrity, History, Settings and Recovery. One choice per row is enforced;
-  presets include Example mix, All Aurora, Surprise me and Clear. The hybrid
-  preview renders the chosen source design per screen and follows in-app or rail
-  navigation across the custom assignment. Mixes are editable, exit back to a
-  normal direction, and are shareable via `#mix/<7 letters>/<screen>`. Verified on
-  remote GitHub Actions run `51738879132`: 63/63 screens, all interactions, mobile
-  checks, zero browser errors; deployed to the GitHub Pages site.
-- **Bottom navigation update:** moved navigation controls to the bottom for Aurora Command (horizontal command deck), Obsidian Calm (editorial chapter index), Fluent Mica (bottom NavigationView), Glyph Matrix (hardware keys below display) and Brick Pop (bottom folder tray). B, D, E and I already had bottom navigation. Remote GitHub Actions run 51741842207 passed 63/63 screens, all interactions (including bottom-nav geometry), mobile checks and zero browser errors; redeployed to GitHub Pages.
-- **My Mix autosaving studio:** converted My Mix to a guided seven-step wizard labeled Mix 1 of 7 through Mix 7 of 7. Each checkbox click now saves that screen's choice immediately to localStorage and the URL hash, updates the live desktop preview beside the builder, and confirms Saved. Save & next advances through all seven screens; Back, progress rail, presets, persistence across reload, finish and exit are verified. Remote GitHub Actions run 51749990728 passed 63/63 screens, all interactions, mobile checks and zero browser errors; redeployed to GitHub Pages.
-- **Final Edition — selected mix standardized:** user selected #mix/i,e,d,d,i,d,e/recovery: Soft Clay for Home and History, Liquid Glass for Live Root and Recovery, M3 Bloom for Checks, Integrity and Settings. Added an automatic Final Edition mode with a shared type scale/font stack, 20px horizontal rhythm, 94px bottom clearance, consistent floating bottom navigation geometry and one icon set across D/E/I. Fixed Home tile wrapping/copy, increased History trace legibility, balanced M3 Settings density and made backend status single-line. Standardized previews are deployed under /previews/final-*-app.png. Remote GitHub Actions run 51888911841 passed 63/63 screens, all interactions including all seven Final Edition fit/banner checks, mobile checks and zero browser errors.
-- **Final Themes — appearance-only skins over the frozen Final Edition:** corrected the theme implementation so the approved Final Edition is the single layout master. Every mode now renders the same seven Final Edition screens: Home and History use the frozen Soft Clay-origin structure, Live and Recovery the Liquid Glass-origin structure, and Checks, Integrity and Settings the M3 Bloom-origin structure. Liquid Glass, M3 Bloom and Soft Clay each provide dark and light paint-only skins across all seven screens. Direction and appearance change colours, gradients, surfaces, borders, shadows and depth only; DOM, wording, typography, spacing, positions, component sizes, navigation and behaviour remain those of Final Edition. Raw lab prototypes D/E/I are no longer used as the layouts for Final Themes.
-- **Final Themes layout verification and restoration:** restored the approved d/e/i HTML/CSS and inal.css exactly to pre-theme commit bfc4f8, removed theme-mode fit overrides, and confirmed every theme stylesheet contains paint properties only. Theme mode always selects panes from FINAL_MIX; Settings always shows the Final Edition D pane and mirrors the chosen appearance. New remote QA freezes Final Edition as a per-element geometry, computed-typography and text baseline, then compares all six modes. GitHub Actions run 51902923605 passed 63/63 original lab screens, every interaction, mobile smoke checks and zero browser errors. Across six modes × seven screens there are zero position, size, typography or content differences from Final Edition. All 42 refreshed previews are hosted under /themes/; implementation 8925fa4, QA adjustment 217004e.
-## 2026-12-22 — Research pivot and payload/oracle fix
-
-- Fixed unreachable direct FOPS payload setup and added a boot-ID write oracle
-  (`7c3824c`).
-- Confirmed the old pselect route had multiple independent blockers.
-- Found newer sibling 4.19 stack-stamping ports and pivoted to that architecture.
-- Recovered munch symbols from the supplied kernel image and added remote-only
-  probe and port build workflows.
-- Added local workspace and remote-build policies: GitHub Actions/Codespaces only,
-  no WSL or local compilation.
-
-## 2026-08-23 — Direct-write research snapshot
-
-- Added experimental pselect direct-write payload controls and timing experiments.
-- Device testing produced controllable kernel panics but no successful write.
-- Detailed sampler and geometry research preserved in `docs/` and `ghostlock/`.
-
-## 2026-08-17 — Initial munch port
-
-- Established POCO F4 target profile, firmware carve, offset extraction, and early
-  GhostLock source adaptation.
