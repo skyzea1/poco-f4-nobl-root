@@ -80,8 +80,8 @@ jobs:
             sha256sum "$OUT" app/src/main/assets/munch-stamp
           } | tee verification/apk-metadata.txt
           echo "7693512d788e3bcfa9243a625c7f0115eb1889cf492a8fbc13c06c0fb121f0e6  app/src/main/assets/munch-stamp" | sha256sum -c -
-echo "46909d174b9e3867a57b2b37b95222687c455f6dc1c6b03070694fd9a3cf6648  app/src/main/assets/kernelsu.ko" | sha256sum -c -
-echo "5c553e186ff69ac6eb6a802cb664ea47def2de87f6958abf0ca7e51eb90804c3  app/src/main/assets/ksu_setup.sh" | sha256sum -c -
+          echo "46909d174b9e3867a57b2b37b95222687c455f6dc1c6b03070694fd9a3cf6648  app/src/main/assets/kernelsu.ko" | sha256sum -c -
+          echo "5c553e186ff69ac6eb6a802cb664ea47def2de87f6958abf0ca7e51eb90804c3  app/src/main/assets/ksu_setup.sh" | sha256sum -c -
           TOOLS="$ANDROID_HOME/build-tools/35.0.0"
           "$TOOLS/aapt" dump badging "$OUT" > verification/badging.txt
           echo "=== package metadata ===" | tee -a verification/apk-metadata.txt
