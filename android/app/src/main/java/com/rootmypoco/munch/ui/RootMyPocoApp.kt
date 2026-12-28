@@ -28,6 +28,10 @@ import com.rootmypoco.munch.CheckTone
 import com.rootmypoco.munch.ConnectionInfo
 import com.rootmypoco.munch.EXPECTED_KERNEL
 import com.rootmypoco.munch.EXPECTED_SHA256
+import com.rootmypoco.munch.KSU_SHA256
+import com.rootmypoco.munch.KSU_SETUP_SHA256
+import com.rootmypoco.munch.KSU_REMOTE_PATH
+import com.rootmypoco.munch.KSU_SETUP_REMOTE_PATH
 import com.rootmypoco.munch.GitHubSync
 import com.rootmypoco.munch.KeyAttestationProbe
 import com.rootmypoco.munch.KeyAttestationResult
@@ -234,6 +238,19 @@ fun RootMyPocoApp() {
                         withContext(Dispatchers.Main) { prepLabel = "Checking on-device SHA-256…" }
                         val remoteHash = ShizukuController.capture(arrayOf("sha256sum", REMOTE_PATH)).trim().substringBefore(' ')
                         check(remoteHash.equals(EXPECTED_SHA256, ignoreCase = true)) { "On-device payload hash mismatch: ${remoteHash.take(16)}…" }
+                        if ("ksu" in selectedActionIds) {
+                            withContext(Dispatchers.Main) { prepLabel = "Staging KernelSU module through Shizuku…" }
+                            val ksuBundled = context.assets.open("kernelsu.ko").use { sha256Hex(it.readBytes()) }
+                            check(ksuBundled == KSU_SHA256) { "Bundled kernelsu.ko hash mismatch: ${ksuBundled.take(16)}…" }
+                            context.assets.open("kernelsu.ko").use { input -> ShizukuController.writeFile(KSU_REMOTE_PATH, "644", input) }
+                            val ksuRemote = ShizukuController.capture(arrayOf("sha256sum", KSU_REMOTE_PATH)).trim().substringBefore(' ')
+                            check(ksuRemote.equals(KSU_SHA256, ignoreCase = true)) { "On-device kernelsu.ko hash mismatch: ${ksuRemote.take(16)}…" }
+                            val setupBundled = context.assets.open("ksu_setup.sh").use { sha256Hex(it.readBytes()) }
+                            check(setupBundled == KSU_SETUP_SHA256) { "Bundled ksu_setup.sh hash mismatch: ${setupBundled.take(16)}…" }
+                            context.assets.open("ksu_setup.sh").use { input -> ShizukuController.writeFile(KSU_SETUP_REMOTE_PATH, "644", input) }
+                            val setupRemote = ShizukuController.capture(arrayOf("sha256sum", KSU_SETUP_REMOTE_PATH)).trim().substringBefore(' ')
+                            check(setupRemote.equals(KSU_SETUP_SHA256, ignoreCase = true)) { "On-device ksu_setup.sh hash mismatch: ${setupRemote.take(16)}…" }
+                        }
                         withContext(Dispatchers.Main) { prepLabel = "Starting native orchestrator…" }
                         RootSessionRunner.run(RootActions.commandsFor(selectedActionIds), pollingEnabled) { event ->
                             withContext(Dispatchers.Main) {

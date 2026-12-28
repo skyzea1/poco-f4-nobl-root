@@ -10,8 +10,10 @@ object RootActions {
         RootActionOption("caps", "Capability sets", "Show all Cap* fields from /proc/self/status", "grep Cap /proc/self/status"),
         RootActionOption("limits", "Resource limits", "Read ulimit values of the root child", "ulimit -a"),
         RootActionOption("mounts", "Mount view", "First 12 lines of /proc/mounts seen by root", "head -n 12 /proc/mounts"),
+        RootActionOption("ksu", "KernelSU late-load", "Load the bundled kernelsu.ko via native mode 52 sukisu and run the uid-0 setup script", "/data/local/tmp/rootmypoco-munch-0.1 sukisu /data/local/tmp/kernelsu.ko /data/local/tmp/ksu_setup.sh"),
     )
-    val defaultSelected: Set<String> = optional.map { it.id }.toSet()
+    /** Read-only diagnostics stay ON by default; the KernelSU late-load write action is opt-in. */
+    val defaultSelected: Set<String> = setOf("kernel", "context", "caps", "limits", "mounts")
     private val requiredCommands = listOf("id", "getenforce", "cat /proc/self/status | grep -E \"Uid|Gid|CapEff\"", "echo ROOT_APP_OK")
 
     /** Selection is by allowlisted id only; unknown ids are ignored. */

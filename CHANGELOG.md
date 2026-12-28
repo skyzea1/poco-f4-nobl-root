@@ -3,6 +3,12 @@
 All notable project milestones, newest first. Dates are in the project's local
 development timeline. This project does not yet publish numbered releases.
 
+## [0.4.0-alpha.14] - 2026-12-28
+
+### Added
+
+- **KernelSU late-load action wired into the app** (`RootActions.optional` id `ksu`, opt-in — not in `defaultSelected`): when selected, the Session prep stages the bundled `kernelsu.ko` (sha256 `46909d17…`) and `ksu_setup.sh` (sha256 `5c553e18…`) assets via Shizuku with local + on-device SHA-256 checks, and the root session runs `/data/local/tmp/rootmypoco-munch-0.1 sukisu /data/local/tmp/kernelsu.ko /data/local/tmp/ksu_setup.sh` (native mode 52).
+- App assets now bundle `kernelsu.ko` (236 992 B) and `ksu_setup.sh`; the app build workflow verifies both hashes. Version 0.4.0-alpha.14 (versionCode 27).
 ## [0.4.0-alpha.13] - 2026-12-28
 
 ### Changed
@@ -340,11 +346,3 @@ See [`docs/M3-BLOOM-CONTROLLER.md`](docs/M3-BLOOM-CONTROLLER.md) for the archite
   translation, and subsystem anchors.
 - Added generic-path `stage_cleanup()` after post-trigger evidence (`73b7b9a`)
   following subagent review. First clean-boot trial panicked at stage 1
-  `pre-trigger`; cleanup behavior remains unverified.
-- Review identified two major remaining issues: fake locks at
-  `init_task+0x900/+0x940` overlap live non-PI task fields; generic teardown must
-  reliably clean dangling PI state before exit. These remain open.
-- **Gid/suid repair verified (`2a934e5`):** matched fork children call
-  `setresgid(0,0,0)` and `setresuid(0,0,0)` successfully. All five session commands
-  returned 0; `id` showed uid/gid/groups all 0 and `/proc/self/status` showed all
-  Uid/Gid fields 0 with full capabilities. Removed the ineffective detached
