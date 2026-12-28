@@ -2,7 +2,7 @@ package com.rootmypoco.munch
 
 /** Verified exact-device constants and bundled payload identity. */
 const val EXPECTED_KERNEL = "4.19.157-perf-g1f9b135a6fcc"
-const val EXPECTED_SHA256 = "7693512d788e3bcfa9243a625c7f0115eb1889cf492a8fbc13c06c0fb121f0e6"
+const val EXPECTED_SHA256 = "f5f7f55550d0943c3a29af9ddf259fa18d6a3697d979201a87f5332d74ea725d"
 const val REMOTE_PATH = "/data/local/tmp/rootmypoco-munch-0.1"
 /** KernelSU late-load artifacts bundled as assets and staged next to the payload. */
 const val KSU_SHA256 = "46909d174b9e3867a57b2b37b95222687c455f6dc1c6b03070694fd9a3cf6648"

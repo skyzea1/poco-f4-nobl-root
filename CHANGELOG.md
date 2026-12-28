@@ -3,6 +3,12 @@
 All notable project milestones, newest first. Dates are in the project's local
 development timeline. This project does not yet publish numbered releases.
 
+## [0.4.0-alpha.15] - 2026-12-28
+
+### Fixed
+
+- **KernelSU late-load inside the app flow**: `auto` already makes SELinux permissive (seldel uses `TASK_PI_WAITERS`) and runs the credential stage (session uses `MUNCH_FAKE_LOCK2_OFF`), so mode 52's r1 reused a dirtied zero region and panicked at pre-trigger. Mode 52 now skips r1 when SELinux is already permissive and runs its credential stage on the clean `MUNCH_FAKE_LOCK1_OFF` (0x900) region (`r1-skip-already-permissive` mark).
+- Bundled payload updated: `munch-stamp` sha256 `f5f7f55550d0943c3a29af9ddf259fa18d6a3697d979201a87f5332d74ea725d` (53 288 B). Version 0.4.0-alpha.15 (versionCode 28).
 ## [0.4.0-alpha.14] - 2026-12-28
 
 ### Added
@@ -336,13 +342,3 @@ See [`docs/M3-BLOOM-CONTROLLER.md`](docs/M3-BLOOM-CONTROLLER.md) for the archite
   the `28d31d7` hardened-payload APK; granted Shizuku again. First app-driven run
   reached stage 1 `post-trigger`/`after-write`, then rebooted before stage 1
   completion. Added tag-triggered GitHub prerelease publishing and published the
-  first versioned app prerelease.
-- Published GitHub prerelease `app-v0.1.0-alpha.1` with versioned asset
-  `RootMyPoco-controller-app-v0.1.0-alpha.1.apk` (SHA-256 `f7d8d297…`). Tag-triggered
-  Actions run `51440387003` succeeded; workflow now uploads versioned filenames for
-  future `app-v*` tags.
-- Expanded DSH skill `clear-systems-question-framing` with the Linux/AOSP
-  prompt-architect guides: scope boundaries, four-part formula, terminology
-  translation, and subsystem anchors.
-- Added generic-path `stage_cleanup()` after post-trigger evidence (`73b7b9a`)
-  following subagent review. First clean-boot trial panicked at stage 1
