@@ -3,6 +3,12 @@
 All notable project milestones, newest first. Dates are in the project's local
 development timeline. This project does not yet publish numbered releases.
 
+## [0.4.0-alpha.13] - 2026-12-28
+
+### Changed
+
+- Bundled payload updated to the mode-52 stage-split build: `munch-stamp` sha256 `7693512d788e3bcfa9243a625c7f0115eb1889cf492a8fbc13c06c0fb121f0e6` (53 184 B). Mode 52 (`sukisu <ko> <setup.sh>`) now runs stage 1 in a forked child process and forces stage 2 onto the alternate fake-lock region, mirroring the reliable `auto` seldel -> session split (r2 pre-trigger panics stopped).
+- Version 0.4.0-alpha.13 (versionCode 26); payload pin (`AppConstants.EXPECTED_SHA256`) and the CI asset hash check updated.
 ## [KernelSU late-load] - 2026-12-28
 
 ### Verified
@@ -342,36 +348,3 @@ See [`docs/M3-BLOOM-CONTROLLER.md`](docs/M3-BLOOM-CONTROLLER.md) for the archite
   `setresgid(0,0,0)` and `setresuid(0,0,0)` successfully. All five session commands
   returned 0; `id` showed uid/gid/groups all 0 and `/proc/self/status` showed all
   Uid/Gid fields 0 with full capabilities. Removed the ineffective detached
-  `realcred` child stage. Generic `stage_cleanup()` recorded `cal-ret=-110` and
-  `generic-cleanup-ok` for both effective stages. First trial: `AUTO_RC=0`, 30.1 s.
-- App version bumped to `0.2.0-alpha.1` (versionCode 2) with clean-gid payload
-  SHA-256 `6337bc7300c5ce760236fd60da7d06398362b4320c582c9479c4153067b37377`.
-- Published GitHub prerelease `app-v0.2.0-alpha.1` with versioned asset
-  `RootMyPoco-controller-app-v0.2.0-alpha.1.apk` (SHA-256 `3b782962…`). Tag workflow
-  run `51444561154` succeeded.
-- Persistent release signing implemented: one-time remote key generation stored
-  encrypted PKCS12/password in Actions secrets and deleted the remote artifact;
-  Gradle release signing and tag workflow verified with certificate SHA-256
-  `6a4a3181…fa0d`. Published signed `app-v0.2.0-alpha.2` and `app-v0.2.0-alpha.3`.
-  Phone in-place update alpha2→alpha3 succeeded with same signer/versionCode 4.
-- App-driven alpha1 end-to-end succeeded (`Root session verified`) with clean gids;
-  signed alpha3 panicked at stage 1 `pre-trigger` on two clean boots. Reliability
-  remains the open native blocker.
-- App v0.2.0-alpha.4 dark-first theme: deep charcoal background, mint primary,
-  cyan secondary, amber warnings, red errors, distinct dark cards and log panel;
-  visible version and payload label. Signed release published and verified
-  app-driven end-to-end (`Root session verified`) with clean gid repair/cleanup.
-- Added roadmap Phase 5 for live root logs, independent offline root/tamper checks,
-  optional hardware Key Attestation and server-assisted Play Integrity verdicts.
-- Reviewed cited open-source projects and produced three dark design mockups
-  (Aurora Command, Neon Pulse, Obsidian Calm). No app implementation changes were
-  made; awaiting user design approval.
-- Expanded each concept to a complete seven-screen flow (Home, Live Root, Root &
-  Tamper Checks, Integrity & Attestation, Logs & History, Settings & About, and
-  Session Interrupted / Recovery). Published all 21 annotated phone screens plus
-  cover, information architecture, and decision guide in one 24-page PDF:
-  `docs/designs/RootMyPoco-Full-App-Design-Proposals.pdf`. Corrected illustrative
-  Play Integrity pass badges to `NOT CONFIGURED` / `NOT CHECKED`. Still mockups
-  only; no app implementation changes pending design selection.
-- **Superseding redesign:** the three directions reused one composition and were
-  rebuilt from scratch as distinct interactive HTML prototypes. Aurora Command is
