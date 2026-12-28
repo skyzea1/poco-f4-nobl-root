@@ -1,0 +1,63 @@
+name: build-ksu-module
+
+# Rebuilds kernelsu.ko against the munch-s-oss tree configured with the SHIPPED
+# kernel config (KALLSYMS etc. kept) so genksyms CRCs (module_layout) match the
+# stock kernel. Without KEEP_KALLSYMS the rebuilt tree has KALLSYMS disabled and
+# the module fails with: kernelsu: disagrees about version of symbol module_layout.
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'tools/build_kernel.sh'
+      - 'tools/ksu_build.sh'
+      - 'tools/ksu_419_stubs/**'
+      - 'kernelsu/**'
+      - '.github/workflows/build-ksu-module.yml'
+
+jobs:
+  build:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 360
+    env:
+      WORK: ${{ github.workspace }}/f4build
+      KDIR: ${{ github.workspace }}/f4build/src
+      KSU_DIR: ${{ github.workspace }}/f4build/KernelSU
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install toolchain
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq gcc-aarch64-linux-gnu binutils-aarch64-linux-gnu \
+            cpio kmod bc libssl-dev python-is-python3 flex bison clang-14
+
+      - name: Build kernel tree with shipped KALLSYMS options
+        env:
+          KEEP_KALLSYMS: "1"
+        run: bash tools/build_kernel.sh
+
+      - name: Build kernelsu.ko against that tree
+        run: bash tools/ksu_build.sh
+
+      - name: Show module metadata and module_layout CRC
+        run: |
+          KO="$KSU_DIR/kernel/kernelsu.ko"
+          ls -la "$KO"
+          aarch64-linux-gnu-objdump -j .modinfo -s "$KO" | head -20 || true
+          python3 - "$KO" <<'EOF'
+          import sys, struct
+          d = open(sys.argv[1], 'rb').read()
+          i = d.find(b'module_layout')
+          print('module_layout entry offset', i)
+          if i >= 4:
+              print('crc before name (LE): 0x%08x' % struct.unpack('<I', d[i-4:i])[0])
+          EOF
+
+      - name: Upload kernelsu.ko
+        uses: actions/upload-artifact@v4
+        with:
+          name: kernelsu-ko
+          path: ${{ env.KSU_DIR }}/kernel/kernelsu.ko
+          retention-days: 30
+          if-no-files-found: error

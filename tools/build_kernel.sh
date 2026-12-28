@@ -143,9 +143,16 @@ echo "==> preparing .config from shipped config"
 cp "$SHIPPED_CONFIG" .config
 scripts/config --file .config --disable LOCALVERSION_AUTO
 scripts/config --file .config --disable DEBUG_INFO
-scripts/config --file .config --disable KALLSYMS
-scripts/config --file .config --disable KALLSYMS_ALL
-scripts/config --file .config --disable KALLSYMS_BASE_RELATIVE
+if [ "${KEEP_KALLSYMS:-0}" = "1" ]; then
+  # KernelSU build path: struct module layout (and therefore the genksyms
+  # CRC of module_layout) depends on CONFIG_KALLSYMS*; keep the shipped
+  # values so Module.symvers CRCs match the stock kernel.
+  echo "==> KEEP_KALLSYMS=1: keeping shipped KALLSYMS/KALLSYMS_ALL/KALLSYMS_BASE_RELATIVE"
+else
+  scripts/config --file .config --disable KALLSYMS
+  scripts/config --file .config --disable KALLSYMS_ALL
+  scripts/config --file .config --disable KALLSYMS_BASE_RELATIVE
+fi
 make $MAKEARGS olddefconfig 2>&1 | tail -3
 
 echo "==> patch 1: vendor trace-header include paths"
