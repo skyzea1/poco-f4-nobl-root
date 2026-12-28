@@ -63,13 +63,44 @@ patch(FW,
       '#if LINUX_VERSION_CODE >= KERNEL_VERSION(5, 0, 0)\n    error = security_inode_init_security_anon(inode, &qname, context_inode);\n    if (error) {\n        iput(inode);\n        return ERR_PTR(error);\n    }\n#else\n    (void)qname; (void)context_inode; (void)error; /* 4.19: no security_inode_init_security_anon */\n#endif\n',
       'file_wrapper security_inode_init_security_anon guard')
 
-# 4) pkg_observer.c: 4.19 fsnotify_ops.handle_event variant
+# 4) pkg_observer.c: 4.19 fsnotify_ops.handle_event variant (file_name is unsigned char*)
 PO = 'manager/pkg_observer.c'
 
-patch(PO,
-      'static int ksu_handle_inode_event(struct fsnotify_mark *mark, u32 mask, struct inode *inode, struct inode *dir,\n                                  const struct qstr *file_name, u32 cookie)\n{',
-      '#if LINUX_VERSION_CODE >= KERNEL_VERSION(5, 9, 0)\nstatic int ksu_handle_inode_event(struct fsnotify_mark *mark, u32 mask, struct inode *inode, struct inode *dir,\n                                  const struct qstr *file_name, u32 cookie)\n#else\n/* 4.19 fsnotify_ops.handle_event signature */\nstatic int ksu_handle_inode_event(struct fsnotify_group *group, struct inode *inode, u32 mask, const void *data,\n                                  int data_type, struct inode *dir, const struct qstr *file_name, u32 cookie,\n                                  struct fsnotify_iter_info *iter_info)\n#endif\n{',
-      'pkg_observer handle_event variant')
+OLD_FN = ('static int ksu_handle_inode_event(struct fsnotify_mark *mark, u32 mask, struct inode *inode, struct inode *dir,\n'
+          '                                  const struct qstr *file_name, u32 cookie)\n'
+          '{\n'
+          '    if (!file_name)\n'
+          '        return 0;\n'
+          '    if (mask & FS_ISDIR)\n'
+          '        return 0;\n'
+          '    if (file_name->len == 13 && !memcmp(file_name->name, "packages.list", 13)) {\n'
+          '        pr_info("packages.list detected: %d\\n", mask);\n'
+          '        ksu_defer_track_throne();\n'
+          '    }\n'
+          '    return 0;\n'
+          '}\n')
+
+NEW_FN = ('#if LINUX_VERSION_CODE >= KERNEL_VERSION(5, 9, 0)\n'
+          + OLD_FN +
+          '#else\n'
+          '/* 4.19 fsnotify_ops.handle_event: file_name is unsigned char*, no dir arg */\n'
+          'static int ksu_handle_inode_event(struct fsnotify_group *group, struct inode *inode, u32 mask, const void *data,\n'
+          '                                  int data_type, const unsigned char *file_name, u32 cookie,\n'
+          '                                  struct fsnotify_iter_info *iter_info)\n'
+          '{\n'
+          '    if (!file_name)\n'
+          '        return 0;\n'
+          '    if (mask & FS_ISDIR)\n'
+          '        return 0;\n'
+          '    if (strlen((const char *)file_name) == 13 && !memcmp(file_name, "packages.list", 13)) {\n'
+          '        pr_info("packages.list detected: %d", mask);\n'
+          '        ksu_defer_track_throne();\n'
+          '    }\n'
+          '    return 0;\n'
+          '}\n'
+          '#endif\n')
+
+patch(PO, OLD_FN, NEW_FN, 'pkg_observer handle_event variant')
 
 patch(PO,
       '    .handle_inode_event = ksu_handle_inode_event,',
@@ -78,7 +109,7 @@ patch(PO,
 
 patch(PO,
       '    if (fsnotify_add_inode_mark(m, inode, 0)) {',
-      '#if LINUX_VERSION_CODE >= KERNEL_VERSION(4, 20, 0)\n    if (fsnotify_add_inode_mark(m, inode, 0)) {\n#else\n    if (fsnotify_add_mark(m, g, inode, NULL, 0)) { /* 4.19 */\n#endif',
+      '#if LINUX_VERSION_CODE >= KERNEL_VERSION(4, 20, 0)\n    if (fsnotify_add_inode_mark(m, inode, 0)) {\n#else\n    if (fsnotify_add_mark(m, g, inode, NULL)) { /* 4.19: 4-arg form */\n#endif',
       'pkg_observer add mark')
 
 # 5) app_profile.c: seccomp.filter_count (added in 5.9)
