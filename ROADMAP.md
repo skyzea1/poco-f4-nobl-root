@@ -356,6 +356,8 @@ Design proposals and research: `docs/APP-DESIGN-PROPOSALS.md` and
 - [ ] Unroot / cleanup flow and a clear "root is lost on reboot" notice
 - [ ] Re-grant Shizuku guidance after app reinstall (uninstall clears the Shizuku grant)
 - [x] Optional GitHub history sync (alpha.9): Settings card with auto-upload switch, repo/path and fine-grained token; uploads the archive to `history/device-history.json` after each run
+- [x] In-app long screenshot (alpha.10): top-bar camera action records the full scroll content of each screen via Compose `GraphicsLayer` and saves a PNG to `Pictures/RootMyPoco/`
+- [ ] HyperOS system "Scroll" (long) screenshot button is greyed out in the app: Xiaomi's long-screenshot implementation does not recognise Jetpack Compose scroll containers (open Mihon issue #676; Compose's official ScrollCapture support since 1.7 is ignored). Needs an Antigravity fix / workaround beyond the in-app long screenshot
 
 ---
 
