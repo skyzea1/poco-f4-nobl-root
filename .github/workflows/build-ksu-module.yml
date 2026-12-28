@@ -53,6 +53,13 @@ jobs:
           path: f4build/src
           key: kallsyms-tree-${{ hashFiles('tools/build_kernel.sh', 'firmware/kernel.config') }}
 
+      - name: Diagnostic - config diff and sample CRCs
+        run: |
+          if [ -f f4build/src/.config ]; then
+            diff <(sort firmware/kernel.config) <(sort f4build/src/.config) | head -120 || true
+          else echo 'no .config in tree'; fi
+          grep -E '\b(module_layout|commit_creds|d_path|down_read|mutex_lock)\b' f4build/src/Module.symvers 2>/dev/null | head -20 || true
+
       - name: Build kernelsu.ko against that tree
         run: bash tools/ksu_build.sh
 
