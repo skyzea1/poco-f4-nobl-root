@@ -63,6 +63,17 @@ jobs:
       - name: Build kernelsu.ko against that tree
         run: bash tools/ksu_build.sh
 
+      - name: Diagnostic - non-exported symbols and modpost log
+        run: |
+          for s in selinux_state task_work_add kallsyms_lookup_name kallsyms_lookup kallsyms_lookup_size_offset fsnotify_alloc_group fsnotify_add_mark fsnotify_destroy_group fsnotify_destroy_mark fsnotify_init_mark fsnotify_put_mark path_mount path_umount init_mm mntns_operations tasklist_lock __tracepoint_sys_enter seccomp_filter_release alloc_uid change_pid find_task_by_vpid get_task_cred free_uid avc_has_perm ns_get_path strncpy_from_unsafe ext4_unregister_sysfs __set_fixmap __arm64_sys_close __arm64_sys_setns __arm64_sys_unshare; do
+            n=$(awk -F'\t' -v s="$s" '$2==s' f4build/src/Module.symvers 2>/dev/null | wc -l)
+            printf '%-32s in_Module.symvers=%s\n' "$s" "$n"
+          done
+          echo '--- ksu build log warnings ---'
+          grep -i -E 'undefined|modpost|WARNING' f4build/ksu_build_final.log 2>/dev/null | head -40 || true
+          echo '--- Module.symvers lines ---'
+          wc -l f4build/src/Module.symvers 2>/dev/null || true
+
       - name: Show module metadata and module_layout CRC
         run: |
           KO="$KSU_DIR/kernel/kernelsu.ko"
