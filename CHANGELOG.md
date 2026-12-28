@@ -3,6 +3,11 @@
 All notable project milestones, newest first. Dates are in the project's local
 development timeline. This project does not yet publish numbered releases.
 
+## [0.4.0-alpha.11] - 2026-12-28
+
+### Fixed
+
+- **Mode 52 (`sukisu`) / `run_stage()` fast-release trigger ordering (`ghostlock/munch_stamp/gl12_munch.c`):** Phase 6 KernelSU late-load validation panicked twice at the r2 `pre-trigger` stage. `run_stage()` (used by modes 28–31, 51, 52) still used the old ordering — stamp → setpriority → `mark(pre-trigger)` → `ms(30)` → release H_B — which widens the interrupt window on W. It now uses the same fast-release ordering as the working session/seldel path in `main()`: raise H_B priority before the stamp, verify `g_stamp_ret == -99`, and release H_B immediately after W reports the stamp with no syscall in between. The probe-52 flow is unchanged otherwise.
 ## [0.4.0-alpha.10] - 2026-12-28
 
 ### Added
