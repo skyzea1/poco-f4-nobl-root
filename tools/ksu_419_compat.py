@@ -297,6 +297,11 @@ add_include('feature/sucompat.c', 'sucompat compat include')
 add_include('runtime/ksud_integration.c', 'ksud_integration compat include')
 add_include('sulog/event.c', 'sulog event compat include')
 
+# --- core/init.c: keep SELinux permissive in late-load (4.19 has no ksu sepolicy) ---
+patch('core/init.c',
+      '        if (!getenforce()) {\n            pr_info("Permissive SELinux, enforcing\\n");\n            setenforce(true);\n        }',
+      '        if (!getenforce()) {\n            pr_info("ksu419: SELinux is permissive; keeping it (no ksu sepolicy on 4.19)\\n");\n        }',
+      'core/init.c keep permissive on 4.19')
 # --- selinux/selinux.c: selinux_state ---
 add_include('selinux/selinux.c', 'selinux compat include')
 patch('selinux/selinux.c', '    selinux_state.enforcing = enforce;', '    ksu419_selinux_state->enforcing = enforce;', 'selinux setenforce')
