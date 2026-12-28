@@ -90,7 +90,7 @@ jobs:
           echo "=== permissions ===" | tee -a verification/apk-metadata.txt
           cat verification/permissions.txt | tee -a verification/apk-metadata.txt
           grep -q "android.permission.INTERNET" verification/permissions.txt || { echo "Expected INTERNET permission for optional GitHub history sync"; exit 1; }
-if grep -qE "ACCESS_FINE_LOCATION|ACCESS_COARSE_LOCATION|READ_SMS|CAMERA|RECORD_AUDIO|READ_CONTACTS|WRITE_EXTERNAL_STORAGE|READ_EXTERNAL_STORAGE|QUERY_ALL_PACKAGES" verification/permissions.txt; then echo "Unexpected permission"; exit 1; fi
+          if grep -qE "ACCESS_FINE_LOCATION|ACCESS_COARSE_LOCATION|READ_SMS|CAMERA|RECORD_AUDIO|READ_CONTACTS|WRITE_EXTERNAL_STORAGE|READ_EXTERNAL_STORAGE|QUERY_ALL_PACKAGES" verification/permissions.txt; then echo "Unexpected permission"; exit 1; fi
           echo "=== signature ==="
           "$TOOLS/apksigner" verify --verbose --print-certs "$OUT" | tee verification/apksigner.txt
           if [[ "$GITHUB_REF" == refs/tags/app-v* ]]; then
