@@ -1,12 +1,13 @@
 # KernelSU module for POCO F4 (kernel 4.19.157-perf-g1f9b135a6fcc)
 
-**STATUS: `kernelsu.ko` BUILT** — vermagic `4.19.157-perf-g1f9b135a6fcc SMP preempt
+**STATUS: `kernelsu.ko` REBUILT 2026-12-28 with the KEEP_KALLSYMS kernel tree** — vermagic `4.19.157-perf-g1f9b135a6fcc SMP preempt
 mod_unload modversions aarch64` (exact match with the running kernel).
 
-- Built from `tiann/KernelSU` mainline against the rebuilt munch-s-oss tree
-  (see `tools/build_kernel.sh` + `tools/ksu_build.sh`).
-- Build machine: GitHub Codespace (8-core/32GB) or the Actions workflow.
-- Output: `kernelsu/kernelsu.ko` (194 KB, clang-14, MODVERSIONS on).
+- Built from `tiann/KernelSU` @ `dc48a9d7b929` against the munch-s-oss tree built with `KEEP_KALLSYMS=1` (shipped `CONFIG_KALLSYMS*` kept so genksyms CRCs match the stock kernel).
+- Workflow: `.github/workflows/build-ksu-module.yml` (kernel tree cached in Actions cache); compat patches in `tools/ksu_419_compat.py`.
+- Output: `kernelsu/kernelsu.ko` (223 552 bytes, clang-14, MODVERSIONS on), sha256 `e901ae2e84b4c4c762c130a3bdd3461e440e3867c722aff851b347743c1c1b0c`.
+- `module_layout` CRC changed from `0x9b2117c2` (old KALLSYMS-off tree) to `0xa1dce978` (KEEP_KALLSYMS tree) — **device load test pending**.
+- First on-device attempt (old module, alpha.12): exploit r1/r2 verified, `init_module` returned -1 ENOEXEC, dmesg `kernelsu: disagrees about version of symbol module_layout` (CONFIG_MODULE_FORCE_LOAD is not set).
 
 ## 4.19 compatibility (what `tools/ksu_build.sh` does)
 

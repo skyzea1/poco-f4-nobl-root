@@ -3,6 +3,13 @@
 All notable project milestones, newest first. Dates are in the project's local
 development timeline. This project does not yet publish numbered releases.
 
+## [kernelsu.ko rebuild] - 2026-12-28
+
+### Build
+
+- **Rebuilt `kernelsu/kernelsu.ko` against a KEEP_KALLSYMS kernel tree** (`tools/build_kernel.sh` `KEEP_KALLSYMS=1` + new `.github/workflows/build-ksu-module.yml`, KernelSU pinned to `dc48a9d7b929`). The previous module failed to load with `kernelsu: disagrees about version of symbol module_layout` because the symbol-recovery build disabled `CONFIG_KALLSYMS*` (which changes `struct module` layout and its genksyms CRC).
+- Added `tools/ksu_419_compat.py` (idempotent 4.19 guards for `file_wrapper.c` iopoll/remap_file_range/security_inode_init_security_anon, `pkg_observer.c` `handle_event` unsigned-char signature, `app_profile.c` `seccomp.filter_count`, `selinux/inode.c` `selinux_inode()` inline).
+- New module: 223 552 bytes, sha256 `e901ae2e84b4c4c762c130a3bdd3461e440e3867c722aff851b347743c1c1b0c`, `module_layout` CRC `0xa1dce978` (was `0x9b2117c2`). Device load test pending.
 ## [0.4.0-alpha.12] - 2026-12-28
 
 ### Fixed
