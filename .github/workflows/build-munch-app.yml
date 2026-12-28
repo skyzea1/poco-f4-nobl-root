@@ -79,7 +79,7 @@ jobs:
             echo "=== artifact hashes ==="
             sha256sum "$OUT" app/src/main/assets/munch-stamp
           } | tee verification/apk-metadata.txt
-          echo "1d52fc11a5896ff58cf57e1b4cfcd494356ac7c6983578daaf9fa343d0e39715  app/src/main/assets/munch-stamp" | sha256sum -c -
+          echo "e43d83d7dc1cdf01f5a586657a5e45a5fb84bd5313fa85b3ec5b222575d410a7  app/src/main/assets/munch-stamp" | sha256sum -c -
           TOOLS="$ANDROID_HOME/build-tools/35.0.0"
           "$TOOLS/aapt" dump badging "$OUT" > verification/badging.txt
           echo "=== package metadata ===" | tee -a verification/apk-metadata.txt
