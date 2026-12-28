@@ -39,6 +39,7 @@ import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -46,6 +47,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.rememberGraphicsLayer
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.style.TextOverflow
@@ -73,6 +75,9 @@ fun HistoryScreen(
 ) {
     val hPad = screenHorizontalPadding(widthClass)
     val bottomClearance = if (widthClass == WindowWidthClass.COMPACT) 88.dp else 24.dp
+    val shot = LocalLongShot.current
+    val shotLayer = rememberGraphicsLayer()
+    DisposableEffect(shotLayer) { shot.layer = shotLayer; onDispose { if (shot.layer === shotLayer) shot.layer = null } }
     var confirmClear by remember { mutableStateOf(false) }
 
     if (runs.isEmpty()) {
@@ -127,6 +132,7 @@ fun HistoryScreen(
                 .fillMaxSize()
                 .padding(innerPadding)
                 .verticalScroll(rememberScrollState())
+                .recordLongShot(shotLayer)
                 .padding(horizontal = hPad)
                 .padding(top = 16.dp, bottom = bottomClearance),
             verticalArrangement = Arrangement.spacedBy(16.dp),
@@ -323,6 +329,9 @@ fun SettingsScreen(
 ) {
     val hPad = screenHorizontalPadding(widthClass)
     val bottomClearance = 24.dp
+    val shot = LocalLongShot.current
+    val shotLayer = rememberGraphicsLayer()
+    DisposableEffect(shotLayer) { shot.layer = shotLayer; onDispose { if (shot.layer === shotLayer) shot.layer = null } }
 
     if (widthClass == WindowWidthClass.EXPANDED) {
         Row(
@@ -353,6 +362,7 @@ fun SettingsScreen(
                 .fillMaxSize()
                 .padding(innerPadding)
                 .verticalScroll(rememberScrollState())
+                .recordLongShot(shotLayer)
                 .padding(horizontal = hPad)
                 .padding(top = 16.dp, bottom = bottomClearance),
             verticalArrangement = Arrangement.spacedBy(16.dp),

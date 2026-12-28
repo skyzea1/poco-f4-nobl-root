@@ -37,6 +37,7 @@ import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.History
 import androidx.compose.material.icons.rounded.Menu
 import androidx.compose.material.icons.rounded.MenuOpen
+import androidx.compose.material.icons.rounded.PhotoCamera
 import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material.icons.rounded.RestartAlt
@@ -129,6 +130,7 @@ fun RootMyPocoScaffold(
     canRefreshDiagnostics: Boolean,
     diagnosticsLoading: Boolean,
     onRefreshDiagnostics: () -> Unit,
+    onSaveScreenshot: () -> Unit,
     deviceStatusLabel: String,
     content: @Composable (WindowWidthClass, PaddingValues) -> Unit,
 ) {
@@ -202,6 +204,9 @@ fun RootMyPocoScaffold(
                                             Icon(Icons.Rounded.Refresh, contentDescription = "Refresh diagnostics")
                                         }
                                     }
+                                }
+                                IconButton(onClick = onSaveScreenshot) {
+                                    Icon(Icons.Rounded.PhotoCamera, contentDescription = "Save long screenshot")
                                 }
                                 IconButton(onClick = { searchOpen = true }) {
                                     Icon(Icons.Rounded.Search, contentDescription = "Search")

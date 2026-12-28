@@ -10,6 +10,7 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableLongStateOf
@@ -17,6 +18,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalUriHandler
@@ -332,6 +334,8 @@ fun RootMyPocoApp() {
             else -> "munch · Locked"
         }
 
+        val longShot = remember { LongShotController() }
+        CompositionLocalProvider(LocalLongShot provides longShot) {
         RootMyPocoScaffold(
             destination = destination,
             onSelectDestination = { destination = it },
@@ -350,6 +354,20 @@ fun RootMyPocoApp() {
             canRefreshDiagnostics = bridgeGranted,
             diagnosticsLoading = checksLoading,
             onRefreshDiagnostics = { refreshDiagnostics() },
+            onSaveScreenshot = {
+                scope.launch {
+                    val layer = longShot.layer
+                    if (layer == null) {
+                        showNotice("Long screenshot not available on this screen")
+                    } else {
+                        val name = runCatching {
+                            val bmp = layer.toImageBitmap().asAndroidBitmap()
+                            withContext(Dispatchers.IO) { ScreenshotSaver.save(context, bmp, "long") }
+                        }.getOrNull()
+                        showNotice(if (name != null) "Saved Pictures/RootMyPoco/$name" else "Screenshot failed")
+                    }
+                }
+            },
             deviceStatusLabel = deviceStatusLabel,
         ) { widthClass, innerPadding ->
             when (destination) {
@@ -478,6 +496,7 @@ fun RootMyPocoApp() {
                     },
                 )
             }
+        }
         }
 
         if (showRecoverySheet) {

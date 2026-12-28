@@ -3,6 +3,11 @@
 All notable project milestones, newest first. Dates are in the project's local
 development timeline. This project does not yet publish numbered releases.
 
+## [0.4.0-alpha.10] - 2026-12-28
+
+### Added
+
+- **In-app long screenshot (`ScreenshotSupport.kt`):** the top bar now has a camera action that captures the **full scrollable content** of the current screen (Session / Checks / Hardware & Play / History / Settings) via a Compose `GraphicsLayer` recorded inside each screen's scroll column and saves it as a PNG to `Pictures/RootMyPoco/RootMyPoco-long-<timestamp>.png` through MediaStore (no storage permission needed). Works around HyperOS's long-screenshot button being disabled for Jetpack Compose apps (Xiaomi's implementation does not use Android's ScrollCapture API).
 ## [0.4.0-alpha.9] - 2026-12-28
 
 ### Added
