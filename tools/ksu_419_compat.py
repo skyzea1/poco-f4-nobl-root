@@ -114,3 +114,8 @@ patch(AP,
       '    current->seccomp.filter = NULL;\n    atomic_set(&current->seccomp.filter_count, 0);',
       '    current->seccomp.filter = NULL;\n#if LINUX_VERSION_CODE >= KERNEL_VERSION(5, 9, 0)\n    atomic_set(&current->seccomp.filter_count, 0);\n#endif',
       'app_profile filter_count guard')
+# 6) selinux/inode.c: 4.19 objsec.h has no selinux_inode() inline
+patch('selinux/inode.c',
+      '    return selinux_inode(inode);',
+      '#if LINUX_VERSION_CODE >= KERNEL_VERSION(5, 0, 0)\n    return selinux_inode(inode);\n#else\n    return inode->i_security; /* 4.19: no selinux_inode() inline */\n#endif',
+      'selinux_inode inline')
