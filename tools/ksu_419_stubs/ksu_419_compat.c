@@ -139,7 +139,7 @@ void *ksu419_set_fixmap_offset(int idx, unsigned long phys)
 
     if (ksu419_set_fixmap)
         ksu419_set_fixmap(idx, phys & PAGE_MASK, FIXMAP_PAGE_NORMAL);
-    addr = fix_to_virt((unsigned int)idx);
+    addr = __fix_to_virt((unsigned long)idx);
     return (void *)(addr + (phys & ~PAGE_MASK));
 }
 

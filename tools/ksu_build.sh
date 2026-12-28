@@ -96,7 +96,7 @@ printf '%s\n' \
   'kernelsu-objs += infra/ksu_419_compat.o' \
   'ccflags-y += "-Dcopy_to_kernel_nofault(dst,src,n)=probe_kernel_write(dst,src,n)"' \
   'ccflags-y += "-Dcopy_from_kernel_nofault(dst,src,n)=probe_kernel_read(dst,src,n)"' \
-  'ccflags-y += "-Dcopy_from_user_nofault(dst,src,n)=strncpy_from_unsafe((char *)(dst),(const void *)(src),(n))"' \
+  'ccflags-y += "-Dcopy_from_user_nofault(dst,src,n)=ksu419_strncpy_from_unsafe((char *)(dst),(const void *)(src),(n))"' \
   'ccflags-y += "-Dcopy_to_user_nofault(dst,src,n)=probe_kernel_write(dst,src,n)"' \
   'ccflags-y += -DSECCOMP_ARCH_NATIVE=0x8000B700' \
   'ccflags-y += -DSECCOMP_ARCH_NATIVE_NR=0x8000B700' \
