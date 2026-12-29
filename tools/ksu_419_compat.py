@@ -409,6 +409,28 @@ patch('hook/setuid_hook.c',
       '        ksu_mark_task(current, true);\n        ksu_install_fd();\n        return 0;',
       '        ksu_mark_task(current, true);\n        /* 4.19: inherited by libksud children (seccomp blocks their reboot magic) */\n        ksu_install_fd_inherit();\n        return 0;',
       'setuid_hook manager fd inherited')
+# --- 4.19: manager helper processes (libksud/sh) need the driver fd at exec ---
+# Android's process spawn does not pass inherited fds to children, and the children's
+# reboot(KSU_INSTALL_MAGIC*) fallback is blocked by seccomp before the sys_enter
+# tracepoint on 4.19.  The manager task (and its fork children) are marked, so their
+# execve goes through the dispatcher execve hook: install a non-CLOEXEC [ksu_driver]
+# fd there, after the child's fd cleanup and before the new image starts.
+patch('hook/syscall_event_bridge.c',
+      '#include "hook/syscall_event_bridge.h"',
+      '#include "hook/syscall_event_bridge.h"\n#include "manager/manager_identity.h" /* 4.19: is_manager() */\n#include "supercall/supercall.h" /* 4.19: ksu_install_fd_inherit() */',
+      'syscall_event_bridge includes for manager fd')
+
+patch('hook/syscall_event_bridge.c',
+      '    struct ksu_sulog_pending_event *pending_root_execve = NULL;\n    long ret;\n\n    if (static_branch_unlikely(&ksud_execve_key)) {',
+      '    struct ksu_sulog_pending_event *pending_root_execve = NULL;\n    long ret;\n\n'
+      "    /* 4.19: manager helpers (libksud/sh) cannot inherit the driver fd (Android's\n"
+      "     * process spawn closes fds) and cannot re-install it via reboot(KSU_INSTALL_MAGIC*)\n"
+      "     * (seccomp runs before the sys_enter tracepoint on 4.19).  Install a non-CLOEXEC\n"
+      "     * [ksu_driver] fd into the execing manager task so the new image has it. */\n"
+      '    if (is_manager())\n        ksu_install_fd_inherit();\n\n'
+      '    if (static_branch_unlikely(&ksud_execve_key)) {',
+      'syscall_event_bridge manager exec fd install')
+
 
 
 
