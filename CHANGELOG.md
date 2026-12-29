@@ -3,6 +3,13 @@
 All notable project milestones, newest first. Dates are in the project's local
 development timeline. This project does not yet publish numbered releases.
 
+## [0.4.0-alpha.19] - 2026-12-29
+
+### Fixed
+
+- **Anchor gate no longer aborts on a single sub-3× sample**: the app-driven late-load (alpha.18, boot `8b485f9c`) passed auto stage 1 and reached mode 52's leak, where the first sample scored 2.99× (best 2133 / second 714 of 2923) and `leak_slide_adaptive()` returned immediately because `leak_slide()` rejected below the 3× hard floor. `leak_slide()` now marks `w-anchor-sample-weak` (non-terminal) and the adaptive wrapper treats it as an unusable sample, continuing read-only re-sampling up to four samples; acceptance criteria are unchanged (single sample ≥5×, or ≥2 usable ≥3× samples agreeing, `best ≥ 0.5 × samples`). Only `w-anchor-resample-disagree` is terminal. `RootLogParser` explanation text updated.
+- Bundled payload updated: `munch-stamp` sha256 `cad325df7ebdb1fa61db4797148c02324737dde71eba6f8653353b9cba5ad1f6` (53 544 B). Version 0.4.0-alpha.19 (versionCode 32).
+
 ## [0.4.0-alpha.18] - 2026-12-29
 
 ### Fixed
@@ -297,24 +304,3 @@ See [`docs/M3-BLOOM-CONTROLLER.md`](docs/M3-BLOOM-CONTROLLER.md) for the archite
 
 - Root exists only in memory and is lost on reboot.
 - The rb-erase collateral store corrupts the supplementary gid; uid-0 operations
-  work, but gid-dependent tools may warn.
-- KernelSU late-load and a one-tap app are not validated deliverables.
-
-### Documentation
-
-- Added categorized repository documentation and templates.
-- Commit `e9b6718` records the verified root evidence.
-
-### Stabilization experiments
-
-- Published the full phased checkbox roadmap (`6c9e2c2`).
-- Confirmed collateral corruption lands in `init_cred+8` (gid/suid).
-- Tested `setgroups()` and `setresgid()` as repair paths; both panic on the
-  corrupted credential state and are now opt-in diagnostics only.
-- Added controlled `session` mode: build `8779a99` executed staged shell commands
-  as uid 0, reported `Uid: 0 0 0 0` and full effective capabilities, then exited
-  cleanly on `exit`/EOF with process status 0 and no leftover process.
-- Plain `id` still warns about the corrupted supplementary gid; repair remains open.
-- Clean-boot trigger reliability still varies and needs measurement/hardening.
-- Added unified `auto` orchestrator (`7868fb4`): one invocation performed preflight,
-  all three stages, and automatic handoff to the root session. It returned

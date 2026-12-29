@@ -97,7 +97,7 @@ object RootLogParser {
         }
         if (raw.contains("auto-stage1-ok") && !raw.contains("session-ready")) return "Stage 1 changed SELinux, but the credential stages did not reach session-ready. Do not retry on this boot; inspect the trace and reboot."
         if (raw.contains("w-anchor-weak-fail-closed") || raw.contains("w-anchor-resample-disagree")) {
-            return "KASLR anchor gate refused the write before it happened: the kernel slide candidate was not cleanly separated from the runner-up (>=5x required on the first sample, >=4x on a re-sample, hard floor 3x). No kernel writes were made, so this boot stays retryable - a reboot is optional."
+            return "KASLR anchor gate refused the write before it happened: no cleanly separated kernel slide candidate (accepts a single sample at >=5x, or >=2 agreeing samples at >=3x; a sample below 3x is unusable and re-sampled read-only). No kernel writes were made, so this boot stays retryable - a reboot is optional."
         }
         if (raw.contains("session-ready")) return "A session was reported, but the final uid/gid/capability or exit evidence is incomplete. Treat this run as NOT verified and reboot."
         if (raw.contains("w-stack-votes=") || raw.contains("pre-trigger") || raw.contains("stamp-ret")) return "The native chain stopped before a verified root session. A weak-sample refusal or kernel panic is possible. Preserve the trace, do not blind-retry, and reboot to a clean state."
