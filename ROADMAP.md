@@ -318,9 +318,9 @@ Design proposals and research: `docs/APP-DESIGN-PROPOSALS.md` and
 
 ---
 
-## Phase 6 — Optional integrations ✅ Complete — KernelSU late-load verified 2026-12-29
+## Phase 6 — KernelSU / SukiSU late-load ✅ Complete (2026-12-29)
 
-### KernelSU / SukiSU late-load
+### 6.1 Module, load, userspace, manager, UAPI, app integration
 
 - [x] Build or verify a munch-ABI-matching kernel module — `kernelsu/kernelsu.ko` (vermagic `4.19.157-perf-g1f9b135a6fcc`, sha256 `089703603068a550d825acf525979fbc229838ff93fab2673c31669d7ba3fc56`, 238 992 B, stock `module_layout` CRC `0xcceeb794`); loaded on device 2026-12-28 (trial-11) and 2026-12-29 (trial-12 boot `514719bc`, trial-13 boot `1b36d3aa`)
 - [x] Validate module loading from the verified root session — native mode 52 `sukisu <ko> <setup.sh> [apk]`: trial-11 boot `43a2bea1`; trial-12/13 `init_module ret=0 eno=0`, `kernelsu 126976 0 - Live` in `/proc/modules`, dispatcher at slot 42, syscall hooks nr=147/221/281/79/48 + `sys_enter` tracepoint, `reboot kprobe failed: -38` → `registered syscall hook for nr=142` → `reboot syscall hook registered (no kprobes fallback)`, manager crowned (`Crowning manager: uid=10083`)
@@ -334,24 +334,44 @@ Design proposals and research: `docs/APP-DESIGN-PROPOSALS.md` and
 - [x] Expose a manager/root-manager integration in the app — alpha.16+ stages the production-signed KernelSU manager APK and passes it to mode 52 (`pm install -r`); manager app shows **Working [Jailbreak mode] Version: 32776-7** (v3.3.2, 32767-7), root shells work (`allow root for: 10083`), `ksud feature check` passes
 - [x] App-driven end-to-end late-load success (Run root → mode 52 → module loaded) — **trial-14, alpha.19, boot `27c101a7`**: Run root → `auto` (preflight, leak, seldel stage 1 → Permissive, session stage 2, stage 3 exec, session child uid 0) → `sukisu /data/local/tmp/kernelsu.ko /data/local/tmp/ksu_setup.sh /data/local/tmp/kernelsu-manager.apk` → `insmod-staged` → `r1-skip-already-permissive` → `w-stack-votes=3817/3818` → `r2-verified` → `insmod ret=0 eno=0` → `sukisu-script st=0` → `sukisu-done` → session exit 0; `/proc/modules` `kernelsu 126976 0 - Live`; dmesg `reboot kprobe failed: -38` → `registered syscall hook for nr=142` → `reboot syscall hook registered (no kprobes fallback)`, `Found manager base.apk … is_manager: 1`, `Crowning manager: uid=10083`, `allow root for: 10083`; `ksu_setup.out`: `ksud 3.3.2 (uapi: 7)`, `debug get-sign` `0x33b`/`c371061b…`, `debug info` version 32776 / uapi 7 / late_load true / runtime_mode late-load; manager UI **Working [Jailbreak mode] Version: 32776-7** with no warning. Anchor gate accepted on agreement 2/2 (3.38× marginal → 3.30×) with the alpha.19 re-sampling fix. Evidence: `trials\poco-f4\run-phase6\trial-14-app-driven\`
 
-### Broader compatibility
+---
+
+## Phase 7 — Broader compatibility 🔜 Planned (only for exact new munch firmware builds)
+
+### 7.1 Per-build kernel analysis
 
 - [ ] Only for exact new firmware/kernel hashes
 - [ ] Per-build `boot.img` analysis: kernel identity, symbols, DWARF struct layouts, slide geometry, and `remove_waiter()` patch-state detection (refuse patched builds)
 - [ ] Derive offsets and runtime geometry independently per build
 - [ ] Never copy alioth/thyme offsets
+
+### 7.2 Payload catalog and delivery
+
 - [ ] Payload catalog with auto-match by model + three-part kernel version, plus manual advanced selection with warnings (Root My Galaxy model)
 - [ ] Feed delivery pinned to an immutable commit with per-artifact SHA-256 and manifest signatures (stronger than the Galaxy schema v3, which carries neither)
 - [ ] Per-device porting record with validation evidence (`docs/PORTING.md` style)
 
-### Reliability hardening (from alpha.7 fresh-boot trials)
+---
 
-- [ ] Investigate the alpha.7 stage-1 panic (trial 4, boot `082d842c`, `w-stack-votes=8168/8192 n=8192`) and add a fail-closed guard for abnormal sample geometry
-- [ ] Record the anchor decision numbers (`best/second/samples/agree`) in the durable `gl12.log`, not only stdout — `gl12.out` is zeroed by a panic
-- [ ] Restore SELinux Enforcing at the end of a session (currently Permissive until reboot)
-- [ ] Re-run fresh-boot trials with the 3-minute settle + manual-unlock protocol and require zero panics over a larger sample before Phase 6 is enabled
+## Phase 8 — Reliability hardening 🔜 In progress (8.5 done in alpha.19; 8.1–8.3 in alpha.20)
 
-### UX / operations polish (from Root My Pixel)
+### 8.1 Stage-1 panic guard and sample geometry
+
+- [ ] Investigate the alpha.7 stage-1 panic (trial 4, boot `082d842c`, `w-stack-votes=8168/8192 n=8192`) and add a fail-closed guard for abnormal sample geometry — trial log `trials/poco-f4/run-12/trial-02/` shows the perf ring sample cap hit (n == NS = 8192); guard `w-stack-capped-fail-closed` added (alpha.20)
+- [x] Record the anchor decision numbers (`best/second/samples/agree`) in the durable `gl12.log`, not only stdout — `anchor-sample best=… second=… n=…` marks before the gate, `anchor-accepted` / `anchor-refused` marks after it (alpha.20)
+- [ ] Restore SELinux Enforcing at the end of a session (currently Permissive until reboot) — `enforce-restored` / `enforce-restore-skipped-ksu` marks (alpha.20; skipped when the KernelSU module is loaded because it keeps Permissive by design on 4.19)
+- [ ] Re-run fresh-boot trials with the 3-minute settle + manual-unlock protocol and require zero panics over a larger sample
+
+### 8.2 Anchor gate reliability
+
+- [x] A sub-3× sample is re-sampled read-only instead of aborting the gate (alpha.19, payload `cad325df…`; trial-14 accepted on agreement 2/2)
+- [ ] Reduce the stage-1 `pre-trigger` panic rate in the app-driven flow (anchor ratios hover 2.9–3.4×; the app-driven path runs 4 stages vs 2 in adb mode)
+
+---
+
+## Phase 9 — UX / operations polish
+
+### 9.1 Run trace, cleanup and guidance
 
 - [ ] Export/share the run trace and raw output
 - [ ] Soft reboot action after a session
@@ -375,9 +395,6 @@ Design proposals and research: `docs/APP-DESIGN-PROPOSALS.md` and
 
 ## Recommended order right now
 
-1. **Investigate the alpha.7 stage-1 panic** (trial 4, boot `082d842c`) and harden the sample-geometry gate
-2. **Make anchor decision numbers durable** — write `best/second/samples/agree` into `gl12.log`, not only `gl12.out`
-3. **Re-run fresh-boot trials** with the 3-minute settle + manual-unlock protocol; require zero panics over a larger sample
-4. **Validate KernelSU late-load** on munch (native mode 52 + `kernelsu/kernelsu.ko`) — roadmap Phase 6
-5. **Wire the late-load action into the app** with setup script, manager APK signature validation and UAPI verification
-6. **Borrow the multi-build ideas** (`boot.img` analysis, payload catalog) only if more munch firmware builds are ever supported
+1. **Phase 8 — Reliability hardening**: stage-1 panic guard (8.1), durable anchor numbers (done, alpha.20), Enforcing restore at session end (alpha.20), then re-run fresh-boot trials for zero panics
+2. **Phase 9 — UX / operations polish**: trace export, soft reboot, unroot/cleanup, Shizuku re-grant guidance
+3. **Phase 7 — Broader compatibility**: only if a new munch firmware build needs support (boot.img analysis, payload catalog, porting record)
