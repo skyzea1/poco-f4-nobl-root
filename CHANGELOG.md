@@ -3,6 +3,13 @@
 All notable project milestones, newest first. Dates are in the project's local
 development timeline. This project does not yet publish numbered releases.
 
+## [0.4.0-alpha.20] - 2026-12-29
+
+### Added
+
+- **Phase 8 reliability hardening** (ROADMAP split: Phase 6 KernelSU done; Phase 7 compatibility, Phase 8 reliability, Phase 9 UX): `leak_own_stack()` now fails closed when the W-stack perf ring hits the sample cap (`n >= NS = 8192`, `w-stack-capped-fail-closed`) — the geometry seen in the alpha.7 stage-1 panic (trial 4, boot 082d842c, w-stack-votes=8168/8192); the anchor gate writes durable decision marks to `gl12.log` (`anchor-sample best=… second=… n=…`, `anchor-accepted attempt=… agree=…`, `anchor-refused …`) instead of only stdout; a non-KernelSU session restores SELinux Enforcing at session end (`enforce-restored`, or `enforce-restore-skipped-ksu` when the kernelsu module is loaded because it keeps Permissive by design on 4.19).
+- Bundled payload updated: `munch-stamp` sha256 `e44e0cb4b4228f9c1e07848a14f77669e56eff913d779591501faeafffdf07ae` (54 728 B). Version 0.4.0-alpha.20 (versionCode 33).
+
 ## [0.4.0-alpha.19] - 2026-12-29
 
 ### Fixed
@@ -276,13 +283,3 @@ development timeline. This project does not yet publish numbered releases.
 - **Alpha6 signed prerelease run `51916902486` — success:** published `app-v0.3.0-alpha.6`, asset `RootMyPoco-controller-app-v0.3.0-alpha.6.apk` (40,792,980 bytes, SHA-256 `b78f38c5effeb7135f8287b0b9a861d4b60dc3a9a86c9b0aea90b2cfcd156d72`), persistent signer `6a4a3181…fa0d` verified, payload hash and metadata checks passed.
 
 - **Android debug/test run `51913807806` — success:** `:app:testDebugUnitTest` passed six JUnit tests; `:app:assembleDebug` succeeded. Debug APK SHA-256 `449d7732cb35f681793c64d2324578c732809453d849d8dc2865ef52771f93b5` (54 MB).
-- **Persistently signed prerelease run `51914229771` — success:** tag `app-v0.3.0-alpha.5` published as an experimental GitHub prerelease with `RootMyPoco-controller-app-v0.3.0-alpha.5.apk` (40,776,592 bytes), SHA-256 `a4bde035e5cc364b0cb9b91b71b438a7bda97fced3e403c7e64dcfe5a7144ed8`.
-- Both APKs: package `com.rootmypoco.munch`, versionCode `6`, versionName `0.3.0-alpha.5`, minSdk 33, targetSdk 35, native-code includes `arm64-v8a`; payload asset SHA-256 check passed. Permissions are only the app dynamic-receiver permission and Shizuku API permission; **no INTERNET permission**.
-- Release `apksigner`: verifies; certificate `CN=RootMyPoco Personal Prerelease` SHA-256 `6a4a318104b8d27f309e747e9ea50dace35f9a40c817defca29d9eb2f59afa0d`, the same persistent prerelease signer as earlier tags.
-
-### Not yet verified — requires the connected phone
-
-- No statistically meaningful native success/panic rate is recorded; trigger reliability remains the main blocker.
-- Alpha5 has not been installed or driven end-to-end on-device in this cloud work round. UI rendering, streaming, Shizuku permission flow, reboot shortcut and regression of the verified root flow still need direct phone evidence.
-- Polling at 1200 ms is designed to be low-frequency, but its effect on native trigger reliability is not yet measured on the phone.
-- General interactive temporary-root actions remain intentionally limited to the native helper's bounded diagnostic list. The optional server-assisted Play Integrity client and verified Key Attestation chain are not implemented.
