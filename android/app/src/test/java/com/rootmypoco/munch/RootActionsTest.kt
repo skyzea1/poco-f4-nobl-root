@@ -21,7 +21,7 @@ class RootActionsTest {
 
     @Test fun defaultActionsAreBoundedAndReadOnly() {
         assertEquals(setOf("kernel", "context", "caps", "limits", "mounts"), RootActions.defaultSelected)
-        assertTrue(RootActions.optional.all { it.command in setOf("uname -a", "cat /proc/self/attr/current", "grep Cap /proc/self/status", "ulimit -a", "head -n 12 /proc/mounts", "/data/local/tmp/rootmypoco-munch-0.1 sukisu /data/local/tmp/kernelsu.ko /data/local/tmp/ksu_setup.sh") })
+        assertTrue(RootActions.optional.all { it.command in setOf("uname -a", "cat /proc/self/attr/current", "grep Cap /proc/self/status", "ulimit -a", "head -n 12 /proc/mounts", "/data/local/tmp/rootmypoco-munch-0.1 sukisu /data/local/tmp/kernelsu.ko /data/local/tmp/ksu_setup.sh /data/local/tmp/kernelsu-manager.apk") })
         assertFalse(RootActions.defaultSelected.contains("ksu"))
     }
 }

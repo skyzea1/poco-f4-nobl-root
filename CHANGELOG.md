@@ -3,6 +3,15 @@
 All notable project milestones, newest first. Dates are in the project's local
 development timeline. This project does not yet publish numbered releases.
 
+## [0.4.0-alpha.16] - 2026-12-29
+
+### Added
+
+- **KernelSU supercall fd install without kprobes (4.19)**: munch 4.19 is built without `CONFIG_KPROBES`, so KernelSU's reboot kprobe never registered and `ksud` could not obtain the `[ksu_driver]` anon-inode fd (`register_kprobe` -> -ENOSYS). `ksu_supercalls_init()` now falls back to a dispatcher syscall hook for `__NR_reboot` (`ksu_hook_reboot`), and `ksu_sys_enter_handler()` redirects reboot for unmarked tasks as well (ksud runs as uid 0 in `u:r:kernel:s0`, not a marked task). The hook schedules the same `ksu_install_fd_tw_func` task_work as the kprobe and otherwise calls the real `__arm64_sys_reboot`. Module rebuilt: `kernelsu.ko` sha256 `9afc38e52cb73aa0a37d27a2448c54f181094fb5413a4ceeef3d265ba1a4aefa` (238 808 B), CRC-patched to the stock crctab (`module_layout` `0xcceeb794`).
+- **Official KernelSU userspace + manager APK staging with production signature validation**: the app fetches `ksud-aarch64-linux-android` (sha256 `6f8bea8e…`) and `KernelSU_v3.3.2_32767-release.apk` (sha256 `6ec8cf9b…`) from the pinned KernelSU v3.3.2 release at run time (never bundled), checks their SHA-256, validates the manager APK's v2 signer certificate against the production KernelSU certificate (size `0x33b`, sha256 `c371061b19d8c7d7d6133c6a9bafe198fa944e50c1b31c9d8daa8d7f1fc2d2d6` — the same check the module performs when crowning the manager), stages both via Shizuku to `/data/local/tmp/ksud` (0755) and `/data/local/tmp/kernelsu-manager.apk`, and passes the APK to native mode 52 (`sukisu <ko> <setup.sh> <apk>`), which runs `pm install -r` as uid 0 before `init_module`.
+- **`ksu_setup.sh`** (sha256 `889d4b99…`) now also runs `ksud --version`, `ksud debug get-sign` on the manager APK, `ksud debug info` (KernelSU UAPI: version/flags/uapi_version/features/lkm/bundled/late_load/runtime_mode), `ksud debug version` and `ksud debug mark get 1`, alongside `/proc/modules` and dmesg.
+- Version 0.4.0-alpha.16 (versionCode 29).
+
 ## [0.4.0-alpha.15] - 2026-12-28
 
 ### Fixed
@@ -336,9 +345,3 @@ See [`docs/M3-BLOOM-CONTROLLER.md`](docs/M3-BLOOM-CONTROLLER.md) for the archite
   AI questions and fresh ephemeral Codex sessions. Added `docs/AI-REVIEW-LOG.md`
   recording GPT-6.3 Astra, GPT-6.2 Astra, and GPT-6.2 Sol refusals and the useful
   DSH `trigger-review` findings.
-- Rebuilt hardened APK installed-update attempt was rejected while the phone was
-  locked; the previously installed APK remains active.
-- After unlock, uninstalled the old differently-signed debug app and clean-installed
-  the `28d31d7` hardened-payload APK; granted Shizuku again. First app-driven run
-  reached stage 1 `post-trigger`/`after-write`, then rebooted before stage 1
-  completion. Added tag-triggered GitHub prerelease publishing and published the

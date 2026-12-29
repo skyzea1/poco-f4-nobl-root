@@ -3,7 +3,7 @@
 This directory contains the first Compose + Shizuku controller for the verified
 munch native orchestrator. It is a research/debug app, not a public root release.
 
-> **Current source: `v0.4.0-alpha.15` (versionCode 28) — Material 3 & M3 Expressive 4-destination adaptive controller (opt-in KernelSU late-load action; app-flow fake-lock fix).** See [`docs/M3-EXPRESSIVE-REDESIGN.md`](../docs/M3-EXPRESSIVE-REDESIGN.md) for the full architecture and Blood Browser + Chromium QA details. Historical M3 Bloom (`v0.3.0-alpha.5`–`alpha.12`) notes remain below for traceability.
+> **Current source: `v0.4.0-alpha.16` (versionCode 29) — Material 3 & M3 Expressive 4-destination adaptive controller (opt-in KernelSU late-load action: 4.19 reboot-hook supercall fallback, official ksud + production-signed manager APK staging, ksud UAPI check in the setup script).** See [`docs/M3-EXPRESSIVE-REDESIGN.md`](../docs/M3-EXPRESSIVE-REDESIGN.md) for the full architecture and Blood Browser + Chromium QA details. Historical M3 Bloom (`v0.3.0-alpha.5`–`alpha.12`) notes remain below for traceability.
 
 ## Material 3 & M3 Expressive v0.4.0-alpha.10 — current controller
 

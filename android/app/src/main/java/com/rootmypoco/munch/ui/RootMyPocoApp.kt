@@ -32,6 +32,15 @@ import com.rootmypoco.munch.KSU_SHA256
 import com.rootmypoco.munch.KSU_SETUP_SHA256
 import com.rootmypoco.munch.KSU_REMOTE_PATH
 import com.rootmypoco.munch.KSU_SETUP_REMOTE_PATH
+import com.rootmypoco.munch.KSUD_REMOTE_PATH
+import com.rootmypoco.munch.KSUD_SHA256
+import com.rootmypoco.munch.KSUD_URL
+import com.rootmypoco.munch.KSU_MANAGER_APK_SHA256
+import com.rootmypoco.munch.KSU_MANAGER_REMOTE_PATH
+import com.rootmypoco.munch.KSU_MANAGER_SIG_SHA256
+import com.rootmypoco.munch.KSU_MANAGER_SIG_SIZE
+import com.rootmypoco.munch.KSU_MANAGER_URL
+import com.rootmypoco.munch.KsuArtifacts
 import com.rootmypoco.munch.GitHubSync
 import com.rootmypoco.munch.KeyAttestationProbe
 import com.rootmypoco.munch.KeyAttestationResult
@@ -250,6 +259,19 @@ fun RootMyPocoApp() {
                             context.assets.open("ksu_setup.sh").use { input -> ShizukuController.writeFile(KSU_SETUP_REMOTE_PATH, "644", input) }
                             val setupRemote = ShizukuController.capture(arrayOf("sha256sum", KSU_SETUP_REMOTE_PATH)).trim().substringBefore(' ')
                             check(setupRemote.equals(KSU_SETUP_SHA256, ignoreCase = true)) { "On-device ksu_setup.sh hash mismatch: ${setupRemote.take(16)}…" }
+                            withContext(Dispatchers.Main) { prepLabel = "Fetching KernelSU ksud + manager APK…" }
+                            val ksud = KsuArtifacts.fetch(context, "ksud", KSUD_URL, KSUD_SHA256)
+                            val managerApk = KsuArtifacts.fetch(context, "kernelsu-manager.apk", KSU_MANAGER_URL, KSU_MANAGER_APK_SHA256)
+                            check(KsuArtifacts.verifyApkV2Signer(managerApk, KSU_MANAGER_SIG_SIZE, KSU_MANAGER_SIG_SHA256)) {
+                                "Manager APK is not signed by the production KernelSU certificate"
+                            }
+                            withContext(Dispatchers.Main) { prepLabel = "Staging ksud + manager APK through Shizuku…" }
+                            ShizukuController.writeFile(KSUD_REMOTE_PATH, "755", ksud.inputStream())
+                            val ksudRemote = ShizukuController.capture(arrayOf("sha256sum", KSUD_REMOTE_PATH)).trim().substringBefore(' ')
+                            check(ksudRemote.equals(KSUD_SHA256, ignoreCase = true)) { "On-device ksud hash mismatch: ${ksudRemote.take(16)}…" }
+                            ShizukuController.writeFile(KSU_MANAGER_REMOTE_PATH, "644", managerApk.inputStream())
+                            val managerRemote = ShizukuController.capture(arrayOf("sha256sum", KSU_MANAGER_REMOTE_PATH)).trim().substringBefore(' ')
+                            check(managerRemote.equals(KSU_MANAGER_APK_SHA256, ignoreCase = true)) { "On-device manager APK hash mismatch: ${managerRemote.take(16)}…" }
                         }
                         withContext(Dispatchers.Main) { prepLabel = "Starting native orchestrator…" }
                         RootSessionRunner.run(RootActions.commandsFor(selectedActionIds), pollingEnabled) { event ->
