@@ -381,5 +381,34 @@ patch('supercall/supercall.c',
       '    unregister_kprobe(&reboot_kp);\n    ksu_supercall_cleanup_state();',
       '    unregister_kprobe(&reboot_kp);\n    ksu_unregister_syscall_hook(__NR_reboot);\n    ksu_supercall_cleanup_state();',
       'supercall reboot dispatcher hook unregister')
+# --- 4.19: seccomp runs before the sys_enter tracepoint and has no action_cache ---
+# Android's app seccomp filter blocks reboot(2).  On 4.19 arm64 secure_computing() runs
+# BEFORE trace_sys_enter() (arch/arm64/kernel/ptrace.c syscall_trace_enter), so a filtered
+# task calling reboot(KSU_INSTALL_MAGIC1, KSU_INSTALL_MAGIC2, 0, &fd) is killed with SIGSYS
+# before the dispatcher can redirect it.  KernelSU's workaround on newer kernels is
+# ksu_seccomp_allow_cache(), which sets bits in filter->cache.allow_native - a field that
+# only exists in newer struct seccomp_filter layouts; on 4.19 that write would land in the
+# prev/prog pointers.  Make it a no-op and instead install the manager's driver fd without
+# O_CLOEXEC so its libksud children inherit [ksu_driver].
+patch('infra/seccomp_cache.c',
+      'void ksu_seccomp_allow_cache(struct seccomp_filter *filter, int nr)\n{\n    if (!filter) {\n        return;\n    }\n\n    if (nr >= 0 && nr < SECCOMP_ARCH_NATIVE_NR) {\n        set_bit(nr, filter->cache.allow_native);\n    }\n\n#ifdef SECCOMP_ARCH_COMPAT\n    if (nr >= 0 && nr < SECCOMP_ARCH_COMPAT_NR) {\n        set_bit(nr, filter->cache.allow_compat);\n    }\n#endif\n}',
+      'void ksu_seccomp_allow_cache(struct seccomp_filter *filter, int nr)\n{\n    /* 4.19: no action_cache in struct seccomp_filter; do not touch the filter. */\n    (void)filter;\n    (void)nr;\n}',
+      'seccomp allow_cache no-op on 4.19')
+
+patch('supercall/supercall.c',
+      'int ksu_install_fd(void)\n{\n    return ksu_install_fd_with_permissions(O_CLOEXEC, 0);\n}',
+      'int ksu_install_fd(void)\n{\n    return ksu_install_fd_with_permissions(O_CLOEXEC, 0);\n}\n\n/* 4.19: manager fd that survives exec, for libksud children that cannot use reboot magic */\nint ksu_install_fd_inherit(void)\n{\n    return ksu_install_fd_with_permissions(0, 0);\n}',
+      'supercall ksu_install_fd_inherit')
+
+patch('supercall/supercall.h',
+      'int ksu_install_fd(void);',
+      'int ksu_install_fd(void);\nint ksu_install_fd_inherit(void); /* 4.19: manager fd inherited by children */',
+      'supercall.h declare ksu_install_fd_inherit')
+
+patch('hook/setuid_hook.c',
+      '        ksu_mark_task(current, true);\n        ksu_install_fd();\n        return 0;',
+      '        ksu_mark_task(current, true);\n        /* 4.19: inherited by libksud children (seccomp blocks their reboot magic) */\n        ksu_install_fd_inherit();\n        return 0;',
+      'setuid_hook manager fd inherited')
+
 
 
