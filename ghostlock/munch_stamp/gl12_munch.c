@@ -635,17 +635,20 @@ static int leak_slide(void)
         else if (score[k] > second) second = score[k];
     }
     free(rs);
-    /* Hard floor only: below 3x the sample is unusable and is refused here.
-     * 3x-5x is handed to leak_slide_adaptive(), which re-samples read-only
-     * before any kernel write. Measured: 2.88x panicked under the old 2x
-     * floor, 3.1x was refused by a fixed 4x floor, 5.7x and 11.5x completed. */
+    /* Per-sample hard floor: below 3x the sample is unusable.  It is NOT a verdict
+     * on the boot: leak_slide_adaptive() treats it as an unusable sample and
+     * re-samples read-only (no kernel write, no boot marker) like any marginal one.
+     * Measured: 2.88x panicked under the old 2x floor, 3.1x was refused by a fixed
+     * 4x floor, 5.7x and 11.5x completed.  Only the adaptive wrapper marks the
+     * terminal refusal (w-anchor-resample-disagree), so a single weak sample no
+     * longer aborts a run whose other samples agree. */
     g_slide_best = best;
     g_slide_second = second;
     g_slide_samples = n;
     g_slide_bs = bs;
     if (best < 8 || (second > 0 && best < second * 3)) {
-        mark("w-anchor-weak-fail-closed");
-        printf("[!] slide rejected (best=%d second=%d of %d samples, hard floor 3x)\n",
+        mark("w-anchor-sample-weak");
+        printf("[!] slide sample unusable (best=%d second=%d of %d samples, hard floor 3x)\n",
                best, second, n);
         return 0;
     }
@@ -657,20 +660,29 @@ static int leak_slide(void)
 
 /* Adaptive anchor gate. A single sample is trusted at >=5x separation with
  * best >= 0.5 * samples (proportional: sample yield varies 2.4k-7k). Below
- * that, re-sample read-only (no kernel write, no boot marker) up to two more
- * times and accept when at least 2 of 3 samples return the SAME 2 MiB-aligned
- * candidate with best >= 0.5 * samples and best >= 3 * second. This keeps the
- * panic case (2.88x) refused while accepting boots whose three samples agree
- * (measured: 1906/631, 1855/597, 1794/533 - all slide 0x2936000000). */
+ * that, re-sample read-only (no kernel write, no boot marker) up to four
+ * samples total and accept when at least 2 usable (>=3x) samples return the
+ * SAME 2 MiB-aligned candidate with best >= 0.5 * samples and best >= 3 *
+ * second.  A sample below the 3x hard floor is unusable, not terminal: the
+ * wrapper keeps sampling.  This keeps the panic case (2.88x) refused while
+ * accepting boots whose usable samples agree (measured: 1906/631, 1855/597,
+ * 1794/533 - all slide 0x2936000000; app-flow trial-14 refused at 2.99x on a
+ * single sample, so that sample is now re-sampled instead of aborting). */
 static int leak_slide_adaptive(void)
 {
-    int attempt, agree = 0;
+    int attempt, agree = 0, valid = 0;
     uint64_t first = 0;
-    for (attempt = 1; attempt <= 3; attempt++) {
+    for (attempt = 1; attempt <= 4; attempt++) {
         double ratio;
-        if (!leak_slide()) return 0;
+        int ok = leak_slide();
         ratio = g_slide_second > 0 ? (double)g_slide_best / (double)g_slide_second : 100.0;
-        if (attempt == 1) first = g_slide_bs;
+        if (!ok) {
+            printf("[~] anchor sample %d unusable (best=%d second=%d samples=%d %.2fx) - resampling\n",
+                   attempt, g_slide_best, g_slide_second, g_slide_samples, ratio);
+            continue;
+        }
+        if (!valid) first = g_slide_bs;
+        valid++;
         if (g_slide_bs == first) agree++;
         if (g_slide_best >= (int)(g_slide_samples * 0.5) && ratio >= 5.0) {
             if (attempt > 1)
