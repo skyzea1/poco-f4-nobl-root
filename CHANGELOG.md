@@ -10,6 +10,10 @@ development timeline. This project does not yet publish numbered releases.
 - **Anchor gate no longer aborts on a single sub-3× sample**: the app-driven late-load (alpha.18, boot `8b485f9c`) passed auto stage 1 and reached mode 52's leak, where the first sample scored 2.99× (best 2133 / second 714 of 2923) and `leak_slide_adaptive()` returned immediately because `leak_slide()` rejected below the 3× hard floor. `leak_slide()` now marks `w-anchor-sample-weak` (non-terminal) and the adaptive wrapper treats it as an unusable sample, continuing read-only re-sampling up to four samples; acceptance criteria are unchanged (single sample ≥5×, or ≥2 usable ≥3× samples agreeing, `best ≥ 0.5 × samples`). Only `w-anchor-resample-disagree` is terminal. `RootLogParser` explanation text updated.
 - Bundled payload updated: `munch-stamp` sha256 `cad325df7ebdb1fa61db4797148c02324737dde71eba6f8653353b9cba5ad1f6` (53 544 B). Version 0.4.0-alpha.19 (versionCode 32).
 
+### Verified
+
+- **App-driven KernelSU late-load end-to-end** (alpha.19, boot `27c101a7`, release `v0.4.0-alpha.19`): Run root → `auto` (preflight, leak, seldel stage 1 → Permissive, session stage 2, stage 3 exec, session child uid 0) → `sukisu /data/local/tmp/kernelsu.ko /data/local/tmp/ksu_setup.sh /data/local/tmp/kernelsu-manager.apk` → `insmod-staged` → `r1-skip-already-permissive` → `w-stack-votes=3817/3818` → `r2-verified` → `insmod ret=0 eno=0` → `sukisu-script st=0` → `sukisu-done` → session exit 0. `/proc/modules` → `kernelsu 126976 0 - Live`; dmesg: `reboot kprobe failed: -38` → `registered syscall hook for nr=142` → `reboot syscall hook registered (no kprobes fallback)`, `Found manager base.apk … is_manager: 1`, `Crowning manager: uid=10083`, `allow root for: 10083` (×3, manager root shells); `ksu_setup.out`: `ksud 3.3.2 (uapi: 7)`, `debug get-sign` → `0x33b` / `c371061b…`, `debug info` → version 32776, uapi_version 7, lkm true, late_load true, runtime_mode late-load; manager UI **Working [Jailbreak mode]** — correction: **Working [Jailbreak mode] Version: 32776-7** (manager v3.3.2, 32767-7) with no `Failed to grant Root!` warning. Anchor gate: 3.38× marginal (attempt 1) → 3.30× accepted on agreement 2/2 with the alpha.19 re-sampling fix. Evidence: `trials\poco-f4\run-phase6\trial-14-app-driven\`.
+
 ## [0.4.0-alpha.18] - 2026-12-29
 
 ### Fixed
@@ -282,25 +286,3 @@ development timeline. This project does not yet publish numbered releases.
 - Alpha5 has not been installed or driven end-to-end on-device in this cloud work round. UI rendering, streaming, Shizuku permission flow, reboot shortcut and regression of the verified root flow still need direct phone evidence.
 - Polling at 1200 ms is designed to be low-frequency, but its effect on native trigger reliability is not yet measured on the phone.
 - General interactive temporary-root actions remain intentionally limited to the native helper's bounded diagnostic list. The optional server-assisted Play Integrity client and verified Key Attestation chain are not implemented.
-
-See [`docs/M3-BLOOM-CONTROLLER.md`](docs/M3-BLOOM-CONTROLLER.md) for the architecture and evidence map.
-
-## 2026-12-24 — Temporary in-memory root verified
-
-### Verified
-
-- Remote-built probe recovered munch KASLR slide and current-task pointer.
-- Runtime perf measurement confirmed waiter-to-MCAST-copy distance of `0x78`.
-- Moved the fake lock to zero `init_task` fields, fixing trigger panics caused by
-  reused VMAP stack memory.
-- Confirmed controlled kernel write by changing SELinux from Enforcing to
-  Permissive on the same boot.
-- Completed a three-stage same-boot chain with distinct fake-lock regions:
-  SELinux permissive, `real_cred = init_cred`, then `cred = init_cred`.
-- Build `55b95a4` produced a uid-0 root child with full effective capabilities and a
-  working root shell child. Both validation children exited with status 0.
-
-### Known limitations
-
-- Root exists only in memory and is lost on reboot.
-- The rb-erase collateral store corrupts the supplementary gid; uid-0 operations
