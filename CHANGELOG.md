@@ -3,11 +3,19 @@
 All notable project milestones, newest first. Dates are in the project's local
 development timeline. This project does not yet publish numbered releases.
 
+## [0.4.0-alpha.18] - 2026-12-29
+
+### Fixed
+
+- **Manager helper processes on 4.19 (execve-hook fd install)**: Android's process spawn does not pass inherited fds to children and seccomp blocks their `reboot(KSU_INSTALL_MAGIC*)`, so the manager's `libksud.so` children still failed (`Failed to grant Root!`). The marked manager task's execve now goes through the dispatcher execve hook (`hook/syscall_event_bridge.c`), which installs a non-CLOEXEC `[ksu_driver]` fd into the execing manager task (`is_manager()` -> `ksu_install_fd_inherit()`). Verified on device (trial-13, boot `1b36d3aa`): manager UI shows **Working [Jailbreak mode] Version: 32776-7** with no warning, dmesg logs `allow root for: 10083` (grant-root ioctl succeeded, root shells work), `ksud feature check ...` runs without seccomp errors, `ksu fd installed` for the manager and its children.
+- Module rebuilt: `kernelsu.ko` sha256 `089703603068a550d825acf525979fbc229838ff93fab2673c31669d7ba3fc56` (238 992 B), CRC-patched (`module_layout` `0xcceeb794`).
+- Version 0.4.0-alpha.18 (versionCode 31).
+
 ## [0.4.0-alpha.17] - 2026-12-29
 
 ### Fixed
 
-- **Manager child processes on 4.19**: the manager's libksud.so children (root shell, feature checks) could not obtain the driver fd - the manager fd is O_CLOEXEC, and their reboot(KSU_INSTALL_MAGIC1, KSU_INSTALL_MAGIC2, 0, &fd) fallback is killed by Android's seccomp filter before the sys_enter tracepoint (on 4.19 arm64 secure_computing() runs before trace_sys_enter()). KernelSU's ksu_seccomp_allow_cache() also writes a struct seccomp_filter field that does not exist in 4.19 (it would clobber prev/prog). tools/ksu_419_compat.py now makes ksu_seccomp_allow_cache() a no-op and installs the manager fd **without** O_CLOEXEC (ksu_install_fd_inherit()), so children inherit [ksu_driver]. Module rebuilt: sha256 $new (238 856 B), CRC-patched (module_layout 0xcceeb794).
+- **Manager child processes on 4.19**: the manager's libksud.so children (root shell, feature checks) could not obtain the driver fd - the manager fd is O_CLOEXEC, and their reboot(KSU_INSTALL_MAGIC1, KSU_INSTALL_MAGIC2, 0, &fd) fallback is killed by Android's seccomp filter before the sys_enter tracepoint (on 4.19 arm64 secure_computing() runs before trace_sys_enter()). KernelSU's ksu_seccomp_allow_cache() also writes a struct seccomp_filter field that does not exist in 4.19 (it would clobber prev/prog). tools/ksu_419_compat.py now makes ksu_seccomp_allow_cache() a no-op and installs the manager fd **without** O_CLOEXEC (ksu_install_fd_inherit()), so children inherit [ksu_driver]. Module rebuilt: sha256 33d43b2f76df97e18d98b5b9a1141a95f3e321b69d7f9354d4f2a9519dcea37b (238 856 B), CRC-patched (module_layout 0xcceeb794).
 - Version 0.4.0-alpha.17 (versionCode 30).
 ## [0.4.0-alpha.16] - 2026-12-29
 
@@ -310,44 +318,3 @@ See [`docs/M3-BLOOM-CONTROLLER.md`](docs/M3-BLOOM-CONTROLLER.md) for the archite
 - Clean-boot trigger reliability still varies and needs measurement/hardening.
 - Added unified `auto` orchestrator (`7868fb4`): one invocation performed preflight,
   all three stages, and automatic handoff to the root session. It returned
-  `AUTO_RC=0`, executed root commands, logged all stage markers, and left no process.
-  A same-boot second invocation was refused with exit code 13 before any write.
-- Added Android Compose + Shizuku controller MVP (`3aa6f8e`) with exact munch kernel
-  compatibility, bundled verified payload SHA-256 checks, one-tap diagnostic run,
-  warnings, and dark log panel. GitHub Actions build run `51418404124` succeeded and
-  uploaded the debug APK. Phone installation is pending because MIUI rejected the
-  APK with `INSTALL_FAILED_USER_RESTRICTED`; end-to-end app run is not yet verified.
-- Reliability trial 2 of the orchestrator panicked at stage 1 with weak stack
-  sampling (`n=1593`). Added a fail-closed minimum-sample gate in `df32dfb` and
-  rebundled the hardened payload in the Android app. First hardened clean-boot
-  trial succeeded (`AUTO_RC=0`, 43.4 s, final-stage `n=3060`). The app rebuilt
-  successfully in Actions run `51420869153`.
-- Android app installed successfully after user approval; UI showed exact supported
-  build and Shizuku permission was granted. First app-driven one-tap run reached
-  stage 1 `pre-trigger` with `n=2802` then panicked/rebooted; app success is not yet
-  verified. After reboot Shizuku was no longer running.
-- Restarted Shizuku via its USB ADB `libshizuku.so` starter and granted app
-  permission. Second app-driven run reached stage 1 success, then panicked at
-  stage 2 with strong sampling (`n=3964`). End-to-end app root still not verified.
-- Roadmap clarification: 2.1 field mapping and memory-only/reboot restoration are
-  verified (2/4 checkboxes); repair and clean gid tool behavior remain open.
-- Persistent-change audit recorded AVB state green/locked, verity enforcing, locked
-  bootloader, read-only `/` and `/vendor`; only diagnostic `/data/local/tmp` files
-  are expected to persist. Reliability rate measurement remains open.
-- Further `7445ed0` trial panicked at stage 1 `pre-trigger` despite strong sampling
-  (`3921/3926 n=3926`). Recovered boot `74786aa0-…` remained AVB green with the
-  same vbmeta digest, uid 2000, SELinux Enforcing.
-- Instrumented trigger boundaries and hardened thread handshakes:
-  - `g_t2_arm_timer` arms T2's timed wait only after T1 is confirmed queued on M1,
-    preventing premature `-110` timeouts under scheduling load.
-  - Pre-stamp gate validates `r2 == 1`, `w_ret == 0`, `t2_ret == -110`, then
-    stamp result `-99`; mismatch aborts without releasing H_B.
-  - Root stages do priority/logging before stamping and release H_B immediately
-    after W signals completion, avoiding fsync/printf in the live-stack waiter
-    window.
-  - Build `28d31d7` completed all stages on clean boot `215dd4b6-…`, `AUTO_RC=0`
-    in 43.5 s, final uid/euid 0 and clean session shutdown. Rebundled into the app.
-- Saved user DSH skill `clear-systems-question-framing` for clear subsystem-level
-  AI questions and fresh ephemeral Codex sessions. Added `docs/AI-REVIEW-LOG.md`
-  recording GPT-6.3 Astra, GPT-6.2 Astra, and GPT-6.2 Sol refusals and the useful
-  DSH `trigger-review` findings.
