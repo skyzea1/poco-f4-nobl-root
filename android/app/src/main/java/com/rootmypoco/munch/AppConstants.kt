@@ -5,7 +5,7 @@ const val EXPECTED_KERNEL = "4.19.157-perf-g1f9b135a6fcc"
 const val EXPECTED_SHA256 = "f5f7f55550d0943c3a29af9ddf259fa18d6a3697d979201a87f5332d74ea725d"
 const val REMOTE_PATH = "/data/local/tmp/rootmypoco-munch-0.1"
 /** KernelSU late-load artifacts bundled as assets and staged next to the payload. */
-const val KSU_SHA256 = "9afc38e52cb73aa0a37d27a2448c54f181094fb5413a4ceeef3d265ba1a4aefa"
+const val KSU_SHA256 = "33d43b2f76df97e18d98b5b9a1141a95f3e321b69d7f9354d4f2a9519dcea37b"
 const val KSU_SETUP_SHA256 = "889d4b99b27be802adeffd67ccf4e82f13ad75fc86d3abd152d423b5d1e1d3ad"
 const val KSU_REMOTE_PATH = "/data/local/tmp/kernelsu.ko"
 const val KSU_SETUP_REMOTE_PATH = "/data/local/tmp/ksu_setup.sh"

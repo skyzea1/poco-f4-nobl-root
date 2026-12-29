@@ -3,6 +3,12 @@
 All notable project milestones, newest first. Dates are in the project's local
 development timeline. This project does not yet publish numbered releases.
 
+## [0.4.0-alpha.17] - 2026-12-29
+
+### Fixed
+
+- **Manager child processes on 4.19**: the manager's libksud.so children (root shell, feature checks) could not obtain the driver fd - the manager fd is O_CLOEXEC, and their reboot(KSU_INSTALL_MAGIC1, KSU_INSTALL_MAGIC2, 0, &fd) fallback is killed by Android's seccomp filter before the sys_enter tracepoint (on 4.19 arm64 secure_computing() runs before trace_sys_enter()). KernelSU's ksu_seccomp_allow_cache() also writes a struct seccomp_filter field that does not exist in 4.19 (it would clobber prev/prog). tools/ksu_419_compat.py now makes ksu_seccomp_allow_cache() a no-op and installs the manager fd **without** O_CLOEXEC (ksu_install_fd_inherit()), so children inherit [ksu_driver]. Module rebuilt: sha256 $new (238 856 B), CRC-patched (module_layout 0xcceeb794).
+- Version 0.4.0-alpha.17 (versionCode 30).
 ## [0.4.0-alpha.16] - 2026-12-29
 
 ### Added
