@@ -336,7 +336,9 @@ Design proposals and research: `docs/APP-DESIGN-PROPOSALS.md` and
 
 ---
 
-## Phase 7 — Broader compatibility 🔜 Planned (only for exact new munch firmware builds)
+## Phase 7 — Broader compatibility 🔜 Planned — NOT needed for the current phone at its current build
+
+**Scope:** the POCO F4 at HyperOS `V816.0.12.0.ULMMIXM` / kernel `4.19.157-perf-g1f9b135a6fcc` is fully covered by Phases 1–6. This phase is only for (a) a **new firmware/kernel update on the same phone** that changes the kernel hash (new offsets/geometry must be derived from that build's `boot.img`), or (b) extending support to **another device** (e.g. alioth/thyme — never copy their offsets). If the phone stays on this build, Phase 7 stays unstarted.
 
 ### 7.1 Per-build kernel analysis
 
@@ -353,13 +355,13 @@ Design proposals and research: `docs/APP-DESIGN-PROPOSALS.md` and
 
 ---
 
-## Phase 8 — Reliability hardening 🔜 In progress (8.5 done in alpha.19; 8.1–8.3 in alpha.20)
+## Phase 8 — Reliability hardening ⏸ In progress — alpha.20 payload (`e44e0cb4…`) built and installed; device verification pending (paused 2026-12-29, continue later)
 
 ### 8.1 Stage-1 panic guard and sample geometry
 
-- [ ] Investigate the alpha.7 stage-1 panic (trial 4, boot `082d842c`, `w-stack-votes=8168/8192 n=8192`) and add a fail-closed guard for abnormal sample geometry — trial log `trials/poco-f4/run-12/trial-02/` shows the perf ring sample cap hit (n == NS = 8192); guard `w-stack-capped-fail-closed` added (alpha.20)
-- [x] Record the anchor decision numbers (`best/second/samples/agree`) in the durable `gl12.log`, not only stdout — `anchor-sample best=… second=… n=…` marks before the gate, `anchor-accepted` / `anchor-refused` marks after it (alpha.20)
-- [ ] Restore SELinux Enforcing at the end of a session (currently Permissive until reboot) — `enforce-restored` / `enforce-restore-skipped-ksu` marks (alpha.20; skipped when the KernelSU module is loaded because it keeps Permissive by design on 4.19)
+- [ ] Investigate the alpha.7 stage-1 panic (trial 4, boot `082d842c`, `w-stack-votes=8168/8192 n=8192`) and add a fail-closed guard for abnormal sample geometry — trial log `trials/poco-f4/run-12/trial-02/` shows the perf ring sample cap hit (n == NS = 8192); guard `w-stack-capped-fail-closed` added in alpha.20 payload `e44e0cb4…`; **device verification pending**
+- [ ] Record the anchor decision numbers (`best/second/samples/agree`) in the durable `gl12.log`, not only stdout — `anchor-sample best=… second=… n=…` marks before the gate, `anchor-accepted` / `anchor-refused` marks after it (code in alpha.20 payload `e44e0cb4…`; **device verification pending**)
+- [ ] Restore SELinux Enforcing at the end of a session (currently Permissive until reboot) — `enforce-restored` / `enforce-restore-skipped-ksu` marks (code in alpha.20 payload `e44e0cb4…`; **device verification pending**; skipped when the KernelSU module is loaded because it keeps Permissive by design on 4.19)
 - [ ] Re-run fresh-boot trials with the 3-minute settle + manual-unlock protocol and require zero panics over a larger sample
 
 ### 8.2 Anchor gate reliability
@@ -395,6 +397,6 @@ Design proposals and research: `docs/APP-DESIGN-PROPOSALS.md` and
 
 ## Recommended order right now
 
-1. **Phase 8 — Reliability hardening**: stage-1 panic guard (8.1), durable anchor numbers (done, alpha.20), Enforcing restore at session end (alpha.20), then re-run fresh-boot trials for zero panics
+1. **Phase 8 — Reliability hardening** (paused — resume later): verify the alpha.20 payload changes on a fresh boot (capped-sample guard, durable anchor marks, Enforcing restore), then re-run fresh-boot trials for zero panics
 2. **Phase 9 — UX / operations polish**: trace export, soft reboot, unroot/cleanup, Shizuku re-grant guidance
 3. **Phase 7 — Broader compatibility**: only if a new munch firmware build needs support (boot.img analysis, payload catalog, porting record)
