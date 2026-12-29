@@ -8,7 +8,7 @@ development timeline. This project does not yet publish numbered releases.
 ### Added
 
 - **Phase 7 reliability hardening** (ROADMAP: Phase 6 KernelSU done; Phase 7 reliability hardening; Phase 8 UX / operations polish; broader compatibility moved to an Optional section — not needed for this phone): `leak_own_stack()` now fails closed when the W-stack perf ring hits the sample cap (`n >= NS = 8192`, `w-stack-capped-fail-closed`) — the geometry seen in the alpha.7 stage-1 panic (trial 4, boot 082d842c, w-stack-votes=8168/8192); the anchor gate writes durable decision marks to `gl12.log` (`anchor-sample best=… second=… n=…`, `anchor-accepted attempt=… agree=…`, `anchor-refused …`) instead of only stdout; a non-KernelSU session restores SELinux Enforcing at session end (`enforce-restored`, or `enforce-restore-skipped-ksu` when the kernelsu module is loaded because it keeps Permissive by design on 4.19).
-- Bundled payload updated: `munch-stamp` sha256 `e44e0cb4b4228f9c1e07848a14f77669e56eff913d779591501faeafffdf07ae` (54 728 B). Version 0.4.0-alpha.20 (versionCode 33). Built in CI and installed on the phone; device verification of the three Phase 8 payload changes is pending (paused 2026-12-29, resume later).
+- Bundled payload updated: `munch-stamp` sha256 `e44e0cb4b4228f9c1e07848a14f77669e56eff913d779591501faeafffdf07ae` (54 728 B). Version 0.4.0-alpha.20 (versionCode 33). Built in CI and installed on the phone; device verification of the three Phase 7 payload changes is pending (paused 2026-12-29, resume later).
 
 ## [0.4.0-alpha.19] - 2026-12-29
 
@@ -275,3 +275,11 @@ development timeline. This project does not yet publish numbered releases.
 - **Live hardware Key Attestation:** AndroidKeyStore EC probe with random challenge, pure DER parser for attestation security level and RootOfTrust, certificate-chain signature/validity checks and challenge comparison. On-device Settings showed **TEE · chain signatures verified · boot Verified · device locked=true · VERIFIED**. Synthetic TEE and software-only DER parser tests added.
 - **Optional update check:** Settings button opens the GitHub releases page in the browser; no INTERNET permission or background download in RootMyPoco.
 - **Cloud artifacts:** debug/test run `51928991472` success with **16 JVM tests** across six classes. Signed tag run `51929296779` published `app-v0.3.0-alpha.9` with `RootMyPoco-controller-app-v0.3.0-alpha.9.apk`, 40,825,748 bytes, SHA-256 `8d99e0d8c1956227518ad953caa22b78124afab863c8622727b2aebcc48675b4`, persistent signer `6a4a3181…fa0d`.
+- **Final phone state:** after verified alpha9 trial, reboot restored boot `7bbf2f1f-…`, `boot_count=858`, SELinux Enforcing, verified boot green, vbmeta/flash locked, dm-verity enforcing. History showed six local records, 33% verified, 0 interrupted; earlier records include controller false-negatives/refusals and are not a stable rate.
+
+### Verified in the cloud
+
+- **Alpha6 debug/test run `51916515760` — success:** eight JVM tests passed; debug APK SHA-256 `b9254055a6eadc73acf00a38a9e1182c33161bde12fb2ca36ffaafe3c49da7f9`, versionCode 7 / versionName `0.3.0-alpha.6`, same verified package/SDK/ABIs and no INTERNET permission.
+- **Alpha6 signed prerelease run `51916902486` — success:** published `app-v0.3.0-alpha.6`, asset `RootMyPoco-controller-app-v0.3.0-alpha.6.apk` (40,792,980 bytes, SHA-256 `b78f38c5effeb7135f8287b0b9a861d4b60dc3a9a86c9b0aea90b2cfcd156d72`), persistent signer `6a4a3181…fa0d` verified, payload hash and metadata checks passed.
+
+- **Android debug/test run `51913807806` — success:** `:app:testDebugUnitTest` passed six JUnit tests; `:app:assembleDebug` succeeded. Debug APK SHA-256 `449d7732cb35f681793c64d2324578c732809453d849d8dc2865ef52771f93b5` (54 MB).
