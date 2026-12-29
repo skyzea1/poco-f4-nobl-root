@@ -336,44 +336,27 @@ Design proposals and research: `docs/APP-DESIGN-PROPOSALS.md` and
 
 ---
 
-## Phase 7 — Broader compatibility 🔜 Planned — NOT needed for the current phone at its current build
+## Phase 7 — Reliability hardening ⏸ In progress — alpha.20 payload (`e44e0cb4…`) built and installed; device verification pending (paused 2026-12-29, continue later)
 
-**Scope:** the POCO F4 at HyperOS `V816.0.12.0.ULMMIXM` / kernel `4.19.157-perf-g1f9b135a6fcc` is fully covered by Phases 1–6. This phase is only for (a) a **new firmware/kernel update on the same phone** that changes the kernel hash (new offsets/geometry must be derived from that build's `boot.img`), or (b) extending support to **another device** (e.g. alioth/thyme — never copy their offsets). If the phone stays on this build, Phase 7 stays unstarted.
-
-### 7.1 Per-build kernel analysis
-
-- [ ] Only for exact new firmware/kernel hashes
-- [ ] Per-build `boot.img` analysis: kernel identity, symbols, DWARF struct layouts, slide geometry, and `remove_waiter()` patch-state detection (refuse patched builds)
-- [ ] Derive offsets and runtime geometry independently per build
-- [ ] Never copy alioth/thyme offsets
-
-### 7.2 Payload catalog and delivery
-
-- [ ] Payload catalog with auto-match by model + three-part kernel version, plus manual advanced selection with warnings (Root My Galaxy model)
-- [ ] Feed delivery pinned to an immutable commit with per-artifact SHA-256 and manifest signatures (stronger than the Galaxy schema v3, which carries neither)
-- [ ] Per-device porting record with validation evidence (`docs/PORTING.md` style)
-
----
-
-## Phase 8 — Reliability hardening ⏸ In progress — alpha.20 payload (`e44e0cb4…`) built and installed; device verification pending (paused 2026-12-29, continue later)
-
-### 8.1 Stage-1 panic guard and sample geometry
+### 7.1 Stage-1 panic guard and sample geometry
 
 - [ ] Investigate the alpha.7 stage-1 panic (trial 4, boot `082d842c`, `w-stack-votes=8168/8192 n=8192`) and add a fail-closed guard for abnormal sample geometry — trial log `trials/poco-f4/run-12/trial-02/` shows the perf ring sample cap hit (n == NS = 8192); guard `w-stack-capped-fail-closed` added in alpha.20 payload `e44e0cb4…`; **device verification pending**
 - [ ] Record the anchor decision numbers (`best/second/samples/agree`) in the durable `gl12.log`, not only stdout — `anchor-sample best=… second=… n=…` marks before the gate, `anchor-accepted` / `anchor-refused` marks after it (code in alpha.20 payload `e44e0cb4…`; **device verification pending**)
 - [ ] Restore SELinux Enforcing at the end of a session (currently Permissive until reboot) — `enforce-restored` / `enforce-restore-skipped-ksu` marks (code in alpha.20 payload `e44e0cb4…`; **device verification pending**; skipped when the KernelSU module is loaded because it keeps Permissive by design on 4.19)
 - [ ] Re-run fresh-boot trials with the 3-minute settle + manual-unlock protocol and require zero panics over a larger sample
 
-### 8.2 Anchor gate reliability
+### 7.2 Anchor gate reliability
 
 - [x] A sub-3× sample is re-sampled read-only instead of aborting the gate (alpha.19, payload `cad325df…`; trial-14 accepted on agreement 2/2)
 - [ ] Reduce the stage-1 `pre-trigger` panic rate in the app-driven flow (anchor ratios hover 2.9–3.4×; the app-driven path runs 4 stages vs 2 in adb mode)
 
 ---
 
-## Phase 9 — UX / operations polish
+---
 
-### 9.1 Run trace, cleanup and guidance
+## Phase 8 — UX / operations polish
+
+### 8.1 Run trace, cleanup and guidance
 
 - [ ] Export/share the run trace and raw output
 - [ ] Soft reboot action after a session
@@ -382,6 +365,29 @@ Design proposals and research: `docs/APP-DESIGN-PROPOSALS.md` and
 - [x] Optional GitHub history sync (alpha.9): Settings card with auto-upload switch, repo/path and fine-grained token; uploads the archive to `history/device-history.json` after each run
 - [x] In-app long screenshot (alpha.10): top-bar camera action records the full scroll content of each screen via Compose `GraphicsLayer` and saves a PNG to `Pictures/RootMyPoco/`
 - [ ] HyperOS system "Scroll" (long) screenshot button is greyed out in the app: Xiaomi's long-screenshot implementation does not recognise Jetpack Compose scroll containers (open Mihon issue #676; Compose's official ScrollCapture support since 1.7 is ignored). Needs an Antigravity fix / workaround beyond the in-app long screenshot
+
+---
+
+---
+
+## Optional — Broader compatibility (not needed for this phone at its current build)
+
+**Scope:** the POCO F4 at HyperOS `V816.0.12.0.ULMMIXM` / kernel `4.19.157-perf-g1f9b135a6fcc` is fully covered by Phases 1–7. This is **optional and not part of the phone phases**: it only applies if (a) this phone receives a **new firmware/kernel update** that changes the kernel hash (new offsets/geometry must be derived from that build's `boot.img`), or (b) support is extended to **another device** (e.g. alioth/thyme — never copy their offsets). If the phone stays on this build, this section stays unstarted.
+
+### Per-build kernel analysis
+
+- [ ] Only for exact new firmware/kernel hashes
+- [ ] Per-build `boot.img` analysis: kernel identity, symbols, DWARF struct layouts, slide geometry, and `remove_waiter()` patch-state detection (refuse patched builds)
+- [ ] Derive offsets and runtime geometry independently per build
+- [ ] Never copy alioth/thyme offsets
+
+### Payload catalog and delivery
+
+- [ ] Payload catalog with auto-match by model + three-part kernel version, plus manual advanced selection with warnings (Root My Galaxy model)
+- [ ] Feed delivery pinned to an immutable commit with per-artifact SHA-256 and manifest signatures (stronger than the Galaxy schema v3, which carries neither)
+- [ ] Per-device porting record with validation evidence (`docs/PORTING.md` style)
+
+---
 
 ---
 
@@ -395,8 +401,10 @@ Design proposals and research: `docs/APP-DESIGN-PROPOSALS.md` and
 
 ---
 
+---
+
 ## Recommended order right now
 
-1. **Phase 8 — Reliability hardening** (paused — resume later): verify the alpha.20 payload changes on a fresh boot (capped-sample guard, durable anchor marks, Enforcing restore), then re-run fresh-boot trials for zero panics
-2. **Phase 9 — UX / operations polish**: trace export, soft reboot, unroot/cleanup, Shizuku re-grant guidance
-3. **Phase 7 — Broader compatibility**: only if a new munch firmware build needs support (boot.img analysis, payload catalog, porting record)
+1. **Phase 7 — Reliability hardening** (paused — resume later): verify the alpha.20 payload changes on a fresh boot (capped-sample guard, durable anchor marks, Enforcing restore), then re-run fresh-boot trials for zero panics
+2. **Phase 8 — UX / operations polish**: trace export, soft reboot, unroot/cleanup, Shizuku re-grant guidance
+3. **Optional — Broader compatibility**: only if a new firmware build on this phone or another device needs support
