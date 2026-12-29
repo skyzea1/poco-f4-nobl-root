@@ -21,7 +21,7 @@ class KsuArtifactsTest {
         val certificates = lp(lp(cert))
         val signedData = lp(digests) + lp(certificates)
         val signer = lp(signedData) + lp(ByteArray(0)) + lp(ByteArray(0))
-        val signers = lp(signer)
+        val signers = lp(lp(signer))
         val pair = u64((4 + signers.size).toLong()) + u32(0x7109871a) + signers
         val pairs = pair
         val sizeOfBlock = pairs.size + 24L
