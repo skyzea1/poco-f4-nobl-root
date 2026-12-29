@@ -19,7 +19,7 @@ class KsuArtifactsTest {
     private fun syntheticApk(cert: ByteArray): ByteArray {
         val digests = lp(ByteArray(0))
         val certificates = lp(lp(cert))
-        val signedData = lp(digests) + lp(certificates)
+        val signedData = digests + certificates
         val signer = lp(signedData) + lp(ByteArray(0)) + lp(ByteArray(0))
         val signers = lp(lp(signer))
         val pair = u64((4 + signers.size).toLong()) + u32(0x7109871a) + signers
