@@ -308,3 +308,78 @@ patch('selinux/selinux.c', '    selinux_state.enforcing = enforce;', '    ksu419
 patch('selinux/selinux.c', '    if (selinux_state.disabled) {', '    if (ksu419_selinux_state->disabled) {', 'selinux disabled')
 patch('selinux/selinux.c', '    return selinux_state.enforcing;', '    return ksu419_selinux_state->enforcing;', 'selinux getenforce')
 
+# --- 4.19 has no CONFIG_KPROBES: supercall fd install via dispatcher __NR_reboot hook ---
+# ksud installs its [ksu_driver] fd with reboot(KSU_INSTALL_MAGIC1, KSU_INSTALL_MAGIC2, 0, &fd).
+# KernelSU mainline catches that with a kprobe on __arm64_sys_reboot; the munch 4.19 kernel is
+# built without CONFIG_KPROBES (register_kprobe() returns -ENOSYS), so route __NR_reboot through
+# the existing syscall-hook dispatcher instead.  The sys_enter tracepoint handler must redirect
+# reboot for unmarked tasks as well: ksud runs as uid 0 in u:r:kernel:s0 because 4.19 has no
+# u:r:ksu:s0 domain, so ksu_task_marked() is false for it.
+patch('hook/syscall_hook_manager.c',
+      '    if (!ksu_task_marked(current))\n        return;',
+      '    /* 4.19: __NR_reboot is redirected for unmarked tasks too (ksud supercall fd install) */\n'
+      '    if (!ksu_task_marked(current) && id != __NR_reboot)\n        return;',
+      'hook_manager reboot redirect for unmarked tasks')
+
+REBOOT_HOOK = '''#include "hook/syscall_hook.h" /* 4.19: dispatcher hook fallback (no kprobes) */
+
+/* 4.19 (CONFIG_KPROBES=n): dispatcher-based replacement for the reboot kprobe.
+ * ksu_sys_enter_handler() redirects __NR_reboot to the dispatcher for every
+ * task; only the KSU_INSTALL_MAGIC1/2 pair schedules the task_work that
+ * installs the [ksu_driver] anon-inode fd and writes it to arg4. */
+static long __nocfi ksu_hook_reboot(int orig_nr, const struct pt_regs *regs)
+{
+    int magic1 = (int)PT_REGS_SYSCALL_PARM1(regs);
+    int magic2 = (int)PT_REGS_PARM2(regs);
+
+    if (magic1 == KSU_INSTALL_MAGIC1 && magic2 == KSU_INSTALL_MAGIC2) {
+        struct ksu_install_fd_tw *tw;
+        unsigned long arg4 = (unsigned long)PT_REGS_SYSCALL_PARM4(regs);
+
+        tw = kzalloc(sizeof(*tw), GFP_ATOMIC);
+        if (!tw)
+            return -ENOMEM;
+
+        tw->outp = (int __user *)arg4;
+        tw->cb.func = ksu_install_fd_tw_func;
+
+        if (ksu419_task_work_add(current, &tw->cb, TWA_RESUME)) {
+            kfree(tw);
+            pr_warn("install fd add task_work failed\\n");
+        }
+        return -EINVAL;
+    }
+
+    return ksu_syscall_table[orig_nr](regs);
+}
+
+void __init ksu_supercalls_init(void)
+{
+    int rc;
+
+    ksu_supercall_dump_commands();
+
+    rc = register_kprobe(&reboot_kp);
+    if (rc) {
+        pr_err("reboot kprobe failed: %d\\n", rc);
+        rc = ksu_register_syscall_hook(__NR_reboot, ksu_hook_reboot);
+        if (rc)
+            pr_err("reboot syscall hook fallback failed: %d\\n", rc);
+        else
+            pr_info("reboot syscall hook registered (no kprobes fallback)\\n");
+    } else {
+        pr_info("reboot kprobe registered successfully\\n");
+    }
+}'''
+
+patch('supercall/supercall.c',
+      'void __init ksu_supercalls_init(void)\n{\n    int rc;\n\n    ksu_supercall_dump_commands();\n\n    rc = register_kprobe(&reboot_kp);\n    if (rc) {\n        pr_err("reboot kprobe failed: %d\\n", rc);\n    } else {\n        pr_info("reboot kprobe registered successfully\\n");\n    }\n}',
+      REBOOT_HOOK,
+      'supercall reboot dispatcher hook fallback')
+
+patch('supercall/supercall.c',
+      '    unregister_kprobe(&reboot_kp);\n    ksu_supercall_cleanup_state();',
+      '    unregister_kprobe(&reboot_kp);\n    ksu_unregister_syscall_hook(__NR_reboot);\n    ksu_supercall_cleanup_state();',
+      'supercall reboot dispatcher hook unregister')
+
+
